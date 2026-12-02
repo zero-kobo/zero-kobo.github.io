@@ -1,0 +1,2091 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>日本史すごろく｜無料で遊べる歴史クイズのボードゲーム（縄文〜令和）- 無表情マッチョサムライ</title>
+  <meta name="description" content="縄文から令和まで、日本史の年号とできごとをすごろくで覚える無料のブラウザゲーム。物件を買って資産を増やし、歴史クイズ（全30問）に答えて「歴史図鑑」をコンプリートしよう。1人（CPU対戦）でも2人でも遊べて、登録不要・スマホでもそのまま遊べます。" />
+  <link rel="canonical" href="https://zero-kobo.github.io/samurai-sugoroku/" />
+  <meta name="theme-color" content="#451a03" />
+  <meta property="og:title" content="無表情マッチョサムライの日本史すごろく｜無料の歴史クイズボードゲーム" />
+  <meta property="og:description" content="縄文から令和まで、年号とできごとを覚えながら遊べるすごろく。物件投資と歴史クイズで総資産トップをめざそう。1人でも2人でも、登録不要で遊べます。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://zero-kobo.github.io/samurai-sugoroku/" />
+  <meta property="og:image" content="https://zero-kobo.github.io/samurai-sugoroku/ogp.png" />
+  <meta property="og:site_name" content="ちいさなツール工房" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="無表情マッチョサムライの日本史すごろく｜無料の歴史クイズボードゲーム" />
+  <meta name="twitter:description" content="縄文から令和まで、年号とできごとを覚えながら遊べるすごろく。物件投資と歴史クイズで総資産トップをめざそう。" />
+  <meta name="twitter:image" content="https://zero-kobo.github.io/samurai-sugoroku/ogp.png" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/app.css?v=20261202a" />
+  <link rel="preload" href="assets/board-bg.webp" as="image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "無表情マッチョサムライの日本史すごろく",
+    "url": "https://zero-kobo.github.io/samurai-sugoroku/",
+    "description": "縄文から令和まで、日本史の年号とできごとをすごろくと3択クイズで覚える無料のブラウザボードゲーム。1人（CPU対戦）・2人対戦に対応。",
+    "applicationCategory": "GameApplication",
+    "genre": ["ボードゲーム", "教育ゲーム", "歴史クイズ"],
+    "operatingSystem": "Any (Web browser)",
+    "inLanguage": "ja",
+    "isAccessibleForFree": true,
+    "image": "https://zero-kobo.github.io/samurai-sugoroku/ogp.png",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+    "publisher": { "@type": "Organization", "name": "ちいさなツール工房", "url": "https://zero-kobo.github.io/" }
+  }
+  </script>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-40QSGNSQEL"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-40QSGNSQEL');
+  </script>
+</head>
+<body class="text-stone-800 antialiased selection:bg-amber-300">
+
+  <!-- ヘッダー -->
+  <header class="relative lg:sticky top-0 z-40 bg-gradient-to-r from-stone-900 via-amber-950 to-stone-900 text-amber-50 border-b-2 border-amber-500/50 shadow-lg">
+    <div class="max-w-7xl mx-auto px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-200 to-orange-200 border-2 border-amber-400 p-0.5 flex items-center justify-center shrink-0 shadow">
+          <img src="assets/samurai-1p.webp" alt="" width="34" height="40" class="w-9 h-9 object-contain" />
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-black tracking-tight truncate text-amber-300 drop-shadow">
+            無表情マッチョサムライの日本史すごろく
+          </h1>
+          <p class="text-[11px] text-amber-100/80 truncate">縄文から令和へ！歴史街道を駆け抜けて大富豪になれ</p>
+        </div>
+      </div>
+      <nav class="flex items-center gap-1.5 sm:gap-2 shrink-0" aria-label="ゲームメニュー">
+        <button type="button" id="btnEncyclopedia" class="px-2.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold flex items-center gap-1.5 transition shadow border border-emerald-400/50">
+          <img src="assets/icon-scroll.webp" alt="" width="16" height="16" class="w-4 h-4 object-contain" />
+          <span>歴史図鑑</span>
+          <span id="encyclopediaCountBadge" class="bg-emerald-950/70 px-1.5 py-0.5 rounded-md text-[10px]">1/37</span>
+        </button>
+        <button type="button" id="btnRules" class="px-2.5 py-1.5 rounded-xl bg-stone-700 hover:bg-stone-600 text-stone-100 text-xs font-bold transition border border-stone-500/40">
+          遊び方
+        </button>
+        <button type="button" id="btnMute" aria-pressed="false" class="px-2.5 py-1.5 rounded-xl bg-stone-700 hover:bg-stone-600 text-stone-100 text-xs font-bold transition border border-stone-500/40" title="効果音のON/OFF">
+          音ON
+        </button>
+        <button type="button" id="btnNewGame" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-b from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white text-xs font-black transition shadow border border-amber-300/60">
+          最初から
+        </button>
+      </nav>
+    </div>
+
+    <!-- 時代のタイムライン -->
+    <div class="max-w-7xl mx-auto px-3 pb-2">
+      <div id="eraTimeline" class="grid grid-cols-4 sm:grid-cols-8 gap-1 text-[10px] font-bold" aria-label="いまの時代"></div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-2 sm:px-4 py-3 grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+
+    <!-- 左：プレイヤー情報と操作 -->
+    <section class="lg:col-span-4 flex flex-col gap-3" aria-label="プレイヤーと操作">
+
+      <div class="grid grid-cols-2 lg:grid-cols-1 gap-2.5" id="playersPanel">
+        <!-- 1P -->
+        <div id="p1Card" class="washi-pattern rounded-2xl p-2.5 sm:p-3 border-2 border-blue-600 shadow-md relative overflow-hidden transition">
+          <div class="flex items-center gap-2 sm:gap-2.5">
+            <div class="relative shrink-0 hidden sm:block">
+              <img src="assets/samurai-1p.webp" alt="1Pのサムライ" width="64" height="76" class="w-11 h-11 sm:w-16 sm:h-16 object-contain sticker-shadow samurai-bob" />
+              <span id="p1TurnBadge" class="hidden absolute -top-1 -left-1 bg-blue-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow border border-white animate-pulse">手番</span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-1">
+                <span class="font-black text-xs sm:text-base text-blue-900 truncate" id="p1Name">1P マッチョ</span>
+                <span class="text-[10px] sm:text-[11px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200 whitespace-nowrap" id="p1PosLabel">スタート</span>
+              </div>
+              <div class="mt-1.5 grid grid-cols-1 sm:grid-cols-3 gap-1 text-center">
+                <div class="bg-white/90 rounded-lg sm:rounded-xl py-0.5 sm:py-1 px-1.5 sm:px-0.5 border border-amber-300 shadow-sm flex sm:block items-center justify-between gap-1">
+                  <div class="text-[10px] text-stone-500 flex items-center justify-center gap-0.5 whitespace-nowrap">
+                    <img src="assets/icon-coins.webp" alt="" width="14" height="14" class="w-3.5 h-3.5 object-contain" /><span>資産</span>
+                  </div>
+                  <div class="text-[11px] sm:text-sm font-black text-amber-700 tabular-nums" id="p1Money">1,000両</div>
+                </div>
+                <div class="bg-white/90 rounded-lg sm:rounded-xl py-0.5 sm:py-1 px-1.5 sm:px-0.5 border border-rose-200 shadow-sm flex sm:block items-center justify-between gap-1">
+                  <div class="text-[10px] text-stone-500 flex items-center justify-center gap-0.5 whitespace-nowrap">
+                    <img src="assets/icon-dumbbell.webp" alt="" width="14" height="14" class="w-3.5 h-3.5 object-contain" /><span>筋力</span>
+                  </div>
+                  <div class="text-[11px] sm:text-sm font-black text-rose-700 tabular-nums" id="p1Muscle">10</div>
+                </div>
+                <div class="bg-white/90 rounded-lg sm:rounded-xl py-0.5 sm:py-1 px-1.5 sm:px-0.5 border border-emerald-200 shadow-sm flex sm:block items-center justify-between gap-1">
+                  <div class="text-[10px] text-stone-500 whitespace-nowrap">物件/正解</div>
+                  <div class="text-[11px] sm:text-sm font-black text-emerald-700 tabular-nums" id="p1Stats">0件/0問</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="hidden sm:block mt-2 bg-white/95 rounded-xl px-2.5 py-1.5 text-[11px] text-stone-700 border border-amber-200 font-bold truncate" id="p1Quote">「……今日もいい上腕二頭筋だ。」</div>
+        </div>
+
+        <!-- 2P / CPU -->
+        <div id="p2Card" class="washi-pattern rounded-2xl p-2.5 sm:p-3 border-2 border-rose-500/60 shadow-md relative overflow-hidden transition">
+          <div class="flex items-center gap-2 sm:gap-2.5">
+            <div class="relative shrink-0 hidden sm:block">
+              <img src="assets/samurai-2p.webp" alt="2Pの影武者サムライ" width="64" height="76" class="w-11 h-11 sm:w-16 sm:h-16 object-contain sticker-shadow samurai-bob" />
+              <span id="p2TurnBadge" class="hidden absolute -top-1 -left-1 bg-rose-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow border border-white animate-pulse">手番</span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-1">
+                <span class="font-black text-xs sm:text-base text-rose-900 truncate" id="p2Name">CPU 影武者</span>
+                <span class="text-[10px] sm:text-[11px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200 whitespace-nowrap" id="p2PosLabel">スタート</span>
+              </div>
+              <div class="mt-1.5 grid grid-cols-1 sm:grid-cols-3 gap-1 text-center">
+                <div class="bg-white/90 rounded-lg sm:rounded-xl py-0.5 sm:py-1 px-1.5 sm:px-0.5 border border-amber-300 shadow-sm flex sm:block items-center justify-between gap-1">
+                  <div class="text-[10px] text-stone-500 flex items-center justify-center gap-0.5 whitespace-nowrap">
+                    <img src="assets/icon-coins.webp" alt="" width="14" height="14" class="w-3.5 h-3.5 object-contain" /><span>資産</span>
+                  </div>
+                  <div class="text-[11px] sm:text-sm font-black text-amber-700 tabular-nums" id="p2Money">1,000両</div>
+                </div>
+                <div class="bg-white/90 rounded-lg sm:rounded-xl py-0.5 sm:py-1 px-1.5 sm:px-0.5 border border-rose-200 shadow-sm flex sm:block items-center justify-between gap-1">
+                  <div class="text-[10px] text-stone-500 flex items-center justify-center gap-0.5 whitespace-nowrap">
+                    <img src="assets/icon-dumbbell.webp" alt="" width="14" height="14" class="w-3.5 h-3.5 object-contain" /><span>筋力</span>
+                  </div>
+                  <div class="text-[11px] sm:text-sm font-black text-rose-700 tabular-nums" id="p2Muscle">10</div>
+                </div>
+                <div class="bg-white/90 rounded-lg sm:rounded-xl py-0.5 sm:py-1 px-1.5 sm:px-0.5 border border-emerald-200 shadow-sm flex sm:block items-center justify-between gap-1">
+                  <div class="text-[10px] text-stone-500 whitespace-nowrap">物件/正解</div>
+                  <div class="text-[11px] sm:text-sm font-black text-emerald-700 tabular-nums" id="p2Stats">0件/0問</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="hidden sm:block mt-2 bg-white/95 rounded-xl px-2.5 py-1.5 text-[11px] text-stone-700 border border-rose-200 font-bold truncate" id="p2Quote">「……無表情では負けぬ。」</div>
+        </div>
+      </div>
+
+      <!-- サイコロと手札 -->
+      <div class="washi-pattern rounded-2xl p-3.5 border-2 border-amber-500/80 shadow-lg">
+        <div class="flex items-center justify-between mb-2.5 gap-2">
+          <span class="text-xs font-black px-2.5 py-0.5 rounded-full bg-amber-200 text-amber-950 border border-amber-400 whitespace-nowrap" id="turnCounter">第 1 ターン</span>
+          <span class="text-xs font-black text-amber-900 truncate" id="activeEraLabel">いま：縄文・弥生・古墳</span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div id="diceBox" aria-live="polite" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-white via-amber-50 to-amber-100 border-2 border-amber-800 shadow-[0_4px_0_#78350f] flex items-center justify-center shrink-0 select-none"></div>
+          <div class="flex-1 flex flex-col gap-1.5 min-w-0">
+            <button type="button" id="btnRollDice" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-b from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 active:translate-y-0.5 text-white font-black text-sm sm:text-base shadow-[0_4px_0_#9a3412] transition disabled:opacity-50 disabled:cursor-not-allowed">
+              サイコロを振る！
+            </button>
+            <div class="text-[11px] text-stone-600 font-bold truncate" id="actionHint">スペースキーでも振れます</div>
+          </div>
+        </div>
+
+        <div class="mt-3 pt-2.5 border-t border-amber-200">
+          <div class="flex items-center justify-between mb-1.5 gap-2">
+            <span class="text-xs font-black text-stone-800 flex items-center gap-1">
+              <img src="assets/tile-card.webp" alt="" width="16" height="16" class="w-4 h-4 object-contain" />
+              <span>お助けカード（タップで使う）</span>
+            </span>
+            <span class="text-[10px] font-bold text-stone-500 truncate" id="cardOwnerLabel">1Pの手札</span>
+          </div>
+          <div id="cardsContainer" class="grid grid-cols-2 gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- ログ -->
+      <div class="washi-pattern rounded-2xl p-3 border-2 border-amber-400/60 shadow">
+        <h2 class="text-xs font-black text-stone-800 mb-1.5 flex items-center gap-1.5">
+          <img src="assets/icon-scroll.webp" alt="" width="16" height="16" class="w-4 h-4 object-contain" />
+          <span>旅の記録</span>
+        </h2>
+        <div id="gameLog" role="log" aria-live="polite" class="h-28 lg:h-40 overflow-y-auto space-y-1 text-xs text-stone-700 pr-1"></div>
+      </div>
+    </section>
+
+    <!-- 右：すごろく盤 -->
+    <section class="lg:col-span-8" aria-label="すごろく盤">
+      <div class="rounded-3xl p-2 sm:p-3.5 bg-gradient-to-b from-amber-800 to-stone-900 border-4 border-amber-500 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 px-1">
+          <h2 class="text-sm sm:text-base font-black text-amber-200 flex items-center gap-2 drop-shadow">
+            <img src="assets/tile-start.webp" alt="" width="24" height="24" class="w-6 h-6 object-contain" />
+            <span>日本史タイムトラベル街道</span>
+          </h2>
+          <div class="flex flex-wrap items-center gap-1 text-[10px] font-black">
+            <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 border border-sky-400 flex items-center gap-1"><img src="assets/tile-property.webp" alt="" width="14" height="14" class="w-3.5 h-3.5 object-contain" />物件</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-400 flex items-center gap-1"><img src="assets/icon-scroll.webp" alt="" width="14" height="14" class="w-3.5 h-3.5 object-contain" />クイズ</span>
+            <span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-900 border border-orange-400 flex items-center gap-1"><img src="assets/tile-event.webp" alt="" width="14" height="14" class="w-3.5 h-3.5 object-contain" />イベント</span>
+            <span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-900 border border-purple-400 flex items-center gap-1"><img src="assets/tile-card.webp" alt="" width="14" height="14" class="w-3.5 h-3.5 object-contain" />カード</span>
+            <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-400 flex items-center gap-1"><img src="assets/tile-hazard.webp" alt="" width="14" height="14" class="w-3.5 h-3.5 object-contain" />ハプニング</span>
+          </div>
+        </div>
+
+        <div id="boardStage" class="board-map-canvas relative rounded-2xl overflow-hidden border-2 border-amber-300/80 py-6 px-1 sm:px-4">
+          <svg id="boardPathSvg" class="pointer-events-none absolute inset-0 w-full h-full z-0" aria-hidden="true"></svg>
+          <div id="boardGrid" class="relative z-10 flex flex-col gap-7 sm:gap-9"></div>
+          <div id="pawnsLayer" class="pointer-events-none absolute inset-0 z-30" aria-hidden="true">
+            <div id="pawn0" class="pawn-wrapper flex flex-col items-center">
+              <div id="stepBubble0" class="hidden mb-1 px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-xs font-black shadow-lg whitespace-nowrap border-2 border-white">あと 1マス！</div>
+              <div id="pawnSprite0" class="relative flex flex-col items-center">
+                <img src="assets/samurai-1p.webp" alt="" width="64" height="76" class="w-12 h-12 sm:w-16 sm:h-16 object-contain drop-shadow-[0_6px_6px_rgba(0,0,0,0.5)] samurai-bob" />
+                <div class="-mt-2 px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-black border-2 border-white shadow-md">1P</div>
+              </div>
+            </div>
+            <div id="pawn1" class="pawn-wrapper flex flex-col items-center">
+              <div id="stepBubble1" class="hidden mb-1 px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-xs font-black shadow-lg whitespace-nowrap border-2 border-white">あと 1マス！</div>
+              <div id="pawnSprite1" class="relative flex flex-col items-center">
+                <img src="assets/samurai-2p.webp" alt="" width="64" height="76" class="w-12 h-12 sm:w-16 sm:h-16 object-contain drop-shadow-[0_6px_6px_rgba(0,0,0,0.5)] samurai-bob" />
+                <div class="-mt-2 px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black border-2 border-white shadow-md" id="pawnTag1">CPU</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="mt-2 px-1 text-[11px] text-amber-100/80">マスをタップすると、そのマスの説明が見られます。</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- 説明・シェア・広告・フッター -->
+  <div class="max-w-3xl mx-auto px-3 sm:px-4 pb-10 mt-4 space-y-5">
+
+    <section class="washi-pattern rounded-2xl p-4 sm:p-5 border-2 border-amber-400/70 shadow" aria-labelledby="aboutTitle">
+      <h2 id="aboutTitle" class="text-base sm:text-lg font-black text-stone-900">日本史すごろくの遊び方</h2>
+      <p class="mt-2 text-sm leading-7 text-stone-700">サイコロを振って、縄文時代のスタートから令和のゴールまで進むすごろくです。止まったマスで「物件」を買ったり、「歴史クイズ」に答えたりしながら、ゴールした時点の<strong>総合スコア</strong>が高い人の勝ち。1ゲームはおよそ10分です。</p>
+      <ul class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[13px] leading-6 text-stone-700">
+        <li class="bg-white/80 rounded-xl p-2.5 border border-sky-200"><strong class="text-sky-800">物件マス：</strong>名所や名物を買うと、自分の番のたびに収入が入ります。相手が止まると通行料ももらえます。</li>
+        <li class="bg-white/80 rounded-xl p-2.5 border border-emerald-200"><strong class="text-emerald-800">クイズマス：</strong>年号やできごとの3択クイズ。全30問から出題され、正解で+400両と筋力+5。</li>
+        <li class="bg-white/80 rounded-xl p-2.5 border border-orange-200"><strong class="text-orange-800">イベントマス：</strong>歴史的なできごとに立ち会って、お金と筋力がもらえます。</li>
+        <li class="bg-white/80 rounded-xl p-2.5 border border-rose-200"><strong class="text-rose-800">ハプニングマス：</strong>筋力が基準以上なら、無表情の威圧感で切り抜けられます。</li>
+        <li class="bg-white/80 rounded-xl p-2.5 border border-purple-200"><strong class="text-purple-800">カードマス：</strong>サイコロ2個・好きなマス数・クイズ自動正解・バリア・位置入れ替えの5種類。</li>
+        <li class="bg-white/80 rounded-xl p-2.5 border border-amber-200"><strong class="text-amber-800">分かれ道：</strong>平安と戦国に近道あり。1マス短いぶん、マスの中身もちがいます。</li>
+      </ul>
+      <h3 class="mt-5 text-sm sm:text-base font-black text-stone-900">このゲームで出てくる主なできごと</h3>
+      <p class="mt-1.5 text-[13px] leading-7 text-stone-700">卑弥呼と邪馬台国（239年）、十七条の憲法（604年）、大化の改新（645年）、平安京遷都（794年）、遣唐使の廃止（894年）、鎌倉幕府と御成敗式目（1232年）、元寇（1274・1281年）、応仁の乱（1467年）、鉄砲伝来（1543年）、本能寺の変（1582年）、関ヶ原の戦い（1600年）、江戸幕府（1603年）、ペリー来航（1853年）、明治維新（1868年）、大日本帝国憲法（1889年）、普通選挙法（1925年）、日本国憲法（1946年公布）、東海道新幹線（1964年）など。止まったマスの「歴史メモ」は、ブラウザに保存されて「歴史図鑑」でいつでも読み返せます。</p>
+      <p class="mt-2 text-[12px] leading-6 text-stone-500">※年号やできごとは、中学校の歴史の学習でよく扱われる内容をもとにしています。説には諸説あるものもあります。学習の仕上げは、教科書や資料集で確かめてください。</p>
+    </section>
+
+    <section class="text-center" aria-labelledby="shareTitle">
+      <h2 id="shareTitle" class="text-xs font-black tracking-[0.2em] text-stone-600 mb-2.5">SHARE</h2>
+      <div class="flex flex-wrap justify-center gap-2 text-xs font-bold">
+        <a class="sh px-3.5 py-2 rounded-full bg-stone-900 text-white hover:bg-stone-700" id="sh-x" target="_blank" rel="noopener">X</a>
+        <a class="sh px-3.5 py-2 rounded-full bg-[#06c755] text-white hover:opacity-90" id="sh-line" target="_blank" rel="noopener">LINE</a>
+        <a class="sh px-3.5 py-2 rounded-full bg-stone-800 text-white hover:bg-stone-700" id="sh-threads" target="_blank" rel="noopener">Threads</a>
+        <a class="sh px-3.5 py-2 rounded-full bg-[#00a4de] text-white hover:opacity-90" id="sh-hatena" target="_blank" rel="noopener">はてブ</a>
+        <a class="sh px-3.5 py-2 rounded-full bg-[#1877f2] text-white hover:opacity-90" id="sh-fb" target="_blank" rel="noopener">Facebook</a>
+        <button type="button" class="sh px-3.5 py-2 rounded-full bg-white text-stone-800 border-2 border-stone-300 hover:bg-stone-50" id="sh-copy">リンクをコピー</button>
+        <button type="button" class="sh px-3.5 py-2 rounded-full bg-white text-stone-800 border-2 border-stone-300 hover:bg-stone-50" id="sh-native" hidden>その他</button>
+      </div>
+      <p class="mt-2 text-[11px] text-stone-500">共有されるのはこのページのURLだけです。ゲームの進み具合は含まれません。</p>
+    </section>
+
+    <section class="text-center" aria-label="広告">
+      <div class="text-[10px] font-black tracking-widest text-stone-500 mb-1">PR</div>
+      <div class="ad-box flex justify-center min-h-[48px]">
+        <script type="text/javascript">rakuten_design="slide";rakuten_affiliateId="1713d060.335a82be.1713d061.5d5faf0d";rakuten_items="ctsmatch";rakuten_genreId="0";rakuten_size="320x48";rakuten_target="_blank";rakuten_theme="gray";rakuten_border="off";rakuten_auto_mode="on";rakuten_genre_title="off";rakuten_recommend="on";rakuten_ts="1792927464865";</script><script type="text/javascript" src="https://xml.affiliate.rakuten.co.jp/widget/js/rakuten_widget.js?20230106"></script>
+      </div>
+      <p class="mt-1 text-[10px] text-stone-500">※このページは楽天アフィリエイトの広告を掲載しています</p>
+    </section>
+
+    <footer class="site-footer text-[13px] text-stone-700">
+      <details>
+        <summary>運営者・お問い合わせ</summary>
+        <p>運営：ちいさなツール工房（<a class="underline text-amber-800" href="https://zero-kobo.github.io/">ほかのツール・ゲーム一覧</a>）<br>
+        不具合やご意見は、<a class="underline text-amber-800" href="https://note.com/zero_kobo" target="_blank" rel="noopener">note</a>の記事のコメント欄で受け付けています。</p>
+      </details>
+      <details>
+        <summary>広告について</summary>
+        <p>このページは、楽天アフィリエイトのプログラムに参加しており、広告（PR）を掲載しています。広告から商品を購入された場合、運営者に紹介料が支払われることがあります。ゲームの内容は、広告の有無とは関係ありません。</p>
+      </details>
+      <details>
+        <summary>プライバシーポリシー</summary>
+        <p>アクセス状況の把握のため、Googleアナリティクス（GA4）を利用しています。GA4はCookieを使い、個人を特定しない形で利用データを集めます。収集を止めたい場合は、ブラウザのCookieを無効にするか、Googleが提供する「Google アナリティクス オプトアウト アドオン」を利用してください。<br>
+        ゲームの途中経過・歴史図鑑の解放状況・戦績・効果音の設定は、お使いのブラウザの中（localStorage）だけに保存され、外部へ送信されることはありません。</p>
+      </details>
+      <details>
+        <summary>免責事項</summary>
+        <p>このゲームは無料で提供しています。歴史の内容は正確さに注意して作っていますが、学習の正確さを保証するものではありません。また、すべての端末やブラウザでの動作を保証するものではありません。利用によって生じたいかなる損害についても、運営者は責任を負いかねます。予告なく内容を変更・終了することがあります。</p>
+      </details>
+      <div class="mt-4 text-center text-[11px] text-stone-500">最終更新日：2026年12月2日<br>© ちいさなツール工房</div>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- 画面の下に出るサイコロボタン（本来のボタンが見えないとき） -->
+  <button type="button" id="btnRollFloat" hidden class="fixed z-40 right-3 bottom-[calc(12px+env(safe-area-inset-bottom))] px-5 py-3.5 rounded-full bg-gradient-to-b from-amber-500 to-orange-600 text-white font-black text-sm shadow-[0_4px_0_#9a3412,0_10px_24px_rgba(0,0,0,0.35)] border-2 border-white/80 active:translate-y-0.5">🎲 サイコロを振る</button>
+
+  <!-- スタート画面 -->
+  <div id="startModal" class="modal-backdrop fixed inset-0 z-50 bg-stone-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+    <div class="washi-pattern max-w-lg w-full rounded-3xl p-5 sm:p-6 border-4 border-amber-500 shadow-2xl text-center relative mt-12 mb-4">
+      <div class="flex justify-center -mt-16 mb-2">
+        <div class="bg-gradient-to-br from-amber-100 to-orange-100 rounded-full p-2.5 border-4 border-amber-500 shadow-xl">
+          <img src="assets/samurai-1p.webp" alt="無表情マッチョサムライ" width="96" height="114" class="w-24 h-24 object-contain samurai-bob" />
+        </div>
+      </div>
+      <div class="inline-block bg-amber-200 text-amber-950 text-xs font-black px-3 py-1 rounded-full mb-2 border border-amber-400">歴史を覚えるボードゲーム</div>
+      <h2 id="startTitle" class="text-xl sm:text-2xl font-black text-stone-900">無表情マッチョサムライの<br>日本史タイムトラベル！</h2>
+      <p class="mt-2 text-xs sm:text-sm text-stone-700 leading-relaxed">
+        縄文から令和まで、日本史の街道を旅しながら<strong>「物件」</strong>を買って収入を得たり、<strong>「歴史クイズ」</strong>に挑戦したりして、<strong>総合スコア1位</strong>をめざそう！
+      </p>
+
+      <div class="mt-4 bg-white/90 rounded-2xl p-3 border-2 border-amber-300 text-left text-xs space-y-2 text-stone-700">
+        <div class="flex items-center gap-2">
+          <img src="assets/tile-property.webp" alt="" width="28" height="28" class="w-7 h-7 object-contain shrink-0" />
+          <span><strong>物件投資：</strong>名所を買うと毎ターン収入。相手が止まると通行料もゲット！</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <img src="assets/icon-scroll.webp" alt="" width="28" height="28" class="w-7 h-7 object-contain shrink-0" />
+          <span><strong>歴史クイズ：</strong>年号やできごとの3択（全30問）。正解でボーナス＆図鑑に登録！</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <img src="assets/icon-dumbbell.webp" alt="" width="28" height="28" class="w-7 h-7 object-contain shrink-0" />
+          <span><strong>マッチョの筋力：</strong>筋力を上げると、ピンチを無表情で跳ね返せる！</span>
+        </div>
+      </div>
+
+      <button type="button" id="btnResume" hidden class="mt-4 w-full py-3 px-4 rounded-2xl bg-gradient-to-b from-emerald-500 to-emerald-700 hover:from-emerald-400 hover:to-emerald-600 text-white font-black text-sm shadow-[0_4px_0_#064e3b] transition active:translate-y-0.5">
+        つづきから遊ぶ <span id="resumeInfo" class="font-bold text-emerald-100 text-xs"></span>
+      </button>
+
+      <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button type="button" id="btnStart1P" class="py-3.5 px-4 rounded-2xl bg-gradient-to-b from-blue-500 to-blue-700 hover:from-blue-400 hover:to-blue-600 text-white font-black text-sm shadow-[0_4px_0_#1e3a8a] transition active:translate-y-0.5 flex flex-col items-center">
+          <span class="text-base">1人で遊ぶ</span>
+          <span class="text-[11px] font-normal text-blue-100">vs 影武者マッチョ（CPU）</span>
+        </button>
+        <button type="button" id="btnStart2P" class="py-3.5 px-4 rounded-2xl bg-gradient-to-b from-rose-500 to-rose-700 hover:from-rose-400 hover:to-rose-600 text-white font-black text-sm shadow-[0_4px_0_#881337] transition active:translate-y-0.5 flex flex-col items-center">
+          <span class="text-base">2人で遊ぶ</span>
+          <span class="text-[11px] font-normal text-rose-100">1台を交代で使って対戦</span>
+        </button>
+      </div>
+      <p id="recordLine" class="mt-3 text-[11px] font-bold text-stone-500" hidden></p>
+      <button type="button" id="btnCloseStart" hidden class="mt-3 text-xs font-bold text-stone-500 hover:text-stone-800 underline">いまのゲームに戻る</button>
+    </div>
+  </div>
+
+  <!-- マスのできごと -->
+  <div id="eventModal" class="modal-backdrop hidden fixed inset-0 z-50 bg-stone-950/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="washi-pattern max-w-md w-full rounded-3xl p-5 border-4 border-amber-500 shadow-2xl my-auto">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span id="modalEraBadge" class="text-xs font-black px-2.5 py-1 rounded-full bg-amber-200 text-amber-900">時代</span>
+        <span id="modalTypeBadge" class="text-xs font-black px-2.5 py-1 rounded-full bg-stone-800 text-white whitespace-nowrap">マス</span>
+      </div>
+      <div class="flex items-center gap-2.5 mt-1">
+        <img id="modalTileIcon" src="assets/tile-start.webp" alt="" width="44" height="44" class="w-11 h-11 object-contain sticker-shadow shrink-0" />
+        <h3 id="modalTitle" class="text-lg sm:text-xl font-black text-stone-900 leading-tight">タイトル</h3>
+      </div>
+      <div class="mt-2.5 flex items-start gap-3 bg-white/95 rounded-2xl p-3 border-2 border-amber-200">
+        <img id="modalCharImg" src="assets/samurai-1p.webp" alt="" width="56" height="66" class="w-14 h-14 object-contain shrink-0" />
+        <div class="text-sm text-stone-700 leading-relaxed min-w-0" id="modalDesc"></div>
+      </div>
+      <div id="modalStudyBox" class="mt-2.5 bg-emerald-50 border-2 border-emerald-200 rounded-xl p-2.5 text-xs text-emerald-900">
+        <div class="font-black text-emerald-800 mb-0.5 flex items-center gap-1">
+          <img src="assets/icon-scroll.webp" alt="" width="16" height="16" class="w-4 h-4 object-contain" />
+          <span>歴史メモ（年号・ポイント）</span>
+        </div>
+        <div id="modalStudyText" class="leading-relaxed"></div>
+      </div>
+      <div id="modalActions" class="mt-4 flex flex-col gap-2"></div>
+    </div>
+  </div>
+
+  <!-- マスの説明（タップしたとき） -->
+  <div id="infoModal" class="modal-backdrop hidden fixed inset-0 z-50 bg-stone-950/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="infoTitle" data-closable="1">
+    <div class="washi-pattern max-w-sm w-full rounded-3xl p-5 border-4 border-amber-500 shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <span id="infoEra" class="text-[11px] font-black px-2.5 py-1 rounded-full bg-amber-200 text-amber-900"></span>
+        <span id="infoType" class="text-[11px] font-black px-2.5 py-1 rounded-full bg-stone-800 text-white"></span>
+      </div>
+      <div class="flex items-center gap-2.5 mt-3">
+        <img id="infoIcon" src="assets/tile-start.webp" alt="" width="44" height="44" class="w-11 h-11 object-contain sticker-shadow shrink-0" />
+        <h3 id="infoTitle" class="text-lg font-black text-stone-900 leading-tight"></h3>
+      </div>
+      <div id="infoBody" class="mt-3 text-sm text-stone-700 leading-relaxed space-y-2"></div>
+      <button type="button" data-close class="mt-4 w-full py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-white font-bold text-sm">閉じる</button>
+    </div>
+  </div>
+
+  <!-- 分かれ道 -->
+  <div id="branchModal" class="modal-backdrop hidden fixed inset-0 z-50 bg-stone-950/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="branchModalTitle">
+    <div class="washi-pattern max-w-md w-full rounded-3xl p-5 border-4 border-amber-500 shadow-2xl text-center">
+      <div class="flex justify-center mb-1.5">
+        <img src="assets/icon-branch.webp" alt="" width="56" height="56" class="w-14 h-14 object-contain sticker-shadow" />
+      </div>
+      <div class="inline-block bg-amber-200 text-amber-950 text-xs font-black px-3 py-1 rounded-full mb-2 border border-amber-400">街道の分かれ道！</div>
+      <h3 id="branchModalTitle" class="text-lg sm:text-xl font-black text-stone-900">どちらの道へ進む？</h3>
+      <p id="branchModalSub" class="text-xs text-stone-600 mt-1"></p>
+      <div id="branchChoices" class="mt-4 grid grid-cols-1 gap-2.5 text-left"></div>
+    </div>
+  </div>
+
+  <!-- ちょうどカード -->
+  <div id="exactCardModal" class="modal-backdrop hidden fixed inset-0 z-50 bg-stone-950/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="exactTitle" data-closable="1">
+    <div class="washi-pattern max-w-sm w-full rounded-3xl p-5 border-4 border-purple-500 shadow-2xl text-center">
+      <div class="flex justify-center mb-1">
+        <img src="assets/card-exact.webp" alt="" width="56" height="56" class="w-14 h-14 object-contain sticker-shadow" />
+      </div>
+      <h3 id="exactTitle" class="text-lg font-black text-purple-900">ちょうどカード</h3>
+      <p class="text-xs text-stone-700 mt-1">進みたいマス数（1〜3）を選んでください。</p>
+      <div id="exactPreview" class="mt-2 text-[11px] text-stone-600 space-y-0.5"></div>
+      <div class="mt-3 grid grid-cols-3 gap-2">
+        <button type="button" data-steps="1" class="exact-step-btn py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-black text-lg shadow">1</button>
+        <button type="button" data-steps="2" class="exact-step-btn py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-black text-lg shadow">2</button>
+        <button type="button" data-steps="3" class="exact-step-btn py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-black text-lg shadow">3</button>
+      </div>
+      <button type="button" data-close class="mt-3 text-xs font-bold text-stone-500 hover:text-stone-800">使わずに戻る</button>
+    </div>
+  </div>
+
+  <!-- 歴史図鑑 -->
+  <div id="encyclopediaModal" class="modal-backdrop hidden fixed inset-0 z-50 bg-stone-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="encTitle" data-closable="1">
+    <div class="washi-pattern max-w-4xl w-full max-h-[88vh] rounded-3xl p-4 sm:p-6 border-4 border-emerald-600 shadow-2xl flex flex-col">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-emerald-200">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img src="assets/icon-scroll.webp" alt="" width="36" height="36" class="w-9 h-9 object-contain shrink-0" />
+          <div class="min-w-0">
+            <h3 id="encTitle" class="text-lg sm:text-xl font-black text-emerald-950">日本史タイムトラベル図鑑 <span id="encProgress" class="text-sm text-emerald-700"></span></h3>
+            <p class="text-xs text-stone-600">止まったマスの歴史メモが登録されます（このブラウザに保存）。</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="text-xs font-bold text-stone-700 flex items-center gap-1 cursor-pointer bg-white px-2.5 py-1.5 rounded-lg border border-stone-300">
+            <input type="checkbox" id="chkShowAllStudy" class="accent-emerald-600" />
+            <span>未登録も表示（予習）</span>
+          </label>
+          <button type="button" data-close class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-white text-xs font-bold">閉じる</button>
+        </div>
+      </div>
+      <div id="encyclopediaList" class="mt-3 overflow-y-auto pr-1 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- 遊び方 -->
+  <div id="rulesModal" class="modal-backdrop hidden fixed inset-0 z-50 bg-stone-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="rulesTitle" data-closable="1">
+    <div class="washi-pattern max-w-md w-full rounded-3xl p-5 border-4 border-stone-700 shadow-2xl my-auto">
+      <h3 id="rulesTitle" class="text-lg font-black text-stone-900 mb-3">遊び方と勝ち方</h3>
+      <ul class="text-xs sm:text-sm space-y-2.5 text-stone-700 leading-relaxed">
+        <li class="flex items-start gap-2">
+          <img src="assets/tile-start.webp" alt="" width="24" height="24" class="w-6 h-6 object-contain shrink-0 mt-0.5" />
+          <span><strong>サイコロで進む：</strong>「縄文の村」から「令和の現代」まで進みます。平安と戦国には<strong>分かれ道</strong>があり、近道を選ぶこともできます。</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <img src="assets/tile-property.webp" alt="" width="24" height="24" class="w-6 h-6 object-contain shrink-0 mt-0.5" />
+          <span><strong>物件マス（青）：</strong>買うと、自分の番が来るたびに<strong>収入</strong>が入ります。相手が止まると<strong>通行料</strong>（収入の6割）がもらえます。</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <img src="assets/icon-scroll.webp" alt="" width="24" height="24" class="w-6 h-6 object-contain shrink-0 mt-0.5" />
+          <span><strong>クイズマス（緑）：</strong>3択クイズに正解すると<strong>+400両・筋力+5</strong>。止まるたびに問題が変わることがあります。</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <img src="assets/icon-dumbbell.webp" alt="" width="24" height="24" class="w-6 h-6 object-contain shrink-0 mt-0.5" />
+          <span><strong>筋力：</strong>ハプニングマス（赤）は、筋力が基準以上なら回避して+150両。イベントやクイズで鍛えよう。</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <img src="assets/tile-card.webp" alt="" width="24" height="24" class="w-6 h-6 object-contain shrink-0 mt-0.5" />
+          <span><strong>お助けカード：</strong>サイコロを振る前に使います。手札は4枚まで。移動のカード（韋駄天・ちょうど）は1ターンに1枚です。</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <img src="assets/tile-goal.webp" alt="" width="24" height="24" class="w-6 h-6 object-contain shrink-0 mt-0.5" />
+          <span><strong>勝ち方：</strong>だれかがゴールした時点で終了（ゴールした人は+1,000両）。<strong>「所持金＋物件の価値＋筋力×10＋正解数×100」</strong>の総合スコアが高い人の勝ち！</span>
+        </li>
+      </ul>
+      <p class="mt-3 text-[11px] text-stone-500">キーボード：スペースでサイコロ、Escで画面を閉じる。</p>
+      <button type="button" data-close class="mt-4 w-full py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-white font-bold text-sm">わかった！</button>
+    </div>
+  </div>
+
+  <!-- 結果 -->
+  <div id="resultModal" class="modal-backdrop hidden fixed inset-0 z-50 bg-stone-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="resultWinnerTitle">
+    <div class="washi-pattern max-w-lg w-full rounded-3xl p-5 sm:p-6 border-4 border-amber-400 shadow-2xl text-center my-auto">
+      <div class="flex justify-center mb-1">
+        <img src="assets/tile-goal.webp" alt="" width="64" height="64" class="w-16 h-16 object-contain sticker-shadow samurai-bob" />
+      </div>
+      <h2 class="text-2xl font-black text-stone-900" id="resultWinnerTitle">1Pの勝利！</h2>
+      <p class="text-xs sm:text-sm text-stone-600 mt-1" id="resultSubtitle"></p>
+      <div id="resultBreakdown" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left"></div>
+      <p id="resultRecord" class="mt-3 text-xs font-bold text-stone-500"></p>
+      <div class="mt-4 grid grid-cols-2 gap-2">
+        <button type="button" id="btnResultEncyclopedia" class="py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-sm shadow">図鑑を見る</button>
+        <button type="button" id="btnPlayAgain" class="py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-black text-sm shadow">もう1回遊ぶ</button>
+        <a id="btnShareResult" target="_blank" rel="noopener" class="col-span-2 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-700 text-white font-bold text-sm shadow">結果をXでシェア</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
+  <script>
+  (() => {
+    "use strict";
+
+    // ==========================================
+    // 1. 画像
+    // ==========================================
+    const A = (name) => `assets/${name}.webp`;
+    const TILE_ICONS = {
+      start: A("tile-start"), property: A("tile-property"), quiz: A("icon-scroll"),
+      event: A("tile-event"), card: A("tile-card"), hazard: A("tile-hazard"), goal: A("tile-goal")
+    };
+    const TYPE_LABEL = {
+      start: "スタート", property: "物件マス", quiz: "歴史クイズ", event: "歴史イベント",
+      card: "カードマス", hazard: "ハプニング", goal: "ゴール"
+    };
+    const PLAYER_IMG = [A("samurai-1p"), A("samurai-2p")];
+    const LOCK_ICON = A("icon-lock");
+
+    // ==========================================
+    // 2. 時代とマス
+    // ==========================================
+    const ERAS = [
+      { id: 0, name: "縄文・弥生・古墳", short: "原始・古墳", color: "bg-amber-800", banner: "bg-amber-800/95 border-amber-300 text-amber-50", badge: "bg-amber-200 text-amber-950" },
+      { id: 1, name: "飛鳥・奈良", short: "飛鳥・奈良", color: "bg-red-700", banner: "bg-red-800/95 border-red-300 text-red-50", badge: "bg-red-200 text-red-950" },
+      { id: 2, name: "平安時代", short: "平安", color: "bg-purple-700", banner: "bg-purple-800/95 border-purple-300 text-purple-50", badge: "bg-purple-200 text-purple-950" },
+      { id: 3, name: "鎌倉・室町", short: "鎌倉・室町", color: "bg-emerald-700", banner: "bg-emerald-800/95 border-emerald-300 text-emerald-50", badge: "bg-emerald-200 text-emerald-950" },
+      { id: 4, name: "戦国・安土桃山", short: "戦国・桃山", color: "bg-orange-600", banner: "bg-orange-700/95 border-orange-300 text-orange-50", badge: "bg-orange-200 text-orange-950" },
+      { id: 5, name: "江戸時代", short: "江戸", color: "bg-blue-700", banner: "bg-blue-800/95 border-blue-300 text-blue-50", badge: "bg-blue-200 text-blue-950" },
+      { id: 6, name: "明治・大正", short: "明治・大正", color: "bg-yellow-700", banner: "bg-yellow-800/95 border-yellow-300 text-yellow-50", badge: "bg-yellow-200 text-yellow-950" },
+      { id: 7, name: "昭和・平成・令和", short: "現代", color: "bg-teal-700", banner: "bg-teal-800/95 border-teal-300 text-teal-50", badge: "bg-teal-200 text-teal-950" }
+    ];
+
+    // quizzes: [問題, [選択肢(正解が先頭)], ...] — 表示するときに並びをシャッフルします
+    const BOARD = [
+      // 縄文・弥生・古墳
+      { id: 0, era: 0, type: "start", year: "前1万年ごろ〜", title: "縄文の村（スタート）",
+        desc: "長い歴史の旅がここから始まる！無表情マッチョサムライ、時代を超えて大富豪をめざせ。",
+        study: "【縄文時代】縄目の模様がついた縄文土器を使い、狩りや漁、木の実の採集をしながら、竪穴住居で暮らしていた時代です。" },
+      { id: 1, era: 0, type: "property", year: "弥生時代", title: "弥生米ブランド農園", price: 300, income: 80,
+        desc: "稲作が伝わり、お米の収穫量が大幅アップ！高床倉庫に保管しよう。",
+        study: "【弥生時代】大陸から稲作と金属器（青銅器・鉄器）が伝わり、ムラがまとまってクニができていきました。" },
+      { id: 2, era: 0, type: "quiz", year: "239年", title: "邪馬台国と卑弥呼",
+        quizzes: [
+          ["3世紀に邪馬台国を治め、中国の「魏」に使いを送ったとされる女王はだれ？", ["卑弥呼", "推古天皇", "北条政子"]],
+          ["卑弥呼と邪馬台国のことが書かれている、中国の歴史書は？", ["魏志倭人伝", "漢書地理志", "日本書紀"]],
+          ["57年に奴国の王が後漢の皇帝から授かったとされ、志賀島（福岡県）で見つかった金印に刻まれた文字は？", ["漢委奴国王", "親魏倭王", "日本国王"]]
+        ],
+        study: "【239年・邪馬台国】卑弥呼は魏の皇帝から「親魏倭王」の称号と金印などを授かったと『魏志』倭人伝に記されています。" },
+      { id: 3, era: 0, type: "event", year: "5世紀ごろ", title: "大仙陵古墳の石運び", moneyDelta: 300, muscleDelta: 15,
+        desc: "巨大な前方後円墳の建設現場に遭遇！無表情で巨石を軽々運び、報酬と筋力を獲得！",
+        study: "【古墳時代】ヤマト王権の勢力が広がり、大阪府堺市の大仙陵古墳（仁徳天皇陵古墳）など、巨大な前方後円墳がつくられました。" },
+
+      // 飛鳥・奈良
+      { id: 4, era: 1, type: "quiz", year: "604年", title: "聖徳太子の政治",
+        quizzes: [
+          ["604年に聖徳太子が定めた、「和を以て貴しとなす」で始まる役人の心がまえは？", ["十七条の憲法", "冠位十二階", "御成敗式目"]],
+          ["603年に聖徳太子が定めた、家柄にとらわれず能力のある人を役人に取り立てる制度は？", ["冠位十二階", "班田収授法", "墾田永年私財法"]],
+          ["607年、小野妹子が遣いとして送られた中国の王朝は？", ["隋", "唐", "宋"]]
+        ],
+        study: "【604年・十七条の憲法】聖徳太子（厩戸皇子）は603年に冠位十二階、604年に十七条の憲法を定め、607年には小野妹子を隋に送りました。" },
+      { id: 5, era: 1, type: "event", year: "645年", title: "大化の改新", moneyDelta: 400, muscleDelta: 5,
+        desc: "中大兄皇子と中臣鎌足が蘇我氏を倒す現場を目撃！無表情で冷静にサポートして褒美をもらった！",
+        study: "【645年・大化の改新】「虫殺(むしご)ろす（645）大化の改新」。土地と人々を国のものとする公地公民などをめざす、大きな政治改革が始まりました。" },
+      { id: 6, era: 1, type: "property", year: "752年", title: "東大寺・大仏前せんべい屋", price: 400, income: 110,
+        desc: "聖武天皇が造らせた奈良の大仏の門前で商売繁盛！参拝客が列をなすぞ。",
+        study: "【710年 平城京 / 752年 大仏開眼】奈良時代には、仏教の力で国を守ろうと、国ごとに国分寺が、都に東大寺の大仏が造られました。" },
+      { id: 7, era: 1, type: "card", year: "8世紀", title: "万葉集と天平文化",
+        desc: "シルクロードを通じた国際色ゆたかな天平文化にふれ、お助けカードを1枚手に入れた！",
+        study: "【天平文化】現存する日本最古の和歌集『万葉集』や、歴史書『古事記』『日本書紀』、正倉院の宝物などが有名です。" },
+
+      // 平安
+      { id: 8, era: 2, type: "quiz", year: "794年", title: "平安京遷都",
+        quizzes: [
+          ["794年（鳴くよウグイス）に都を平安京へ移した天皇はだれ？", ["桓武天皇", "天智天皇", "後醍醐天皇"]],
+          ["平安時代、藤原氏が天皇の母方の親戚となり、摂政・関白として政治の実権をにぎったしくみを何という？", ["摂関政治", "院政", "執権政治"]],
+          ["「この世をば わが世とぞ思ふ 望月の…」という歌をよんだとされる人物は？", ["藤原道長", "藤原頼通", "菅原道真"]]
+        ],
+        study: "【794年・平安京遷都】「鳴くよ（794）ウグイス平安京」。桓武天皇が今の京都市に都を移し、約400年続く平安時代が始まりました。11世紀前半には藤原道長・頼通の親子のもとで摂関政治が最も栄えました。" },
+      { id: 9, era: 2, type: "event", year: "894年", title: "遣唐使の停止", moneyDelta: 350, muscleDelta: 10,
+        desc: "菅原道真の提案で遣唐使が止まった。日本らしい国風文化が生まれ、和風グッズが大売れ！",
+        study: "【894年・遣唐使の停止】「白紙（894）に戻そう遣唐使」。唐の衰えなどを理由に派遣が止まり、かな文字や寝殿造などの国風文化が発達しました。" },
+      { id: 10, era: 2, type: "property", year: "1000年ごろ", title: "京の雅・源氏物語絵巻工房", price: 500, income: 140,
+        desc: "紫式部の『源氏物語』が大ブーム！関連グッズの売れ行きが止まらない！",
+        study: "【国風文化の代表作】紫式部の『源氏物語』、清少納言の『枕草子』、藤原頼通が建てた宇治の平等院鳳凰堂などが代表です。" },
+      { id: 11, era: 2, type: "hazard", year: "1156・1159年", title: "保元・平治の乱の関所", moneyDelta: -250, muscleReq: 25,
+        desc: "武士たちの勢力争いに巻き込まれ、通行税を取られた！",
+        study: "【武士の台頭】保元の乱（1156年）・平治の乱（1159年）を経て、平清盛が武士として初めて太政大臣となり、日宋貿易で栄えました。" },
+
+      // 鎌倉・室町
+      { id: 12, era: 3, type: "quiz", year: "1192年", title: "鎌倉幕府の成立",
+        quizzes: [
+          ["源頼朝が鎌倉幕府を開いたあと、1232年に北条泰時が定めた、武士のための法律は？", ["御成敗式目", "武家諸法度", "禁中並公家諸法度"]],
+          ["1221年、後鳥羽上皇が幕府をたおそうとして兵をあげ、敗れた戦いは？", ["承久の乱", "壇ノ浦の戦い", "応仁の乱"]],
+          ["鎌倉幕府で、将軍を補佐する「執権」の地位を代々つとめた一族は？", ["北条氏", "足利氏", "平氏"]]
+        ],
+        study: "【鎌倉幕府】1185年に守護・地頭が置かれ、1192年に源頼朝が征夷大将軍に。1221年の承久の乱のあと、1232年に初の武家法『御成敗式目』が作られました。" },
+      { id: 13, era: 3, type: "event", year: "1274・1281年", title: "元寇（防衛成功！）", moneyDelta: 500, muscleDelta: 20,
+        desc: "モンゴル帝国（元）の襲来！石塁の前で無表情に仁王立ちし、暴風雨とともに撃退した！",
+        study: "【1274年 文永の役 / 1281年 弘安の役】フビライ・ハンの元軍が九州北部に攻めてきましたが、武士の奮戦や暴風雨によって退きました。" },
+      { id: 14, era: 3, type: "property", year: "1397年", title: "金閣・京の黄金茶屋", price: 600, income: 170,
+        desc: "足利義満が建てた金閣（鹿苑寺）のそばに茶屋をオープン！北山文化で大繁盛！",
+        study: "【室町時代・北山文化】3代将軍・足利義満は南北朝を統一し、日明貿易（勘合貿易）を行い、京都の北山に金閣を建てました。" },
+      { id: 15, era: 3, type: "hazard", year: "1467年", title: "応仁の乱の戦火", moneyDelta: -300, muscleReq: 40,
+        desc: "11年も続く大乱が起きた！京都の街が荒れ、商売の立て直しに費用がかかった…",
+        study: "【1467年・応仁の乱】「人の世むなし（1467）応仁の乱」。将軍家の跡継ぎ争いなどから全国の大名が東西に分かれて戦い、戦国時代の幕開けとなりました。" },
+
+      // 戦国・安土桃山
+      { id: 16, era: 4, type: "quiz", year: "1543年", title: "鉄砲伝来",
+        quizzes: [
+          ["1543年（以後予算）にポルトガル人によって鉄砲が伝えられた島はどこ？", ["種子島", "対馬", "佐渡島"]],
+          ["1549年に鹿児島に来て、日本にキリスト教を伝えた宣教師は？", ["フランシスコ・ザビエル", "シーボルト", "ペリー"]],
+          ["1575年の長篠の戦いで、織田信長・徳川家康の連合軍が鉄砲を使って破った大名は？", ["武田勝頼", "今川義元", "上杉謙信"]]
+        ],
+        study: "【1543年・鉄砲伝来】鹿児島県の種子島に流れ着いたポルトガル人から鉄砲が伝わり、1549年にはフランシスコ・ザビエルがキリスト教を伝えました。" },
+      { id: 17, era: 4, type: "property", year: "1576〜1577年", title: "安土城・楽市楽座商店", price: 700, income: 210,
+        desc: "織田信長が市場の税や座の特権をなくす「楽市・楽座」を実施！自由な商売で大儲け！",
+        study: "【織田信長の政策】1575年の長篠の戦いで鉄砲隊を活用。安土城を築き、城下では座の特権をなくして商工業をさかんにする「楽市・楽座」を行いました。" },
+      { id: 18, era: 4, type: "event", year: "1582年", title: "本能寺の変", moneyDelta: 450, muscleDelta: 15,
+        desc: "明智光秀の急襲！燃え盛る本能寺から無表情のまま筋トレ器具を抱えて脱出し、称賛された！",
+        study: "【1582年・本能寺の変】「いちごパンツ（1582）本能寺」。織田信長が家臣の明智光秀に討たれ、のちに豊臣秀吉が全国統一を成しとげました。" },
+      { id: 19, era: 4, type: "card", year: "1588年", title: "太閤検地と刀狩",
+        desc: "豊臣秀吉の全国統一が進み、お助けカードを1枚入手した！（サムライの刀は飾りなので無事）",
+        study: "【兵農分離】豊臣秀吉は「太閤検地」で田畑の広さや収穫量を調べ、「刀狩令」（1588年）で農民から武器を取り上げて一揆を防ぎました。" },
+
+      // 江戸
+      { id: 20, era: 5, type: "quiz", year: "1603年", title: "江戸幕府の開府",
+        quizzes: [
+          ["1600年の関ヶ原の戦いに勝ち、1603年に江戸幕府を開いた人物はだれ？", ["徳川家康", "徳川綱吉", "徳川吉宗"]],
+          ["江戸幕府の8代将軍・徳川吉宗が行った改革は？", ["享保の改革", "寛政の改革", "天保の改革"]],
+          ["「生類憐みの令」を出した5代将軍はだれ？", ["徳川綱吉", "徳川家光", "徳川慶喜"]]
+        ],
+        study: "【1603年・江戸幕府】徳川家康が征夷大将軍となり、260年あまり続く江戸時代が始まりました。5代綱吉の生類憐みの令、8代吉宗の享保の改革も有名です。" },
+      { id: 21, era: 5, type: "hazard", year: "1635・1639年", title: "参勤交代の出費", moneyDelta: -350, muscleReq: 60,
+        desc: "江戸と領地を1年おきに行き来する参勤交代！大名行列の旅費がかさんでしまった！",
+        study: "【参勤交代と鎖国】3代将軍・徳川家光は1635年に武家諸法度を改めて参勤交代を制度にし、1639年にはポルトガル船の来航を禁止しました（鎖国の完成）。" },
+      { id: 22, era: 5, type: "property", year: "17〜19世紀", title: "江戸・大浮世絵工房", price: 800, income: 250,
+        desc: "葛飾北斎や歌川広重の浮世絵が大ヒット！マッチョサムライのブロマイドも売れるかも？",
+        study: "【江戸の文化】17世紀末〜18世紀初めの元禄文化（井原西鶴・松尾芭蕉）や、19世紀初めの化政文化（葛飾北斎・歌川広重の浮世絵、十返舎一九）が栄えました。" },
+      { id: 23, era: 5, type: "event", year: "1853年", title: "ペリー黒船来航", moneyDelta: 600, muscleDelta: 20,
+        desc: "浦賀沖に黒船が4隻やって来た！無表情で上腕二頭筋を見せつけ、平和な交渉に貢献した！",
+        study: "【1853年 ペリー来航 / 1854年 日米和親条約】アメリカのペリーが浦賀に来航し、翌年の日米和親条約で下田・函館の2港を開きました。" },
+
+      // 明治・大正
+      { id: 24, era: 6, type: "quiz", year: "1868年", title: "明治維新と文明開化",
+        quizzes: [
+          ["1867年の大政奉還のあと、1868年に明治新政府が示した政治の基本方針は？", ["五箇条の御誓文", "教育勅語", "ポツダム宣言"]],
+          ["1867年、15代将軍・徳川慶喜が政権を朝廷に返したできごとは？", ["大政奉還", "版籍奉還", "廃藩置県"]],
+          ["1871年、藩をなくして府と県を置いた改革は？", ["廃藩置県", "地租改正", "学制"]]
+        ],
+        study: "【1868年・明治維新】五箇条の御誓文が出され、江戸は「東京」に。廃藩置県（1871年）、学制・徴兵令・地租改正など、急速な近代化が進みました。" },
+      { id: 25, era: 6, type: "property", year: "1872年", title: "新橋〜横浜 蒸気鉄道", price: 900, income: 290,
+        desc: "日本初の鉄道が開通！文明開化の象徴として乗客が殺到し、大収入！",
+        study: "【1872年・鉄道開通と富岡製糸場】新橋〜横浜間に鉄道が開通し、群馬県には官営模範工場の富岡製糸場がつくられました。" },
+      { id: 26, era: 6, type: "event", year: "1889年", title: "大日本帝国憲法の発布", moneyDelta: 550, muscleDelta: 10,
+        desc: "アジアで初めての近代的な憲法が発布！翌年には第1回帝国議会が開かれ、街がお祝いムードに！",
+        study: "【1889年・大日本帝国憲法】伊藤博文らが中心となってつくり、1889年2月11日に発布されました（1890年に第1回帝国議会）。" },
+      { id: 27, era: 6, type: "card", year: "1925年", title: "大正デモクラシーと普通選挙法",
+        desc: "満25歳以上の男子に選挙権が与えられる普通選挙法が成立！お助けカードを1枚ゲット！",
+        study: "【大正時代】吉野作造の民本主義などで民主主義を求める動きが高まり、1925年に普通選挙法（同じ年に治安維持法）が成立しました。" },
+
+      // 昭和・平成・令和
+      { id: 28, era: 7, type: "quiz", year: "1946年", title: "日本国憲法と戦後の歩み",
+        quizzes: [
+          ["1946年に公布（1947年施行）された日本国憲法の「三つの基本原則」に含まれないものはどれ？", ["富国強兵", "国民主権", "基本的人権の尊重"]],
+          ["1951年、日本が48か国と結び、独立を回復した条約は？", ["サンフランシスコ平和条約", "ポーツマス条約", "下関条約"]],
+          ["1972年にアメリカから日本に返還された地域は？", ["沖縄", "小笠原諸島", "奄美群島"]]
+        ],
+        study: "【日本国憲法】「国民主権」「基本的人権の尊重」「平和主義」が三つの基本原則です（1946年11月3日公布、1947年5月3日施行）。1951年のサンフランシスコ平和条約で独立を回復し、1972年に沖縄が日本に復帰しました。" },
+      { id: 29, era: 7, type: "property", year: "1964年", title: "夢の超特急・東海道新幹線", price: 1000, income: 360,
+        desc: "東京オリンピックの年に新幹線が開業！高度経済成長の波に乗って収益が爆発！",
+        study: "【1964年・高度経済成長】東京オリンピックの開催に合わせて東海道新幹線（東京〜新大阪）が開業。経済成長が続き、1968年には国民総生産（GNP）が資本主義国で第2位になりました。" },
+      { id: 30, era: 7, type: "hazard", year: "1991年ごろ〜", title: "バブル崩壊の荒波", moneyDelta: -450, muscleReq: 85,
+        desc: "バブル景気がはじけ、株価や地価が急落！ゴール直前のピンチを乗り越えられるか！？",
+        study: "【平成時代】1989年に平成が始まりました。1990年代初めのバブル崩壊のあとは長い不景気が続く一方、IT化が進み、アニメなどの文化が世界に広まりました。" },
+      { id: 31, era: 7, type: "goal", year: "令和・現代", title: "ゴール！現代の伝説ヒーローへ",
+        desc: "全時代を駆け抜けた無表情マッチョサムライ！歴史をきわめた最強の武士として現代に降り立った！",
+        study: "【令和の現代】2019年に令和が始まりました。これまでの歴史の積み重ねの上に今の社会があります。図鑑で各時代のつながりを振り返ってみよう！" },
+
+      // 分かれ道1（平安 → 奥州 → 鎌倉）: 8 -> 32 -> 33 -> 12
+      { id: 32, era: 2, type: "quiz", year: "1053年", title: "平等院鳳凰堂（近道）", isBranch: true, label: "近1",
+        quizzes: [
+          ["10円硬貨にも描かれている、宇治の「平等院鳳凰堂」を建てた人物はだれ？", ["藤原頼通", "聖徳太子", "足利義政"]],
+          ["平等院鳳凰堂が描かれている硬貨はどれ？", ["10円硬貨", "5円硬貨", "100円硬貨"]],
+          ["平安時代の中ごろに広まった、阿弥陀仏にすがって死後に極楽浄土へ生まれ変わることを願う信仰は？", ["浄土信仰", "禅宗", "朱子学"]]
+        ],
+        study: "【1053年・平等院鳳凰堂】藤原道長の子・藤原頼通が、極楽浄土をこの世に再現しようと建てた阿弥陀堂で、浄土信仰と国風文化を代表する建物です。" },
+      { id: 33, era: 2, type: "event", year: "1124年", title: "奥州平泉・金色堂の修行", isBranch: true, label: "近2", moneyDelta: 500, muscleDelta: 25,
+        desc: "奥州藤原氏が築いた黄金の都・平泉に到着！金箔のように輝く筋肉に磨きがかかり、大ボーナス！",
+        study: "【奥州平泉・中尊寺金色堂】東北地方を治めた奥州藤原氏が建てた、金箔におおわれた阿弥陀堂です。平泉は2011年に世界文化遺産に登録されました。" },
+
+      // 分かれ道2（戦国 → 関ヶ原 → 出島 → 江戸）: 17 -> 34 -> 35 -> 36 -> 22
+      { id: 34, era: 4, type: "quiz", year: "1600年", title: "関ヶ原の決戦（裏街道）", isBranch: true, label: "裏1",
+        quizzes: [
+          ["1600年の関ヶ原の戦いで、西軍の中心となった武将はだれ？", ["石田三成", "明智光秀", "今川義元"]],
+          ["「天下分け目の戦い」といわれる関ヶ原の戦いがあった場所は、今の何県？", ["岐阜県", "愛知県", "滋賀県"]],
+          ["1590年、豊臣秀吉が小田原の北条氏をほろぼして成しとげたことは？", ["全国統一", "楽市・楽座", "参勤交代"]]
+        ],
+        study: "【1600年・関ヶ原の戦い】今の岐阜県で起きた天下分け目の合戦で、徳川家康の東軍が石田三成らの西軍を破り、1603年の江戸幕府開府につながりました。" },
+      { id: 35, era: 5, type: "property", year: "1641年", title: "長崎出島・オランダ商館", isBranch: true, label: "裏2", price: 850, income: 300,
+        desc: "鎖国のあいだもヨーロッパとつながる唯一の窓口・出島！超高収益のプレミア物件だ！",
+        study: "【長崎・出島】1636年に長崎につくられた人工の島で、1641年に平戸のオランダ商館が移されました。鎖国中もここを通して、蘭学（西洋の医学や科学）が日本に伝わりました。" },
+      { id: 36, era: 5, type: "card", year: "江戸時代", title: "隠し街道・徳川小判の蔵", isBranch: true, label: "裏3",
+        desc: "裏街道の奥でお助けカードを発見！",
+        study: "【江戸の貨幣制度】江戸時代には、金貨（小判・両）・銀貨・銭貨の「三貨」が使われ、全国で商業が大きく発展しました。" }
+    ];
+
+    // 進む先（分かれ道つきの一本道）
+    BOARD.forEach(t => {
+      if (t.id === 31) t.next = [];
+      else if (t.id === 8) t.next = [9, 32];
+      else if (t.id === 17) t.next = [18, 34];
+      else if (t.id === 32) t.next = [33];
+      else if (t.id === 33) t.next = [12];
+      else if (t.id === 34) t.next = [35];
+      else if (t.id === 35) t.next = [36];
+      else if (t.id === 36) t.next = [22];
+      else t.next = [t.id + 1];
+    });
+
+    // ゴールまでの最短マス数
+    const DIST = (() => {
+      const d = {};
+      const calc = (id) => {
+        if (d[id] !== undefined) return d[id];
+        const t = BOARD[id];
+        d[id] = t.next.length === 0 ? 0 : 1 + Math.min(...t.next.map(calc));
+        return d[id];
+      };
+      BOARD.forEach(t => calc(t.id));
+      return d;
+    })();
+
+    const BRANCH_INFO = {
+      8: {
+        title: "平安の分かれ道！どちらへ進む？",
+        options: [
+          { nextId: 9,  label: "本街道（文化・商売ルート）", badge: "4マス", desc: "遣唐使の停止イベント、源氏物語の物件、保元・平治の乱のハプニングがある王道ルート。", color: "border-amber-500 bg-amber-50 hover:bg-amber-100" },
+          { nextId: 32, label: "近道（奥州・黄金ルート）",   badge: "3マス・近道", desc: "平等院のクイズと、奥州平泉の大ボーナス（+500両・筋力+25）がある近道。", color: "border-emerald-500 bg-emerald-50 hover:bg-emerald-100" }
+        ]
+      },
+      17: {
+        title: "戦国の分かれ道！どちらへ進む？",
+        options: [
+          { nextId: 18, label: "本街道（天下統一ルート）", badge: "5マス", desc: "本能寺の変・刀狩・江戸幕府のクイズ・参勤交代のハプニングがある王道ルート。", color: "border-amber-500 bg-amber-50 hover:bg-amber-100" },
+          { nextId: 34, label: "裏街道（関ヶ原・出島ルート）", badge: "4マス・近道", desc: "関ヶ原のクイズと、高収益の物件「長崎出島」がある一発逆転ルート。", color: "border-teal-500 bg-teal-50 hover:bg-teal-100" }
+        ]
+      }
+    };
+
+    const CARD_TYPES = {
+      double: { id: "double", name: "韋駄天カード",  icon: A("card-double"), desc: "サイコロを2個振って、合計だけ進む", move: true },
+      exact:  { id: "exact",  name: "ちょうどカード", icon: A("card-exact"),  desc: "1〜3マスの好きな数だけ進む", move: true },
+      sage:   { id: "sage",   name: "軍師の知恵",    icon: A("card-sage"),   desc: "次のクイズが自動で正解になる" },
+      shield: { id: "shield", name: "筋肉バリア",    icon: A("card-shield"), desc: "次のハプニングを無効にして+200両" },
+      swap:   { id: "swap",   name: "忍法入れ替え",  icon: A("card-swap"),   desc: "相手と今いる場所を入れ替える" }
+    };
+    const CARD_IDS = Object.keys(CARD_TYPES);
+    const MAX_CARDS = 4;
+
+    const SAMURAI_QUOTES = [
+      "「……歴史の重みは、バーベルより少し重い。」",
+      "「……無表情だが、心の中では喜んでいる。」",
+      "「……年号と上腕二頭筋は裏切らない。」",
+      "「……次の時代でも、ただ静かに鍛えるのみ。」",
+      "「……刀は飾り。本当の武器は広背筋だ。」",
+      "「……歴史を知れば、未来のフォームも安定する。」",
+      "「……鳴くよウグイス、きしむよ大胸筋。」",
+      "「……休むのも、トレーニングのうちだ。」"
+    ];
+
+    const QUIZ_COUNT = BOARD.reduce((n, t) => n + (t.quizzes ? t.quizzes.length : 0), 0);
+
+    // ==========================================
+    // 3. 小さな道具
+    // ==========================================
+    const $ = (id) => document.getElementById(id);
+    const yen = (n) => `${Math.round(n).toLocaleString()}両`;
+    const shuffle = (arr) => {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const store = {
+      get(key, fallback) {
+        try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch (e) { return fallback; }
+      },
+      set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} },
+      del(key) { try { localStorage.removeItem(key); } catch (e) {} }
+    };
+    const KEY_UNLOCK = "samurai_history_unlocked_v1";
+    const KEY_SAVE = "samurai_sugoroku_save_v2";
+    const KEY_MUTE = "samurai_sugoroku_mute";
+    const KEY_RECORD = "samurai_sugoroku_record";
+
+    const posLabel = (tile) => tile.type === "start" ? "スタート" : tile.type === "goal" ? "ゴール" :
+      tile.isBranch ? `近道 ${tile.label}` : `${tile.id}マス目`;
+
+    // ==========================================
+    // 4. サイコロの絵
+    // ==========================================
+    function renderDieFace(n, second = null) {
+      if (second !== null) {
+        return `<div class="text-center leading-none">
+          <div class="text-[10px] font-black text-amber-800">2個の合計</div>
+          <div class="text-lg font-black text-rose-700">${n}+${second}</div>
+        </div>`;
+      }
+      const pips = {
+        1: [[50, 50]], 2: [[28, 28], [72, 72]], 3: [[28, 28], [50, 50], [72, 72]],
+        4: [[28, 28], [72, 28], [28, 72], [72, 72]], 5: [[28, 28], [72, 28], [50, 50], [28, 72], [72, 72]],
+        6: [[28, 24], [72, 24], [28, 50], [72, 50], [28, 76], [72, 76]]
+      };
+      const v = Math.max(1, Math.min(6, Number(n) || 1));
+      const dots = pips[v].map(([cx, cy]) =>
+        `<circle cx="${cx}" cy="${cy}" r="${v === 1 ? 13 : 8.5}" fill="${v === 1 ? "#dc2626" : "#1c1917"}" />`).join("");
+      return `<svg viewBox="0 0 100 100" class="w-12 h-12" role="img" aria-label="サイコロの目 ${v}">${dots}</svg>`;
+    }
+
+    // ==========================================
+    // 5. 効果音（Web Audio）
+    // ==========================================
+    let audioCtx = null;
+    let isMuted = !!store.get(KEY_MUTE, false);
+    function initAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) { try { audioCtx = new AC(); } catch (e) { audioCtx = null; } }
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    }
+    function playTone(freq, duration = 0.1, type = "sine", vol = 0.12, delay = 0) {
+      if (isMuted) return;
+      initAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+    const SFX = {
+      roll: () => playTone(320 + Math.random() * 240, 0.05, "triangle", 0.08),
+      step: (n = 0) => playTone(460 + Math.min(n, 12) * 55, 0.08, "triangle", 0.13),
+      land: () => { playTone(660, 0.08, "sine", 0.13, 0); playTone(880, 0.14, "sine", 0.13, 0.07); },
+      coin: () => { playTone(987, 0.09, "sine", 0.12, 0); playTone(1318, 0.2, "sine", 0.12, 0.09); },
+      ok: () => { playTone(659, 0.1, "triangle", 0.13, 0); playTone(880, 0.25, "triangle", 0.13, 0.1); },
+      ng: () => { playTone(220, 0.16, "sawtooth", 0.09, 0); playTone(165, 0.25, "sawtooth", 0.09, 0.15); },
+      card: () => { playTone(587, 0.08, "sine", 0.1, 0); playTone(784, 0.14, "sine", 0.1, 0.08); },
+      fanfare: () => [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.22, "triangle", 0.14, i * 0.11))
+    };
+
+    // ==========================================
+    // 6. ゲームの状態
+    // ==========================================
+    const state = {
+      gameId: 0,
+      mode: "cpu",
+      turn: 1,
+      currentPlayer: 0,
+      phase: "idle", // idle / moving / modal / gameover
+      started: false,
+      players: [],
+      owners: {},
+      unlockedTiles: new Set([0, ...store.get(KEY_UNLOCK, [])].filter(id => BOARD[id])),
+      trailTiles: new Set(),
+      targetTile: -1
+    };
+    const cur = () => state.players[state.currentPlayer];
+    const opp = () => state.players[1 - state.currentPlayer];
+
+    // ゲームが入れ替わったら、古い予約は動かさない
+    function later(fn, ms) {
+      const g = state.gameId;
+      return setTimeout(() => { if (g === state.gameId) fn(); }, ms);
+    }
+
+    function makePlayer(id, mode) {
+      return {
+        id,
+        name: id === 0 ? "1P マッチョ" : (mode === "cpu" ? "CPU 影武者" : "2P 影武者"),
+        isCpu: id === 1 && mode === "cpu",
+        img: PLAYER_IMG[id],
+        pos: 0, money: 1000, muscle: 10, quizCorrect: 0,
+        cards: id === 0 ? ["double", "sage"] : ["double", "sage"],
+        buffs: { sage: false, shield: false, double: false, moved: false },
+        quote: id === 0 ? SAMURAI_QUOTES[0] : "「……無表情では負けぬ。」"
+      };
+    }
+
+    function unlockTile(tileId) {
+      if (state.unlockedTiles.has(tileId)) return false;
+      state.unlockedTiles.add(tileId);
+      store.set(KEY_UNLOCK, [...state.unlockedTiles]);
+      updateEncyclopediaBadge();
+      return true;
+    }
+
+    function saveGame() {
+      if (!state.started || state.phase === "gameover") return;
+      store.set(KEY_SAVE, {
+        v: 2, mode: state.mode, turn: state.turn, currentPlayer: state.currentPlayer, owners: state.owners,
+        players: state.players.map(p => ({ pos: p.pos, money: p.money, muscle: p.muscle, quizCorrect: p.quizCorrect, cards: p.cards, buffs: { sage: p.buffs.sage, shield: p.buffs.shield } })),
+        savedAt: Date.now()
+      });
+    }
+    function loadSave() {
+      const s = store.get(KEY_SAVE, null);
+      if (!s || s.v !== 2 || !Array.isArray(s.players) || s.players.length !== 2) return null;
+      if (!s.players.every(p => BOARD[p.pos] && BOARD[p.pos].type !== "goal")) return null;
+      return s;
+    }
+
+    // ==========================================
+    // 7. 画面の部品
+    // ==========================================
+    const el = {
+      eraTimeline: $("eraTimeline"), boardStage: $("boardStage"), boardPathSvg: $("boardPathSvg"), boardGrid: $("boardGrid"),
+      gameLog: $("gameLog"), diceBox: $("diceBox"), btnRollDice: $("btnRollDice"), turnCounter: $("turnCounter"),
+      activeEraLabel: $("activeEraLabel"), cardsContainer: $("cardsContainer"), cardOwnerLabel: $("cardOwnerLabel"),
+      actionHint: $("actionHint"), encyclopediaCountBadge: $("encyclopediaCountBadge"), toast: $("toast"),
+      startModal: $("startModal"), eventModal: $("eventModal"), infoModal: $("infoModal"), branchModal: $("branchModal"),
+      exactCardModal: $("exactCardModal"), encyclopediaModal: $("encyclopediaModal"), rulesModal: $("rulesModal"), resultModal: $("resultModal")
+    };
+    const MODALS = ["startModal", "eventModal", "infoModal", "branchModal", "exactCardModal", "encyclopediaModal", "rulesModal", "resultModal"].map(k => el[k]);
+
+    // モーダルの開け閉め（フォーカスも戻す）
+    const focusStack = [];
+    function openModal(m, focusSel) {
+      if (!m.classList.contains("hidden")) return;
+      focusStack.push(document.activeElement);
+      m.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+      requestAnimationFrame(() => {
+        const target = (focusSel && m.querySelector(focusSel)) || m.querySelector("button:not([disabled]):not([hidden]), a[href], input");
+        if (target) target.focus({ preventScroll: true });
+      });
+    }
+    function closeModal(m) {
+      if (m.classList.contains("hidden")) return;
+      m.classList.add("hidden");
+      if (!MODALS.some(x => !x.classList.contains("hidden"))) document.body.style.overflow = "";
+      const prev = focusStack.pop();
+      if (prev && document.contains(prev) && typeof prev.focus === "function") prev.focus({ preventScroll: true });
+    }
+    const anyModalOpen = () => MODALS.some(m => !m.classList.contains("hidden"));
+
+    function addLog(msg, tone = "normal") {
+      const p = document.createElement("div");
+      const toneClass = tone === "good" ? "text-emerald-800 bg-emerald-50 border-emerald-200" :
+                        tone === "bad" ? "text-rose-800 bg-rose-50 border-rose-200" :
+                        tone === "info" ? "text-blue-800 bg-blue-50 border-blue-200" :
+                        "text-stone-700 bg-white/80 border-stone-200";
+      p.className = `px-2.5 py-1.5 rounded-xl border font-medium ${toneClass}`;
+      p.textContent = msg;
+      el.gameLog.prepend(p);
+      while (el.gameLog.children.length > 80) el.gameLog.lastChild.remove();
+    }
+
+    let toastTimer = null;
+    function showToast(msg, tone = "info") {
+      const color = tone === "good" ? "bg-emerald-700" : tone === "bad" ? "bg-rose-700" : "bg-stone-900";
+      el.toast.innerHTML = "";
+      const box = document.createElement("div");
+      box.className = `${color} text-white text-sm font-bold px-4 py-2.5 rounded-2xl shadow-xl border-2 border-white/70 text-center`;
+      box.textContent = msg;
+      el.toast.appendChild(box);
+      el.toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.toast.classList.remove("show"), 2600);
+    }
+
+    function updateEncyclopediaBadge() {
+      el.encyclopediaCountBadge.textContent = `${state.unlockedTiles.size}/${BOARD.length}`;
+    }
+
+    function renderEraTimeline() {
+      const p = cur();
+      const curEraId = p ? BOARD[p.pos].era : 0;
+      el.eraTimeline.innerHTML = ERAS.map(era => {
+        const active = era.id === curEraId;
+        return `<div class="px-1.5 py-1 rounded-md text-center truncate transition ${active ? era.color + " text-white ring-2 ring-amber-300 shadow" : "bg-stone-800/80 text-stone-400"}"${active ? ' aria-current="step"' : ""}>${era.short}</div>`;
+      }).join("");
+    }
+
+    function renderPlayers() {
+      state.players.forEach((p, idx) => {
+        const prefix = idx === 0 ? "p1" : "p2";
+        const isCurrent = state.currentPlayer === idx && state.phase !== "gameover" && state.started;
+        const ownedCount = Object.values(state.owners).filter(o => o === idx).length;
+        $(`${prefix}Name`).textContent = p.name;
+        $(`${prefix}PosLabel`).textContent = posLabel(BOARD[p.pos]);
+        $(`${prefix}Money`).textContent = yen(p.money);
+        $(`${prefix}Muscle`).textContent = p.muscle;
+        $(`${prefix}Stats`).textContent = `${ownedCount}件/${p.quizCorrect}問`;
+        $(`${prefix}Quote`).textContent = p.quote;
+        const card = $(`${prefix}Card`);
+        card.classList.toggle("ring-4", isCurrent);
+        card.classList.toggle(idx === 0 ? "ring-blue-400" : "ring-rose-400", isCurrent);
+        $(`${prefix}TurnBadge`).classList.toggle("hidden", !isCurrent);
+      });
+    }
+
+    function renderCards() {
+      const p = cur();
+      if (!p) return;
+      el.cardOwnerLabel.textContent = `${p.name}の手札（${p.cards.length}/${MAX_CARDS}）`;
+      if (p.cards.length === 0) {
+        el.cardsContainer.innerHTML = `<div class="col-span-2 text-center py-2 text-[11px] text-stone-500 bg-white/60 rounded-xl">カードなし（カードマスで手に入るよ）</div>`;
+        return;
+      }
+      const baseUsable = state.phase === "idle" && !p.isCpu && state.started;
+      el.cardsContainer.innerHTML = "";
+      p.cards.forEach((cid, i) => {
+        const c = CARD_TYPES[cid];
+        let usable = baseUsable;
+        let why = "";
+        if (usable && c.move && p.buffs.moved) { usable = false; why = "移動カードは1ターン1枚"; }
+        if (usable && cid === "sage" && p.buffs.sage) { usable = false; why = "発動中"; }
+        if (usable && cid === "shield" && p.buffs.shield) { usable = false; why = "発動中"; }
+        if (usable && cid === "swap" && opp().pos === p.pos) { usable = false; why = "同じマスにいる"; }
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.disabled = !usable;
+        btn.className = `text-left p-2 rounded-xl border-2 transition ${usable ? "bg-white hover:bg-purple-50 border-purple-300 shadow-sm active:scale-95" : "bg-stone-100 border-stone-200 opacity-60 cursor-not-allowed"}`;
+        btn.innerHTML = `
+          <div class="font-black text-[11px] text-purple-900 flex items-center gap-1.5">
+            <img src="${c.icon}" alt="" width="24" height="24" class="w-6 h-6 object-contain shrink-0" />
+            <span class="truncate">${c.name}</span>
+          </div>
+          <div class="text-[10px] text-stone-600 leading-tight mt-0.5 line-clamp-2">${why ? `（${why}）` : c.desc}</div>`;
+        btn.setAttribute("aria-label", `${c.name}：${c.desc}`);
+        btn.addEventListener("click", () => useCard(i));
+        el.cardsContainer.appendChild(btn);
+      });
+    }
+
+    // 盤面（くねくね道）
+    const getBoardCols = () => (el.boardStage.clientWidth || window.innerWidth) >= 500 ? 4 : 2;
+
+    function renderTileNodeHtml(tile, yShift = 0) {
+      const curPos = cur()?.pos ?? -1;
+      const ownerIdx = state.owners[tile.id];
+      const isActive = state.started && curPos === tile.id;
+      const isTrail = state.trailTiles.has(tile.id);
+      const isDest = state.targetTile === tile.id;
+      const isFork = tile.next.length > 1;
+      let ownerBadge = "";
+      if (ownerIdx === 0) ownerBadge = `<span class="absolute -top-2 -right-2 px-1.5 py-0.5 rounded-full bg-blue-600 text-white text-[9px] font-black border-2 border-white shadow">1P</span>`;
+      if (ownerIdx === 1) ownerBadge = `<span class="absolute -top-2 -right-2 px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[9px] font-black border-2 border-white shadow">${state.players[1]?.isCpu ? "CPU" : "2P"}</span>`;
+      const numBadge = tile.type === "start" ? "START" : tile.type === "goal" ? "GOAL" : tile.isBranch ? tile.label : tile.id;
+      const ownerClass = ownerIdx === 0 ? "owned-0" : ownerIdx === 1 ? "owned-1" : "";
+      return `
+        <button type="button" data-tile-id="${tile.id}" style="transform: translateY(${yShift}px);" aria-label="${posLabel(tile)}：${tile.title}（${TYPE_LABEL[tile.type]}）"
+          class="road-node ${ownerClass} ${isActive ? "tile-active" : ""} ${isTrail ? "tile-trail" : ""} ${isDest ? "tile-destination" : ""}">
+          ${isFork ? `<span class="absolute -bottom-5 px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black shadow border-2 border-white z-20 whitespace-nowrap">▼ 分かれ道</span>` : ""}
+          ${isDest && !isFork ? `<span class="absolute -top-6 px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black shadow border-2 border-white animate-bounce z-20 whitespace-nowrap">▼ ココ</span>` : ""}
+          <span class="stone-disc stone-${tile.type}">
+            <span class="absolute -top-2 -left-2 min-w-[22px] h-[22px] px-1 rounded-full ${tile.isBranch ? "bg-emerald-800 text-emerald-100" : "bg-stone-900 text-amber-300"} text-[10px] font-black flex items-center justify-center border-2 border-white shadow">${numBadge}</span>
+            ${ownerBadge}
+            <img src="${TILE_ICONS[tile.type]}" alt="" width="48" height="48" class="w-10 h-10 sm:w-12 sm:h-12 object-contain sticker-shadow pointer-events-none select-none" />
+          </span>
+          <span class="signboard-pill block ${tile.isBranch ? "border-emerald-700 bg-emerald-50/95" : ""}">
+            <span class="block text-[9px] font-bold ${tile.isBranch ? "text-emerald-800" : "text-amber-800"} leading-none">${tile.year}</span>
+            <span class="block text-[10px] sm:text-[11px] font-black text-stone-900 leading-tight mt-0.5 line-clamp-2">${tile.title}</span>
+            ${tile.type === "property" ? `<span class="block text-[9px] font-black text-sky-700 mt-0.5">${tile.price}両（+${tile.income}）</span>` : ""}
+          </span>
+        </button>`;
+    }
+
+    let lastCols = 0;
+    function renderBoard() {
+      const cols = getBoardCols();
+      lastCols = cols;
+      const mainTiles = BOARD.slice(0, 32);
+      const rowCount = Math.ceil(mainTiles.length / cols);
+      const waveY4 = [0, -14, 12, -4];
+      const waveY2 = [0, -10];
+      let html = "";
+      for (let row = 0; row < rowCount; row++) {
+        const isReversed = row % 2 === 1;
+        const slice = mainTiles.slice(row * cols, (row + 1) * cols);
+        const displaySlice = isReversed ? [...slice].reverse() : slice;
+        const era = ERAS[slice[0].era];
+        const showEraBanner = cols === 4 || row % 2 === 0;
+        const nodes = displaySlice.map((tile, i) => renderTileNodeHtml(tile, cols === 4 ? waveY4[i] : waveY2[i])).join("");
+        html += `
+          <div class="relative pt-5">
+            ${showEraBanner ? `<div class="absolute -top-1 ${isReversed ? "right-1" : "left-1"} z-20 px-2.5 py-0.5 rounded-full border-2 text-[10px] font-black shadow-md ${era.banner}">${era.name}</div>` : ""}
+            <div class="grid ${cols === 4 ? "grid-cols-4" : "grid-cols-2"} gap-2 sm:gap-4 items-start justify-items-center">${nodes}</div>
+          </div>`;
+        if (slice.some(t => t.id === 11)) {
+          html += `
+            <div class="relative py-2 px-2 sm:px-3 rounded-2xl bg-emerald-950/20 border-2 border-dashed border-emerald-300/80">
+              <div class="absolute -top-2.5 left-3 z-20 px-2.5 py-0.5 rounded-full bg-emerald-700 text-emerald-50 border-2 border-emerald-200 text-[10px] font-black shadow">近道（平安→奥州平泉→鎌倉）</div>
+              <div class="grid grid-cols-2 gap-4 max-w-md mx-auto items-start justify-items-center pt-3">
+                ${renderTileNodeHtml(BOARD[32], -4)}${renderTileNodeHtml(BOARD[33], 6)}
+              </div>
+            </div>`;
+        }
+        if (slice.some(t => t.id === 21)) {
+          html += `
+            <div class="relative py-2 px-2 sm:px-3 rounded-2xl bg-teal-950/20 border-2 border-dashed border-teal-300/80">
+              <div class="absolute -top-2.5 right-3 z-20 px-2.5 py-0.5 rounded-full bg-teal-700 text-teal-50 border-2 border-teal-200 text-[10px] font-black shadow">裏街道（安土→関ヶ原→出島→江戸）</div>
+              <div class="grid grid-cols-3 gap-1 sm:gap-4 max-w-xl mx-auto items-start justify-items-center pt-3">
+                ${renderTileNodeHtml(BOARD[34], 4)}${renderTileNodeHtml(BOARD[35], -8)}${renderTileNodeHtml(BOARD[36], 4)}
+              </div>
+            </div>`;
+        }
+      }
+      el.boardGrid.innerHTML = html;
+      requestAnimationFrame(() => { drawBoardPath(); positionPawns(-1, null); });
+    }
+
+    // マスの見た目だけ更新（作り直さない）
+    function refreshTileStates() {
+      const pos = cur()?.pos;
+      el.boardGrid.querySelectorAll("[data-tile-id]").forEach(node => {
+        const tid = Number(node.dataset.tileId);
+        node.classList.toggle("tile-active", state.started && tid === pos);
+        node.classList.toggle("tile-trail", state.trailTiles.has(tid));
+      });
+    }
+
+    function drawBoardPath() {
+      const stageRect = el.boardStage.getBoundingClientRect();
+      if (!stageRect.width || !stageRect.height) return;
+      const center = (id) => {
+        const disc = el.boardGrid.querySelector(`[data-tile-id="${id}"] .stone-disc`);
+        if (!disc) return null;
+        const r = disc.getBoundingClientRect();
+        return { x: r.left - stageRect.left + r.width / 2, y: r.top - stageRect.top + r.height / 2 };
+      };
+      const curve = (a, b, idx, isBranch) => {
+        const dx = b.x - a.x, dy = b.y - a.y;
+        let cx, cy;
+        if (!isBranch && Math.abs(dy) > 60 && Math.abs(dx) < 80) {
+          const bend = a.x > stageRect.width / 2 ? 1 : -1;
+          cx = a.x + bend * 44; cy = (a.y + b.y) / 2;
+        } else {
+          cx = (a.x + b.x) / 2; cy = (a.y + b.y) / 2 + (idx % 2 === 0 ? -12 : 12);
+        }
+        return {
+          seg: `M ${a.x.toFixed(1)} ${a.y.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`,
+          mx: 0.25 * a.x + 0.5 * cx + 0.25 * b.x, my: 0.25 * a.y + 0.5 * cy + 0.25 * b.y,
+          angle: Math.atan2(dy, dx) * 180 / Math.PI
+        };
+      };
+      const chevron = (c, fill, stroke, ring) => `<g transform="translate(${c.mx.toFixed(1)}, ${c.my.toFixed(1)}) rotate(${c.angle.toFixed(1)})"><circle r="8" fill="${ring}" stroke="${stroke}" stroke-width="2" /><polygon points="-2.5,-4 4.5,0 -2.5,4" fill="${fill}" /></g>`;
+      let mainD = "", mainCh = "", branchD = "", branchCh = "";
+      for (let i = 0; i < 31; i++) {
+        const a = center(i), b = center(i + 1);
+        if (!a || !b) continue;
+        const c = curve(a, b, i, false);
+        mainD += " " + c.seg;
+        mainCh += chevron(c, "#d97706", "#b45309", "#fffbeb");
+      }
+      [[8, 32], [32, 33], [33, 12], [17, 34], [34, 35], [35, 36], [36, 22]].forEach(([f, t], idx) => {
+        const a = center(f), b = center(t);
+        if (!a || !b) return;
+        const c = curve(a, b, idx, true);
+        branchD += " " + c.seg;
+        branchCh += chevron(c, "#059669", "#047857", "#ecfdf5");
+      });
+      el.boardPathSvg.setAttribute("viewBox", `0 0 ${stageRect.width.toFixed(1)} ${stageRect.height.toFixed(1)}`);
+      el.boardPathSvg.innerHTML = `
+        <path d="${branchD}" fill="none" stroke="#064e3b" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" opacity="0.38" />
+        <path d="${branchD}" fill="none" stroke="#d1fae5" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" opacity="0.92" />
+        <path d="${branchD}" fill="none" stroke="#10b981" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="0.65" />
+        <path d="${branchD}" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-dasharray="8 8" class="road-dash-anim" opacity="0.95" />
+        <path d="${mainD}" fill="none" stroke="#78350f" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" opacity="0.42" />
+        <path d="${mainD}" fill="none" stroke="#fffbeb" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" opacity="0.95" />
+        <path d="${mainD}" fill="none" stroke="#fbbf24" stroke-width="19" stroke-linecap="round" stroke-linejoin="round" opacity="0.65" />
+        <path d="${mainD}" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="10 10" class="road-dash-anim" opacity="0.9" />
+        ${branchCh}${mainCh}`;
+    }
+
+    function positionPawns(hopIdx = -1, remaining = null) {
+      const stageRect = el.boardStage.getBoundingClientRect();
+      if (!stageRect.width || state.players.length < 2) return;
+      const same = state.players[0].pos === state.players[1].pos;
+      $("pawnTag1").textContent = state.players[1].isCpu ? "CPU" : "2P";
+      state.players.forEach((p, idx) => {
+        const node = el.boardGrid.querySelector(`[data-tile-id="${p.pos}"]`);
+        const disc = node?.querySelector(".stone-disc");
+        const pawn = $(`pawn${idx}`), sprite = $(`pawnSprite${idx}`), bubble = $(`stepBubble${idx}`);
+        if (!disc || !pawn) return;
+        const r = disc.getBoundingClientRect();
+        const off = same ? (idx === 0 ? -20 : 20) : 0;
+        pawn.style.left = `${(r.left - stageRect.left + r.width / 2 + off).toFixed(1)}px`;
+        pawn.style.top = `${(r.top - stageRect.top + r.height / 2).toFixed(1)}px`;
+        pawn.style.zIndex = state.currentPlayer === idx ? "40" : "35";
+        if (hopIdx === idx && sprite) {
+          sprite.classList.remove("pawn-hopping"); void sprite.offsetWidth; sprite.classList.add("pawn-hopping");
+          const ripple = document.createElement("div");
+          ripple.className = "pawn-ripple";
+          pawn.appendChild(ripple);
+          setTimeout(() => ripple.remove(), 460);
+          node.classList.remove("tile-landing"); void node.offsetWidth; node.classList.add("tile-landing");
+          if (bubble && remaining !== null) {
+            bubble.textContent = remaining > 0 ? `あと ${remaining}マス！` : "到着！";
+            bubble.classList.remove("hidden");
+          }
+        } else if (bubble && hopIdx === -1 && state.phase !== "moving") {
+          bubble.classList.add("hidden");
+        }
+      });
+    }
+
+    function updateUI(rebuildBoard = true) {
+      const p = cur();
+      el.turnCounter.textContent = `第 ${state.turn} ターン`;
+      if (p) el.activeEraLabel.textContent = `いま：${ERAS[BOARD[p.pos].era].name}`;
+      const canRoll = state.started && state.phase === "idle" && p && !p.isCpu;
+      el.btnRollDice.disabled = !canRoll;
+      el.btnRollDice.textContent = !state.started ? "サイコロを振る！" :
+        state.phase === "gameover" ? "ゲーム終了" :
+        p?.isCpu ? `${p.name}の番…` :
+        p?.buffs.double ? `${state.mode === "2p" ? p.name.slice(0, 2) + "：" : ""}2個サイコロを振る！` :
+        `${state.mode === "2p" ? p.name.slice(0, 2) + "：" : ""}サイコロを振る！`;
+      const hints = [];
+      if (p?.buffs.sage) hints.push("軍師の知恵 発動中");
+      if (p?.buffs.shield) hints.push("筋肉バリア 発動中");
+      if (p?.buffs.double) hints.push("韋駄天 発動中");
+      el.actionHint.textContent = hints.length ? hints.join("・") : `ゴールまであと最短${p ? DIST[p.pos] : 31}マス・スペースキーでも振れます`;
+      updateFloatBtn();
+      renderEraTimeline();
+      renderPlayers();
+      renderCards();
+      if (rebuildBoard) renderBoard(); else { refreshTileStates(); positionPawns(-1, null); }
+      updateEncyclopediaBadge();
+    }
+
+    // 本来のサイコロボタンが画面外のときだけ、下に浮かぶボタンを出す
+    let rollBtnVisible = true;
+    function updateFloatBtn() {
+      const p = cur();
+      const canRoll = state.started && state.phase === "idle" && p && !p.isCpu;
+      const fb = $("btnRollFloat");
+      fb.hidden = !(canRoll && !rollBtnVisible);
+      fb.textContent = p?.buffs.double ? "🎲 2個振る" : (state.mode === "2p" && p ? `🎲 ${p.name.slice(0, 2)}：振る` : "🎲 サイコロを振る");
+      el.toast.style.bottom = fb.hidden ? "" : "calc(78px + env(safe-area-inset-bottom))";
+    }
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver((entries) => {
+        rollBtnVisible = entries[0].isIntersecting;
+        updateFloatBtn();
+      }, { rootMargin: "-70px 0px 0px 0px" }).observe(el.btnRollDice);
+    }
+
+    // ==========================================
+    // 8. ターンと移動
+    // ==========================================
+    function resetBoardState() {
+      state.gameId++;
+      state.trailTiles.clear();
+      state.targetTile = -1;
+      el.gameLog.innerHTML = "";
+      el.diceBox.innerHTML = renderDieFace(1);
+      [0, 1].forEach(i => $(`stepBubble${i}`).classList.add("hidden"));
+      MODALS.forEach(m => m.classList.add("hidden"));
+      focusStack.length = 0;
+      document.body.style.overflow = "";
+    }
+
+    function startGame(mode) {
+      initAudio();
+      resetBoardState();
+      state.mode = mode;
+      state.turn = 1;
+      state.currentPlayer = 0;
+      state.phase = "idle";
+      state.started = true;
+      state.owners = {};
+      state.players = [makePlayer(0, mode), makePlayer(1, mode)];
+      addLog(`ゲーム開始！（${mode === "cpu" ? "1人 vs CPU" : "2人対戦"}）1Pの番です。`, "info");
+      saveGame();
+      updateUI();
+      track("game_start", { mode });
+      el.btnRollDice.focus({ preventScroll: true });
+    }
+
+    function resumeGame() {
+      const s = loadSave();
+      if (!s) return;
+      initAudio();
+      resetBoardState();
+      state.mode = s.mode === "2p" ? "2p" : "cpu";
+      state.turn = s.turn || 1;
+      state.currentPlayer = s.currentPlayer === 1 ? 1 : 0;
+      state.phase = "idle";
+      state.started = true;
+      state.owners = {};
+      Object.entries(s.owners || {}).forEach(([k, v]) => { if (BOARD[k] && BOARD[k].type === "property" && (v === 0 || v === 1)) state.owners[k] = v; });
+      state.players = [0, 1].map(i => {
+        const p = makePlayer(i, state.mode);
+        const sp = s.players[i];
+        Object.assign(p, { pos: sp.pos, money: Number(sp.money) || 0, muscle: Number(sp.muscle) || 10, quizCorrect: Number(sp.quizCorrect) || 0 });
+        p.cards = (sp.cards || []).filter(c => CARD_TYPES[c]).slice(0, MAX_CARDS);
+        p.buffs.sage = !!sp.buffs?.sage; p.buffs.shield = !!sp.buffs?.shield;
+        return p;
+      });
+      addLog(`前回のつづき（第${state.turn}ターン・${cur().name}の番）から再開！`, "info");
+      updateUI();
+      if (cur().isCpu) later(() => runCpuTurn(cur()), 900);
+    }
+
+    function startTurnIncome() {
+      const p = cur();
+      let total = 0;
+      Object.entries(state.owners).forEach(([tid, o]) => { if (o === p.id) total += BOARD[Number(tid)].income; });
+      if (total > 0) {
+        p.money += total;
+        SFX.coin();
+        addLog(`${p.name}の物件収入：+${total}両`, "good");
+      }
+    }
+
+    function rollDice(fromCpu = false) {
+      const p = cur();
+      if (!state.started || state.phase !== "idle" || !p) return;
+      if (p.isCpu && !fromCpu) return;
+      initAudio();
+      state.phase = "moving";
+      updateUI(false);
+      el.diceBox.classList.add("dice-rolling");
+      const isDouble = p.buffs.double;
+      p.buffs.double = false;
+      let ticks = 0;
+      const g = state.gameId;
+      const spin = setInterval(() => {
+        if (g !== state.gameId) { clearInterval(spin); return; }
+        SFX.roll();
+        el.diceBox.innerHTML = renderDieFace(Math.floor(Math.random() * 6) + 1);
+        if (++ticks >= 10) {
+          clearInterval(spin);
+          el.diceBox.classList.remove("dice-rolling");
+          const d1 = Math.floor(Math.random() * 6) + 1;
+          const d2 = isDouble ? Math.floor(Math.random() * 6) + 1 : 0;
+          el.diceBox.innerHTML = isDouble ? renderDieFace(d1, d2) : renderDieFace(d1);
+          addLog(`${p.name}はサイコロで ${d1 + d2} を出した！`);
+          movePlayerSteps(d1 + d2);
+        }
+      }, 65);
+    }
+
+    function computeLinearTarget(startId, steps) {
+      let c = startId;
+      for (let i = 0; i < steps; i++) {
+        const nx = BOARD[c].next;
+        if (nx.length === 0) return c;
+        if (nx.length > 1) return -1;
+        c = nx[0];
+      }
+      return c;
+    }
+
+    function promptBranchChoice(forkId, remaining, onChoose) {
+      const info = BRANCH_INFO[forkId];
+      const p = cur();
+      if (p.isCpu) {
+        const me = DIST[p.pos], them = DIST[opp().pos];
+        const shortcut = them < me || Math.random() < 0.55;
+        const opt = shortcut ? info.options[1] : info.options[0];
+        addLog(`${p.name}は「${opt.label}」を選んだ！`, "info");
+        showToast(`${p.name}は「${opt.label}」へ！`);
+        later(() => onChoose(opt.nextId), 600);
+        return;
+      }
+      $("branchModalTitle").textContent = info.title;
+      $("branchModalSub").textContent = `あと ${remaining} マス進めます。どちらの道へ進みますか？`;
+      const box = $("branchChoices");
+      box.innerHTML = "";
+      let chosen = false;
+      info.options.forEach(opt => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `w-full p-3.5 rounded-2xl border-2 text-left transition shadow-sm active:scale-95 ${opt.color}`;
+        b.innerHTML = `<div class="flex items-center justify-between gap-2"><span class="font-black text-sm text-stone-900">${opt.label}</span><span class="px-2 py-0.5 rounded-full bg-stone-900 text-amber-300 text-[10px] font-black whitespace-nowrap">${opt.badge}</span></div><div class="text-xs text-stone-700 mt-1">${opt.desc}</div>`;
+        b.addEventListener("click", () => {
+          if (chosen) return;
+          chosen = true;
+          closeModal(el.branchModal);
+          SFX.card();
+          addLog(`${p.name}は「${opt.label}」へ進んだ！`, "info");
+          onChoose(opt.nextId);
+        });
+        box.appendChild(b);
+      });
+      openModal(el.branchModal);
+    }
+
+    function movePlayerSteps(steps) {
+      const p = cur();
+      let remaining = steps;
+      let count = 0;
+      state.trailTiles = new Set([p.pos]);
+      state.targetTile = computeLinearTarget(p.pos, steps);
+      renderBoard();
+
+      const advanceTo = (nextId) => {
+        p.pos = nextId;
+        remaining--;
+        count++;
+        state.trailTiles.add(p.pos);
+        SFX.step(count);
+        refreshTileStates();
+        positionPawns(state.currentPlayer, remaining);
+        renderPlayers();
+        renderEraTimeline();
+        const node = el.boardGrid.querySelector(`[data-tile-id="${p.pos}"]`);
+        if (node && !anyModalOpen()) {
+          const r = node.getBoundingClientRect();
+          if (r.top < (window.innerWidth >= 1024 ? 110 : 10) || r.bottom > window.innerHeight - 10) node.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        later(doStep, 400);
+      };
+      const doStep = () => {
+        const nx = BOARD[p.pos].next;
+        if (remaining > 0 && nx.length > 0) {
+          if (nx.length > 1) {
+            promptBranchChoice(p.pos, remaining, (nextId) => {
+              state.targetTile = computeLinearTarget(nextId, remaining - 1);
+              renderBoard();
+              later(() => advanceTo(nextId), 60);
+            });
+          } else {
+            advanceTo(nx[0]);
+          }
+        } else {
+          SFX.land();
+          positionPawns(state.currentPlayer, 0);
+          p.quote = pick(SAMURAI_QUOTES);
+          later(() => {
+            state.trailTiles.clear();
+            state.targetTile = -1;
+            $(`stepBubble${state.currentPlayer}`).classList.add("hidden");
+            handleTileLanding(BOARD[p.pos]);
+          }, 450);
+        }
+      };
+      later(doStep, 180);
+    }
+
+    // カードを使う（人間）
+    function useCard(idx) {
+      const p = cur();
+      if (!state.started || state.phase !== "idle" || p.isCpu) return;
+      const cid = p.cards[idx];
+      if (!cid) return;
+      if (cid === "exact") {
+        if (p.buffs.moved) return;
+        const prev = $("exactPreview");
+        prev.innerHTML = [1, 2, 3].map(n => {
+          const t = computeLinearTarget(p.pos, n);
+          return `<div>${n}マス → ${t >= 0 ? `${BOARD[t].title}（${TYPE_LABEL[BOARD[t].type]}）` : "途中で分かれ道"}</div>`;
+        }).join("");
+        el.exactCardModal.dataset.cardIdx = idx;
+        openModal(el.exactCardModal);
+        return;
+      }
+      applyCard(p, idx);
+    }
+
+    function applyCard(p, idx) {
+      const cid = p.cards[idx];
+      const c = CARD_TYPES[cid];
+      const other = state.players[1 - p.id];
+      if (cid === "double") { if (p.buffs.moved) return; p.buffs.double = true; p.buffs.moved = true; }
+      else if (cid === "sage") { if (p.buffs.sage) return; p.buffs.sage = true; }
+      else if (cid === "shield") { if (p.buffs.shield) return; p.buffs.shield = true; }
+      else if (cid === "swap") {
+        if (other.pos === p.pos) return;
+        [p.pos, other.pos] = [other.pos, p.pos];
+      }
+      p.cards.splice(idx, 1);
+      SFX.card();
+      const msg = {
+        double: `${p.name}が「韋駄天カード」を使った！次はサイコロ2個！`,
+        sage: `${p.name}が「軍師の知恵」を使った！次のクイズは自動で正解！`,
+        shield: `${p.name}が「筋肉バリア」を使った！次のハプニングを無効に！`,
+        swap: `${p.name}が「忍法入れ替え」！${other.name}と場所を交代した！`
+      }[cid];
+      addLog(msg, "info");
+      if (p.isCpu) showToast(`${p.name}：「${c.name}」を使った！`);
+      track("use_card", { card: cid });
+      updateUI(cid === "swap");
+    }
+
+    // ==========================================
+    // 9. マスに止まったとき
+    // ==========================================
+    function grantCard(p) {
+      const cid = pick(CARD_IDS);
+      if (p.cards.length < MAX_CARDS) { p.cards.push(cid); return { cid, got: true }; }
+      p.money += 250;
+      return { cid, got: false };
+    }
+
+    function payToll(payer, owner, tile) {
+      const toll = Math.round(tile.income * 0.6);
+      const paid = Math.min(payer.money, toll);
+      payer.money -= paid;
+      owner.money += paid;
+      return paid;
+    }
+
+    function handleTileLanding(tile) {
+      state.phase = "modal";
+      const p = cur();
+      const other = opp();
+      if (p.isCpu) { resolveCpuTile(tile, p, other); return; }
+
+      const newlyUnlocked = unlockTile(tile.id);
+      const era = ERAS[tile.era];
+      const desc = $("modalDesc");
+      const actions = $("modalActions");
+      $("modalCharImg").src = p.img;
+      $("modalEraBadge").textContent = `${era.name}（${tile.year}）`;
+      $("modalEraBadge").className = `text-xs font-black px-2.5 py-1 rounded-full ${era.badge}`;
+      $("modalTileIcon").src = TILE_ICONS[tile.type];
+      $("modalTitle").textContent = tile.title;
+      $("modalTypeBadge").textContent = TYPE_LABEL[tile.type] + (newlyUnlocked ? "・図鑑に登録！" : "");
+      $("modalStudyText").textContent = tile.study;
+      $("modalStudyBox").classList.remove("hidden");
+      actions.innerHTML = "";
+      const setDesc = (html) => { desc.innerHTML = html; };
+      const esc = (s) => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+
+      if (tile.type === "goal") {
+        SFX.fanfare();
+        p.money += 1000;
+        setDesc(`${esc(tile.desc)}<br><strong class="text-amber-700">ゴールボーナス +1,000両！</strong>`);
+        actions.appendChild(modalBtn("最終結果を見る！", "bg-amber-600 hover:bg-amber-500 text-white", () => { closeModal(el.eventModal); finishGame(p); }));
+      }
+      else if (tile.type === "property") {
+        const owner = state.owners[tile.id];
+        if (owner === undefined) {
+          const canBuy = p.money >= tile.price;
+          setDesc(`${esc(tile.desc)}<br>買うと、自分の番のたびに <strong>+${tile.income}両</strong> の収入。相手が止まると通行料 ${Math.round(tile.income * 0.6)}両 がもらえます。${canBuy ? "" : `<br><span class="text-rose-700 font-bold">（所持金が足りません…）</span>`}`);
+          if (canBuy) {
+            actions.appendChild(modalBtn(`${tile.price}両 で買う！`, "bg-sky-600 hover:bg-sky-500 text-white", () => {
+              p.money -= tile.price;
+              state.owners[tile.id] = p.id;
+              SFX.coin();
+              addLog(`${p.name}が「${tile.title}」を購入！（-${tile.price}両）`, "good");
+              closeModalAndNextTurn();
+            }));
+          }
+          actions.appendChild(modalBtn("今回は見送る", "bg-stone-300 hover:bg-stone-400 text-stone-800", closeModalAndNextTurn));
+        } else if (owner === p.id) {
+          p.money += tile.income;
+          SFX.coin();
+          setDesc(`自分の物件「${esc(tile.title)}」に立ち寄った！臨時収入 <strong>+${tile.income}両</strong>！`);
+          addLog(`${p.name}は自分の物件で +${tile.income}両！`, "good");
+          actions.appendChild(modalBtn("OK！", "bg-stone-800 hover:bg-stone-700 text-white", closeModalAndNextTurn));
+        } else {
+          const paid = payToll(p, other, tile);
+          SFX.ng();
+          setDesc(`${esc(other.name)}の物件に止まってしまった！通行料 <strong>${paid}両</strong> を支払った…`);
+          addLog(`${p.name}が${other.name}に通行料 ${paid}両 を支払った`, "bad");
+          actions.appendChild(modalBtn("くっ…支払う", "bg-rose-600 hover:bg-rose-500 text-white", closeModalAndNextTurn));
+        }
+      }
+      else if (tile.type === "quiz") {
+        const [question, choices] = pick(tile.quizzes);
+        const correct = choices[0];
+        if (p.buffs.sage) {
+          p.buffs.sage = false;
+          p.money += 400; p.muscle += 5; p.quizCorrect++;
+          SFX.ok();
+          setDesc(`<strong>軍師の知恵が発動！</strong><br>「${esc(question)}」<br>答えは <strong>「${esc(correct)}」</strong>！<br>+400両・筋力+5 を獲得！`);
+          addLog(`${p.name}が軍師の知恵でクイズ正解！（+400両）`, "good");
+          actions.appendChild(modalBtn("さすが軍師！次へ", "bg-emerald-600 hover:bg-emerald-500 text-white", closeModalAndNextTurn));
+        } else {
+          $("modalStudyBox").classList.add("hidden"); // 答えが見えないように、答えるまで隠す
+          setDesc(`<span class="font-bold text-stone-900">${esc(question)}</span>`);
+          let answered = false;
+          shuffle(choices).forEach((choice, i) => {
+            actions.appendChild(modalBtn(`${i + 1}. ${choice}`, "bg-white hover:bg-emerald-50 text-stone-900 border-2 border-emerald-500 text-left", () => {
+              if (answered) return;
+              answered = true;
+              actions.innerHTML = "";
+              $("modalStudyBox").classList.remove("hidden");
+              if (choice === correct) {
+                p.money += 400; p.muscle += 5; p.quizCorrect++;
+                SFX.ok();
+                setDesc(`<span class="text-emerald-700 font-black text-base">正解！</span><br>答えは「${esc(correct)}」。<br><strong>+400両・筋力+5</strong> を獲得！`);
+                addLog(`${p.name}がクイズ正解！（+400両）`, "good");
+                track("quiz_answer", { result: "correct", tile: tile.id });
+              } else {
+                SFX.ng();
+                setDesc(`<span class="text-rose-700 font-black text-base">残念…！</span><br>答えは「<strong>${esc(correct)}</strong>」でした。歴史メモを読んで覚えよう！`);
+                addLog(`${p.name}はクイズ不正解…（答え：${correct}）`, "bad");
+                track("quiz_answer", { result: "wrong", tile: tile.id });
+              }
+              actions.appendChild(modalBtn("次へ進む", "bg-stone-800 hover:bg-stone-700 text-white", closeModalAndNextTurn));
+              actions.querySelector("button").focus({ preventScroll: true });
+            }, true));
+          });
+        }
+      }
+      else if (tile.type === "event") {
+        p.money += tile.moneyDelta;
+        p.muscle += tile.muscleDelta;
+        SFX.coin();
+        setDesc(`${esc(tile.desc)}<br><strong>+${tile.moneyDelta}両・筋力+${tile.muscleDelta}</strong>`);
+        addLog(`${p.name}：${tile.title}（+${tile.moneyDelta}両・筋力+${tile.muscleDelta}）`, "good");
+        actions.appendChild(modalBtn("無表情で受け取る", "bg-amber-600 hover:bg-amber-500 text-white", closeModalAndNextTurn));
+      }
+      else if (tile.type === "card") {
+        const r = grantCard(p);
+        const c = CARD_TYPES[r.cid];
+        if (r.got) {
+          SFX.card();
+          setDesc(`${esc(tile.desc)}<br><span class="inline-flex items-center gap-1 font-black text-purple-800"><img src="${c.icon}" alt="" width="20" height="20" class="w-5 h-5 inline">「${c.name}」</span>を手に入れた！<br><span class="text-xs">${c.desc}</span>`);
+          addLog(`${p.name}が「${c.name}」を手に入れた！`, "info");
+        } else {
+          SFX.coin();
+          setDesc(`手札がいっぱい（${MAX_CARDS}枚）なので、代わりに <strong>+250両</strong> を手に入れた！`);
+          addLog(`${p.name}は手札がいっぱいなので +250両`, "good");
+        }
+        actions.appendChild(modalBtn("やったね！", "bg-purple-600 hover:bg-purple-500 text-white", closeModalAndNextTurn));
+      }
+      else if (tile.type === "hazard") {
+        if (p.buffs.shield) {
+          p.buffs.shield = false;
+          p.money += 200;
+          SFX.coin();
+          setDesc(`筋肉バリアが発動！「${esc(tile.title)}」を完全にはね返し、逆に <strong>+200両</strong>！`);
+          addLog(`${p.name}が筋肉バリアでハプニングを回避！（+200両）`, "good");
+        } else if (p.muscle >= tile.muscleReq) {
+          p.money += 150;
+          SFX.coin();
+          setDesc(`筋力（${p.muscle}）が基準（${tile.muscleReq}）以上！無表情の威圧感で危機を乗りこえ、逆に <strong>+150両</strong>！`);
+          addLog(`${p.name}が筋力で「${tile.title}」を突破！（+150両）`, "good");
+        } else {
+          const loss = Math.min(p.money, -tile.moneyDelta);
+          p.money -= loss;
+          SFX.ng();
+          setDesc(`${esc(tile.desc)}<br><strong class="text-rose-700">-${loss}両</strong><span class="text-xs">（筋力${tile.muscleReq}以上なら回避できた）</span>`);
+          addLog(`${p.name}：${tile.title}（-${loss}両）`, "bad");
+        }
+        actions.appendChild(modalBtn("気を取り直して次へ", "bg-stone-800 hover:bg-stone-700 text-white", closeModalAndNextTurn));
+      }
+      else {
+        setDesc(esc(tile.desc));
+        actions.appendChild(modalBtn("進む", "bg-stone-800 hover:bg-stone-700 text-white", closeModalAndNextTurn));
+      }
+
+      openModal(el.eventModal, "#modalActions button");
+      updateUI(false);
+    }
+
+    // 2回押しても1回分だけ動くボタン
+    function modalBtn(label, classes, onClick, keepOthers = false) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = `w-full py-2.5 px-4 rounded-xl font-black text-sm shadow transition active:scale-95 ${classes}`;
+      b.textContent = label;
+      b.addEventListener("click", () => {
+        if (b.disabled) return;
+        if (!keepOthers) b.parentElement?.querySelectorAll("button").forEach(x => { x.disabled = true; });
+        onClick();
+      });
+      return b;
+    }
+
+    function closeModalAndNextTurn() {
+      closeModal(el.eventModal);
+      advanceTurn();
+    }
+
+    function advanceTurn() {
+      if (state.phase === "gameover") return;
+      const prev = cur();
+      prev.buffs.moved = false;
+      state.currentPlayer = 1 - state.currentPlayer;
+      if (state.currentPlayer === 0) state.turn++;
+      state.phase = "idle";
+      startTurnIncome();
+      saveGame();
+      updateUI();
+      const p = cur();
+      if (p.isCpu) later(() => runCpuTurn(p), 800);
+      else if (state.mode === "2p") showToast(`${p.name}の番です`);
+    }
+
+    // ==========================================
+    // 10. CPU
+    // ==========================================
+    function lookAhead(fromId, maxSteps, pred) {
+      // 一本道を前に見て、条件に合うマスがあれば何マス先かを返す（分かれ道は両方見る）
+      const seen = [];
+      const walk = (id, d) => {
+        if (d > maxSteps) return;
+        BOARD[id].next.forEach(n => {
+          if (pred(BOARD[n])) seen.push(d);
+          walk(n, d + 1);
+        });
+      };
+      walk(fromId, 1);
+      return seen.length ? Math.min(...seen) : -1;
+    }
+
+    function runCpuTurn(cpu) {
+      if (state.phase !== "idle" || cur() !== cpu) return;
+      if (MODALS.some(m => m !== el.eventModal && !m.classList.contains("hidden"))) { later(() => runCpuTurn(cpu), 600); return; }
+      const human = state.players[1 - cpu.id];
+      const has = (id) => cpu.cards.indexOf(id);
+      // 入れ替え：相手のほうがゴールにかなり近いとき
+      if (has("swap") >= 0 && DIST[human.pos] + 5 <= DIST[cpu.pos]) applyCard(cpu, has("swap"));
+      // バリア：近くにハプニング、筋力が足りない
+      if (has("shield") >= 0 && !cpu.buffs.shield && lookAhead(cpu.pos, 6, t => t.type === "hazard" && cpu.muscle < t.muscleReq) > 0) applyCard(cpu, has("shield"));
+      // 軍師：近くにクイズ
+      if (has("sage") >= 0 && !cpu.buffs.sage && lookAhead(cpu.pos, 6, t => t.type === "quiz") > 0 && Math.random() < 0.6) applyCard(cpu, has("sage"));
+      // ちょうど：ゴールか、買える空き物件に止まれるとき
+      const exactIdx = has("exact");
+      if (exactIdx >= 0) {
+        for (let n = 1; n <= 3; n++) {
+          const t = computeLinearTarget(cpu.pos, n);
+          if (t < 0) break;
+          const tile = BOARD[t];
+          if (tile.type === "goal" || (tile.type === "property" && state.owners[t] === undefined && cpu.money >= tile.price + 100)) {
+            cpu.cards.splice(exactIdx, 1);
+            SFX.card();
+            addLog(`${cpu.name}が「ちょうどカード」で ${n}マス 進む！`, "info");
+            showToast(`${cpu.name}：「ちょうどカード」で${n}マス！`);
+            state.phase = "moving";
+            el.diceBox.innerHTML = renderDieFace(n);
+            updateUI(false);
+            later(() => movePlayerSteps(n), 500);
+            return;
+          }
+        }
+      }
+      // 韋駄天：ゴールまで遠いとき
+      if (has("double") >= 0 && !cpu.buffs.moved && DIST[cpu.pos] > 7) applyCard(cpu, has("double"));
+      later(() => rollDice(true), 450);
+    }
+
+    function resolveCpuTile(tile, cpu, human) {
+      later(() => {
+        let msg = "", tone = "info";
+        if (tile.type === "goal") {
+          cpu.money += 1000;
+          SFX.fanfare();
+          addLog(`${cpu.name}がゴール！（+1,000両）`, "info");
+          finishGame(cpu);
+          return;
+        }
+        if (tile.type === "property") {
+          const owner = state.owners[tile.id];
+          if (owner === undefined && cpu.money >= tile.price) {
+            cpu.money -= tile.price;
+            state.owners[tile.id] = cpu.id;
+            SFX.coin();
+            msg = `${cpu.name}が「${tile.title}」を購入！`;
+          } else if (owner === undefined) {
+            msg = `${cpu.name}は「${tile.title}」を見送った`;
+          } else if (owner === cpu.id) {
+            cpu.money += tile.income;
+            msg = `${cpu.name}は自分の物件で +${tile.income}両`;
+          } else {
+            const paid = payToll(cpu, human, tile);
+            SFX.coin();
+            msg = `${cpu.name}が${human.name}に通行料 ${paid}両 を支払った！`;
+            tone = "good";
+          }
+        } else if (tile.type === "quiz") {
+          const ok = cpu.buffs.sage || Math.random() < 0.65;
+          if (cpu.buffs.sage) cpu.buffs.sage = false;
+          if (ok) { cpu.money += 400; cpu.muscle += 5; cpu.quizCorrect++; msg = `${cpu.name}がクイズに正解！（+400両）`; }
+          else { msg = `${cpu.name}はクイズに不正解…`; tone = "good"; }
+        } else if (tile.type === "event") {
+          cpu.money += tile.moneyDelta;
+          cpu.muscle += tile.muscleDelta;
+          msg = `${cpu.name}：${tile.title}（+${tile.moneyDelta}両・筋力+${tile.muscleDelta}）`;
+        } else if (tile.type === "card") {
+          const r = grantCard(cpu);
+          msg = r.got ? `${cpu.name}がカードを1枚手に入れた` : `${cpu.name}は手札がいっぱいなので +250両`;
+        } else if (tile.type === "hazard") {
+          if (cpu.buffs.shield) { cpu.buffs.shield = false; cpu.money += 200; msg = `${cpu.name}が筋肉バリアで「${tile.title}」を回避！`; }
+          else if (cpu.muscle >= tile.muscleReq) { cpu.money += 150; msg = `${cpu.name}が筋力で「${tile.title}」を突破！`; }
+          else { const loss = Math.min(cpu.money, -tile.moneyDelta); cpu.money -= loss; msg = `${cpu.name}：${tile.title}（-${loss}両）`; tone = "good"; }
+        }
+        if (msg) { addLog(msg, tone); showToast(msg, tone); }
+        later(advanceTurn, 700);
+      }, 500);
+    }
+
+    // ==========================================
+    // 11. 終了と得点
+    // ==========================================
+    function calcScore(p) {
+      let propValue = 0;
+      Object.entries(state.owners).forEach(([tid, o]) => { if (o === p.id) propValue += BOARD[Number(tid)].price; });
+      const muscleBonus = p.muscle * 10, quizBonus = p.quizCorrect * 100;
+      return { money: p.money, propValue, muscleBonus, quizBonus, total: p.money + propValue + muscleBonus + quizBonus };
+    }
+
+    function finishGame(goalPlayer) {
+      state.phase = "gameover";
+      store.del(KEY_SAVE);
+      updateUI(false);
+      const s = state.players.map(calcScore);
+      const tie = s[0].total === s[1].total;
+      const winner = s[0].total > s[1].total ? state.players[0] : state.players[1];
+      if (typeof confetti === "function" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        confetti({ particleCount: 110, spread: 80, origin: { y: 0.6 } });
+      }
+      $("resultWinnerTitle").textContent = tie ? "引き分け！" : `${winner.name} の勝ち！`;
+      $("resultSubtitle").textContent = `${goalPlayer.name}が令和にゴール！（第${state.turn}ターン）所持金・物件・筋力・知識の合計で勝負が決まりました。`;
+      $("resultBreakdown").innerHTML = state.players.map((p, i) => `
+        <div class="rounded-2xl p-3 border-2 ${i === 0 ? "border-blue-500 bg-blue-50" : "border-rose-500 bg-rose-50"} ${!tie && p === winner ? "ring-4 ring-amber-300" : ""}">
+          <div class="flex items-center gap-2 mb-2">
+            <img src="${p.img}" alt="" width="40" height="48" class="w-10 h-10 object-contain" />
+            <div class="font-black text-sm">${p.name}${!tie && p === winner ? " 👑" : ""}</div>
+          </div>
+          <div class="text-xs space-y-1 text-stone-700">
+            <div class="flex justify-between"><span>所持金</span><strong>${yen(s[i].money)}</strong></div>
+            <div class="flex justify-between"><span>物件の価値</span><strong>${yen(s[i].propValue)}</strong></div>
+            <div class="flex justify-between"><span>筋力（${p.muscle}×10）</span><strong>${s[i].muscleBonus.toLocaleString()}</strong></div>
+            <div class="flex justify-between"><span>クイズ（${p.quizCorrect}問×100）</span><strong>${s[i].quizBonus.toLocaleString()}</strong></div>
+            <div class="pt-1 border-t border-stone-300 flex justify-between text-sm font-black text-stone-900"><span>総合スコア</span><span>${s[i].total.toLocaleString()}</span></div>
+          </div>
+        </div>`).join("");
+
+      // 戦績（CPU戦だけ）
+      let recordText = "";
+      if (state.mode === "cpu") {
+        const rec = store.get(KEY_RECORD, { win: 0, lose: 0, draw: 0, best: 0 });
+        if (tie) rec.draw++; else if (winner.id === 0) rec.win++; else rec.lose++;
+        rec.best = Math.max(rec.best || 0, s[0].total);
+        store.set(KEY_RECORD, rec);
+        recordText = `CPU戦の通算成績：${rec.win}勝 ${rec.lose}敗${rec.draw ? ` ${rec.draw}分` : ""}／1Pの最高スコア ${rec.best.toLocaleString()}`;
+      }
+      $("resultRecord").textContent = recordText;
+      const shareText = state.mode === "cpu"
+        ? `日本史すごろくで${tie ? "CPUと引き分け" : winner.id === 0 ? "CPUに勝利" : "CPUに惜敗"}！スコア${s[0].total.toLocaleString()}・クイズ${state.players[0].quizCorrect}問正解`
+        : `日本史すごろくで2人対戦！${tie ? "引き分け" : `${winner.name}の勝ち`}（${s[0].total.toLocaleString()} 対 ${s[1].total.toLocaleString()}）`;
+      $("btnShareResult").href = `https://x.com/intent/post?text=${encodeURIComponent(shareText + "\n#日本史すごろく")}&url=${encodeURIComponent(PAGE_URL)}`;
+      track("game_end", { mode: state.mode, result: tie ? "draw" : (winner.id === 0 ? "p1" : "p2") });
+      later(() => openModal(el.resultModal), 500);
+    }
+
+    // ==========================================
+    // 12. 図鑑・マスの説明
+    // ==========================================
+    function renderEncyclopedia() {
+      const showAll = $("chkShowAllStudy").checked;
+      $("encProgress").textContent = `${state.unlockedTiles.size}/${BOARD.length}`;
+      $("encyclopediaList").innerHTML = ERAS.map(era => {
+        const tiles = BOARD.filter(t => t.era === era.id);
+        const got = tiles.filter(t => state.unlockedTiles.has(t.id)).length;
+        const cards = tiles.map(tile => {
+          const unlocked = state.unlockedTiles.has(tile.id);
+          if (!unlocked && !showAll) {
+            return `<div class="rounded-2xl p-3 bg-stone-200/70 border border-stone-300 text-stone-500 flex items-center gap-3">
+              <img src="${LOCK_ICON}" alt="" width="40" height="40" class="w-10 h-10 object-contain shrink-0 opacity-85" />
+              <div><div class="text-xs font-black">${posLabel(tile)}：？？？</div><div class="text-[11px]">このマスに止まると登録されます</div></div>
+            </div>`;
+          }
+          return `<div class="rounded-2xl p-3 ${unlocked ? "bg-white border-2 border-amber-300" : "bg-white/70 border-2 border-dashed border-stone-300"} shadow-sm flex items-start gap-2.5">
+            <img src="${TILE_ICONS[tile.type]}" alt="" width="40" height="40" class="w-10 h-10 object-contain shrink-0 ${unlocked ? "" : "opacity-60"}" />
+            <div class="min-w-0">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${era.badge}">${tile.year}</span>
+                <span class="text-[10px] font-bold text-stone-400">${unlocked ? "" : "未登録・"}${posLabel(tile)}</span>
+              </div>
+              <div class="font-black text-sm text-stone-900">${tile.title}</div>
+              <p class="mt-1 text-xs text-stone-700 leading-relaxed">${tile.study}</p>
+            </div>
+          </div>`;
+        }).join("");
+        return `<section>
+          <h4 class="flex items-center gap-2 mb-2"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-black border-2 ${era.banner}">${era.name}</span><span class="text-[11px] font-bold text-stone-500">${got}/${tiles.length}</span></h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-start">${cards}</div>
+        </section>`;
+      }).join("");
+    }
+
+    function showTileInfo(tile) {
+      if (state.phase === "moving" || state.phase === "modal") return;
+      const era = ERAS[tile.era];
+      const unlocked = state.unlockedTiles.has(tile.id);
+      $("infoEra").textContent = `${era.name}・${tile.year}`;
+      $("infoEra").className = `text-[11px] font-black px-2.5 py-1 rounded-full ${era.badge}`;
+      $("infoType").textContent = `${posLabel(tile)}・${TYPE_LABEL[tile.type]}`;
+      $("infoIcon").src = TILE_ICONS[tile.type];
+      $("infoTitle").textContent = tile.title;
+      const lines = [];
+      if (tile.type === "property") {
+        const o = state.owners[tile.id];
+        lines.push(`<p>価格 <strong>${tile.price}両</strong>／収入 <strong>+${tile.income}両</strong>／通行料 ${Math.round(tile.income * 0.6)}両</p>`);
+        lines.push(`<p>持ち主：<strong>${o === undefined ? "まだいない" : state.players[o]?.name || "-"}</strong></p>`);
+      } else if (tile.type === "event") {
+        lines.push(`<p>止まると <strong>+${tile.moneyDelta}両・筋力+${tile.muscleDelta}</strong></p>`);
+      } else if (tile.type === "hazard") {
+        lines.push(`<p>筋力 <strong>${tile.muscleReq}</strong> 以上なら回避して+150両。足りないと <strong>${tile.moneyDelta}両</strong>。</p>`);
+      } else if (tile.type === "quiz") {
+        lines.push(`<p>3択クイズ（${tile.quizzes.length}問から1問）。正解で+400両・筋力+5。</p>`);
+      } else if (tile.type === "card") {
+        lines.push(`<p>お助けカードを1枚もらえます（手札が${MAX_CARDS}枚なら+250両）。</p>`);
+      } else if (tile.type === "goal") {
+        lines.push(`<p>最初に着いた人は+1,000両。ここでゲーム終了です。</p>`);
+      }
+      if (tile.next.length > 1) lines.push(`<p class="text-emerald-700 font-bold">ここは分かれ道。通るときに道を選べます。</p>`);
+      lines.push(unlocked
+        ? `<div class="bg-emerald-50 border-2 border-emerald-200 rounded-xl p-2.5 text-xs text-emerald-900 leading-relaxed">${tile.study}</div>`
+        : `<p class="text-xs text-stone-500">歴史メモは、このマスに止まると読めるようになります。</p>`);
+      $("infoBody").innerHTML = lines.join("");
+      openModal(el.infoModal);
+    }
+
+    // ==========================================
+    // 13. シェア・計測
+    // ==========================================
+    const PAGE_URL = "https://zero-kobo.github.io/samurai-sugoroku/";
+    function track(name, params) {
+      try { if (typeof gtag === "function") gtag("event", name, params || {}); } catch (e) {}
+    }
+    function setupShare() {
+      const title = "無表情マッチョサムライの日本史すごろく｜無料の歴史クイズボードゲーム";
+      const u = encodeURIComponent(PAGE_URL), t = encodeURIComponent(title);
+      $("sh-x").href = `https://x.com/intent/post?text=${t}&url=${u}`;
+      $("sh-line").href = `https://social-plugins.line.me/lineit/share?url=${u}`;
+      $("sh-threads").href = `https://www.threads.net/intent/post?text=${encodeURIComponent(title + " " + PAGE_URL)}`;
+      $("sh-hatena").href = `https://b.hatena.ne.jp/entry/panel/?url=${u}&btitle=${t}`;
+      $("sh-fb").href = `https://www.facebook.com/sharer/sharer.php?u=${u}`;
+      $("sh-copy").addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(PAGE_URL); showToast("リンクをコピーしました", "good"); }
+        catch (e) { window.prompt("このURLをコピーしてください", PAGE_URL); }
+      });
+      if (navigator.share) {
+        const nb = $("sh-native");
+        nb.hidden = false;
+        nb.addEventListener("click", () => navigator.share({ title, url: PAGE_URL }).catch(() => {}));
+      }
+    }
+
+    // ==========================================
+    // 14. スタート画面
+    // ==========================================
+    function showStartModal() {
+      const s = loadSave();
+      const resume = $("btnResume");
+      if (s) {
+        resume.hidden = false;
+        $("resumeInfo").textContent = `（${s.mode === "cpu" ? "CPU戦" : "2人対戦"}・第${s.turn}ターン）`;
+      } else {
+        resume.hidden = true;
+      }
+      const rec = store.get(KEY_RECORD, null);
+      const recLine = $("recordLine");
+      if (rec && (rec.win + rec.lose + (rec.draw || 0)) > 0) {
+        recLine.hidden = false;
+        recLine.textContent = `CPU戦の通算成績：${rec.win}勝 ${rec.lose}敗${rec.draw ? ` ${rec.draw}分` : ""}／図鑑 ${state.unlockedTiles.size}/${BOARD.length}`;
+      } else recLine.hidden = true;
+      $("btnCloseStart").hidden = !(state.started && state.phase !== "gameover");
+      openModal(el.startModal, s ? "#btnResume" : "#btnStart1P");
+    }
+
+    // ==========================================
+    // 15. イベント登録
+    // ==========================================
+    $("btnStart1P").addEventListener("click", () => startGame("cpu"));
+    $("btnStart2P").addEventListener("click", () => startGame("2p"));
+    $("btnResume").addEventListener("click", resumeGame);
+    $("btnCloseStart").addEventListener("click", () => closeModal(el.startModal));
+    $("btnNewGame").addEventListener("click", showStartModal);
+    $("btnPlayAgain").addEventListener("click", () => { closeModal(el.resultModal); showStartModal(); });
+    el.btnRollDice.addEventListener("click", () => rollDice(false));
+    $("btnRollFloat").addEventListener("click", () => rollDice(false));
+
+    el.boardGrid.addEventListener("click", (e) => {
+      const node = e.target.closest("[data-tile-id]");
+      if (node) showTileInfo(BOARD[Number(node.dataset.tileId)]);
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        const open = MODALS.filter(m => !m.classList.contains("hidden") && m.dataset.closable).pop();
+        if (open) { e.preventDefault(); closeModal(open); }
+        return;
+      }
+      if ((e.code === "Space" || e.key === " ") && !anyModalOpen() && state.started && state.phase === "idle" && !cur().isCpu) {
+        const tag = (e.target.tagName || "").toLowerCase();
+        if (tag === "input" || tag === "textarea" || tag === "a" || (tag === "button" && e.target !== el.btnRollDice)) return;
+        e.preventDefault();
+        rollDice(false);
+      }
+    });
+
+    // 背景クリックと「閉じる」で閉じられるモーダル
+    MODALS.forEach(m => {
+      if (!m.dataset.closable) return;
+      m.addEventListener("click", (e) => { if (e.target === m) closeModal(m); });
+      m.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => closeModal(m)));
+    });
+
+    $("btnMute").addEventListener("click", (e) => {
+      isMuted = !isMuted;
+      store.set(KEY_MUTE, isMuted);
+      e.currentTarget.textContent = isMuted ? "音OFF" : "音ON";
+      e.currentTarget.setAttribute("aria-pressed", String(isMuted));
+    });
+
+    const openEnc = () => { renderEncyclopedia(); openModal(el.encyclopediaModal); };
+    $("btnEncyclopedia").addEventListener("click", openEnc);
+    $("btnResultEncyclopedia").addEventListener("click", openEnc);
+    $("chkShowAllStudy").addEventListener("change", renderEncyclopedia);
+    $("btnRules").addEventListener("click", () => openModal(el.rulesModal));
+
+    document.querySelectorAll(".exact-step-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const p = cur();
+        const idx = Number(el.exactCardModal.dataset.cardIdx);
+        if (state.phase !== "idle" || p.isCpu || p.cards[idx] !== "exact") { closeModal(el.exactCardModal); return; }
+        const steps = Number(btn.dataset.steps);
+        p.cards.splice(idx, 1);
+        p.buffs.moved = true;
+        closeModal(el.exactCardModal);
+        SFX.card();
+        state.phase = "moving";
+        el.diceBox.innerHTML = renderDieFace(steps);
+        addLog(`${p.name}が「ちょうどカード」で ${steps}マス 進む！`, "info");
+        track("use_card", { card: "exact" });
+        updateUI(false);
+        movePlayerSteps(steps);
+      });
+    });
+
+    // 画面サイズやフォントで位置がずれたら道を引き直す
+    let resizeRaf = 0;
+    const relayout = () => {
+      cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(() => {
+        if (getBoardCols() !== lastCols) renderBoard();
+        else { drawBoardPath(); positionPawns(-1, null); }
+      });
+    };
+    if ("ResizeObserver" in window) new ResizeObserver(relayout).observe(el.boardStage);
+    else window.addEventListener("resize", relayout);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout).catch(() => {});
+
+    // ==========================================
+    // 16. はじめに
+    // ==========================================
+    $("btnMute").textContent = isMuted ? "音OFF" : "音ON";
+    $("btnMute").setAttribute("aria-pressed", String(isMuted));
+    el.diceBox.innerHTML = renderDieFace(1);
+    state.players = [makePlayer(0, "cpu"), makePlayer(1, "cpu")];
+    setupShare();
+    updateUI();
+    showStartModal();
+    // 動作確認用（コンソールから状態を見られるように）
+    window.__sugoroku = { state, BOARD, DIST, QUIZ_COUNT };
+  })();
+  </script>
+</body>
+</html>

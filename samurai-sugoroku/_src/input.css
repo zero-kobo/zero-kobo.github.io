@@ -1,0 +1,202 @@
+@import "tailwindcss";
+
+/* v3と同じ見た目に寄せるための基本設定 */
+@layer base {
+  *, ::after, ::before, ::backdrop, ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+  button:not(:disabled), [role="button"]:not(:disabled), summary { cursor: pointer; }
+  :focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+  [hidden] { display: none !important; }
+}
+
+html { background-color: #fdba74; }
+body {
+  font-family: 'Noto Sans JP', "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", Meiryo, system-ui, -apple-system, sans-serif;
+  background: radial-gradient(circle at top, #fff7ed 0%, #fde68a 45%, #fdba74 100%);
+  min-height: 100vh;
+}
+.washi-pattern {
+  background-color: #fffdf5;
+  background-image: radial-gradient(#d9770618 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+.board-map-canvas {
+  background-image: linear-gradient(180deg, rgba(255, 251, 235, 0.28) 0%, rgba(255, 247, 237, 0.22) 50%, rgba(254, 243, 199, 0.32) 100%),
+                    url('../assets/board-bg.webp');
+  background-color: #a3d977;
+  background-size: cover;
+  background-position: center;
+  box-shadow: inset 0 0 40px rgba(120, 53, 15, 0.22);
+}
+
+/* 飛び石のマス */
+.road-node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@media (hover: hover) {
+  .road-node:hover { transform: translateY(-4px) scale(1.04); z-index: 25; }
+}
+.stone-disc {
+  width: 64px;
+  height: 64px;
+  border-radius: 9999px;
+  border: 4px solid #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+@media (min-width: 640px) {
+  .stone-disc { width: 74px; height: 74px; }
+}
+.stone-start { background: radial-gradient(circle at 30% 30%, #fef08a, #f59e0b); box-shadow: 0 6px 0 #b45309, 0 10px 18px rgba(0,0,0,0.28); }
+.stone-goal  { background: radial-gradient(circle at 30% 30%, #fde047, #ea580c); box-shadow: 0 6px 0 #9a3412, 0 10px 20px rgba(234,88,12,0.45); }
+.stone-property { background: radial-gradient(circle at 30% 30%, #bae6fd, #0284c7); box-shadow: 0 6px 0 #075985, 0 9px 16px rgba(0,0,0,0.25); }
+.stone-quiz     { background: radial-gradient(circle at 30% 30%, #a7f3d0, #059669); box-shadow: 0 6px 0 #065f46, 0 9px 16px rgba(0,0,0,0.25); }
+.stone-event    { background: radial-gradient(circle at 30% 30%, #fed7aa, #ea580c); box-shadow: 0 6px 0 #9a3412, 0 9px 16px rgba(0,0,0,0.25); }
+.stone-card     { background: radial-gradient(circle at 30% 30%, #e9d5ff, #9333ea); box-shadow: 0 6px 0 #581c87, 0 9px 16px rgba(0,0,0,0.25); }
+.stone-hazard   { background: radial-gradient(circle at 30% 30%, #fecdd3, #e11d48); box-shadow: 0 6px 0 #881337, 0 9px 16px rgba(0,0,0,0.25); }
+
+/* 持ち主の色の輪 */
+.owned-0 .stone-disc { border-color: #3b82f6; }
+.owned-1 .stone-disc { border-color: #f43f5e; }
+
+.tile-active .stone-disc {
+  box-shadow: 0 0 0 4px #fde047, 0 6px 0 #b45309, 0 0 24px rgba(250, 204, 21, 0.85);
+  transform: scale(1.08);
+}
+.tile-trail .stone-disc {
+  box-shadow: 0 0 0 4px #fef08a, 0 6px 0 #d97706, 0 0 20px rgba(251, 191, 36, 0.8);
+}
+.tile-destination .stone-disc {
+  box-shadow: 0 0 0 4px #ef4444, 0 6px 0 #991b1b, 0 0 22px rgba(239, 68, 68, 0.8);
+}
+@keyframes tileLandingPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.16); }
+  100% { transform: scale(1.06); }
+}
+.tile-landing .stone-disc { animation: tileLandingPop 0.36s ease-out; }
+
+.signboard-pill {
+  margin-top: 6px;
+  background: rgba(255, 253, 245, 0.95);
+  border: 2px solid #92400e;
+  box-shadow: 0 3px 0 rgba(120, 53, 15, 0.35), 0 4px 10px rgba(0,0,0,0.16);
+  border-radius: 12px;
+  padding: 3px 7px;
+  max-width: 132px;
+  min-width: 84px;
+  text-align: center;
+}
+
+/* コマ */
+.pawn-wrapper {
+  position: absolute;
+  left: -200px;
+  top: -200px;
+  transform: translate(-50%, -72%);
+  transition: left 0.36s cubic-bezier(0.22, 1, 0.36, 1), top 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: left, top;
+}
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+.samurai-bob { animation: floatSlow 2.4s ease-in-out infinite; }
+@keyframes pawnHopArc {
+  0% { transform: translateY(0) scale(1, 1); }
+  18% { transform: translateY(5px) scale(1.14, 0.86); }
+  55% { transform: translateY(-34px) scale(0.92, 1.1); }
+  85% { transform: translateY(4px) scale(1.1, 0.9); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+.pawn-hopping { animation: pawnHopArc 0.38s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes dustRipple {
+  0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0.95; }
+  100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0; }
+}
+.pawn-ripple {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 38px;
+  height: 18px;
+  border-radius: 9999px;
+  border: 4px solid #fde047;
+  pointer-events: none;
+  animation: dustRipple 0.45s ease-out forwards;
+}
+
+/* サイコロ */
+@keyframes diceTumble {
+  0% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-16deg) scale(1.14); }
+  50% { transform: rotate(14deg) scale(0.95); }
+  75% { transform: rotate(-10deg) scale(1.12); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+.dice-rolling { animation: diceTumble 0.24s ease-in-out infinite; }
+.sticker-shadow {
+  filter: drop-shadow(0 3px 0 rgba(68, 25, 0, 0.25)) drop-shadow(0 5px 8px rgba(0, 0, 0, 0.22));
+}
+
+/* 道の流れ */
+@keyframes roadFlow {
+  from { stroke-dashoffset: 40; }
+  to { stroke-dashoffset: 0; }
+}
+.road-dash-anim { animation: roadFlow 2.2s linear infinite; }
+
+/* お知らせ（CPUの行動など） */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 24px);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 60;
+  max-width: min(92vw, 460px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* モーダル */
+.modal-backdrop { animation: fadeIn 0.18s ease-out; }
+.modal-backdrop > div { animation: popIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes popIn { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: none; } }
+
+/* フッター */
+.site-footer details { border-bottom: 1px solid rgba(120, 53, 15, 0.18); padding: 10px 2px; }
+.site-footer summary { font-weight: 800; color: #44403c; }
+.site-footer details p { margin-top: 8px; line-height: 1.8; }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: rgba(0,0,0,0.05); border-radius: 99px; }
+::-webkit-scrollbar-thumb { background: rgba(180,83,9,0.38); border-radius: 99px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* hidden クラスとレイアウト用クラスが重なったときは、必ず隠す */
+.modal-backdrop.hidden { display: none; }
