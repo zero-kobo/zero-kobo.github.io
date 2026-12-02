@@ -1043,7 +1043,13 @@
     ob_ice: "assets/ob_ice.png",
     ob_snowball: "assets/ob_snowball.png",
     ob_crevasse: "assets/ob_crevasse.png",
-    bg_penguin: "assets/bg_penguin.webp"
+    bg_penguin: "assets/bg_penguin.webp",
+    ob_log: "assets/ob_log.png",
+    ob_rock: "assets/ob_rock.png",
+    ob_crow: "assets/ob_crow.png",
+    bg_rabbit: "assets/bg_rabbit.webp",
+    ob_pillar: "assets/ob_pillar.png",
+    bg_chick: "assets/bg_chick.webp"
   };
   const stageArt = {};
   Object.keys(STAGE_ART_PATHS).forEach((key) => {
@@ -1052,6 +1058,24 @@
     img.onload = () => { stageArt[key] = img; };
     img.src = STAGE_ART_PATHS[key];
   });
+
+  // 横に流れる背景：画像の sy〜sy+sh の帯を、高さ dh で dy に描き、左右反転を交互に並べてつなぎ目を消す
+  function drawScrollingBand(img, sy, sh, dy, dh, shift) {
+    const tw = img.width * (dh / sh);
+    const off = ((shift % (tw * 2)) + tw * 2) % (tw * 2);
+    for (let k = 0, x = -off; x < W; k++, x += tw) {
+      if (x + tw < 0) continue;
+      if (k % 2 === 0) {
+        ctx.drawImage(img, 0, sy, img.width, sh, x, dy, tw, dh);
+      } else {
+        ctx.save();
+        ctx.translate(x + tw, 0);
+        ctx.scale(-1, 1);
+        ctx.drawImage(img, 0, sy, img.width, sh, 0, dy, tw, dh);
+        ctx.restore();
+      }
+    }
+  }
 
   // 画像を、下の中央（cx, bottomY）を基準に、幅 w で描く
   function drawArt(key, cx, bottomY, w, hScale = 1) {
@@ -2872,6 +2896,20 @@
 
   function renderRabbit() {
     const groundY = H * 0.82;
+    const bgR = stageArt.bg_rabbit;
+    if (bgR) {
+      // 画像の地面の線（1280×715 で y=563）を groundY にそろえる
+      const LINE = 563;
+      const sc = groundY / LINE;
+      drawScrollingBand(bgR, 0, LINE, 0, groundY, elapsed * 40 * worldSpeed);
+      drawScrollingBand(bgR, LINE + 2, bgR.height - LINE - 2, groundY, (bgR.height - LINE - 2) * sc + 4, elapsed * 335 * worldSpeed);
+    } else {
+      renderRabbitBgFallback(groundY);
+    }
+    renderRabbitActors(groundY);
+  }
+
+  function renderRabbitBgFallback(groundY) {
     const sky = ctx.createLinearGradient(0, 0, 0, groundY);
     sky.addColorStop(0, "#0284c7");
     sky.addColorStop(0.55, "#7dd3fc");
@@ -2944,7 +2982,9 @@
       ctx.fillRect(x - gShift, groundY + 26, 26, 7);
       ctx.fillRect(x - gShift + 38, groundY + 42, 18, 6);
     }
+  }
 
+  function renderRabbitActors(groundY) {
     items.forEach((it) => {
       const iy = it.y + Math.sin(it.phase) * 6;
       drawUnifiedItem(it.isProtein ? 3 : 1, it.x, iy, it.isProtein ? 46 : 42);
@@ -2954,7 +2994,27 @@
       ctx.save();
       ctx.strokeStyle = "#2b1810";
       ctx.lineWidth = 3;
-      if (ob.kind === "log") {
+      if (ob.kind === "log" && stageArt.ob_log) {
+        ctx.fillStyle = "rgba(15, 23, 42, 0.22)";
+        ctx.beginPath();
+        ctx.ellipse(ob.x, ob.y + 2, 30, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        drawArt("ob_log", ob.x, ob.y + 6, 64);
+      } else if (ob.kind === "rock" && stageArt.ob_rock) {
+        ctx.fillStyle = "rgba(15, 23, 42, 0.22)";
+        ctx.beginPath();
+        ctx.ellipse(ob.x, ob.y + 2, 32, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        drawArt("ob_rock", ob.x, ob.y + 4, 60);
+      } else if (ob.kind === "crow" && stageArt.ob_crow) {
+        const cy = ob.y + Math.sin(ob.phase) * 10;
+        const flap = 1 + Math.sin(ob.phase * 2) * 0.09;
+        ctx.translate(ob.x, cy);
+        ctx.rotate(Math.sin(ob.phase) * 0.08);
+        ctx.scale(1, flap);
+        const cw = 66, ch = cw * (stageArt.ob_crow.height / stageArt.ob_crow.width);
+        ctx.drawImage(stageArt.ob_crow, -cw / 2, -ch / 2, cw, ch);
+      } else if (ob.kind === "log") {
         ctx.fillStyle = "#78350f";
         ctx.beginPath();
         ctx.roundRect(ob.x - ob.w / 2, ob.y - ob.h, ob.w, ob.h, 8);
@@ -3027,6 +3087,16 @@
   }
 
   function renderChick() {
+    const bgC = stageArt.bg_chick;
+    if (bgC) {
+      drawScrollingBand(bgC, 0, bgC.height, 0, H, elapsed * 26);
+    } else {
+      renderChickBgFallback();
+    }
+    renderChickActors();
+  }
+
+  function renderChickBgFallback() {
     const sky = ctx.createLinearGradient(0, 0, 0, H);
     sky.addColorStop(0, "#0284c7");
     sky.addColorStop(0.5, "#38bdf8");
@@ -3085,8 +3155,42 @@
       }
       ctx.restore();
     });
+  }
 
+  // 柱の画像（367×600）：上の金のプレート＋首（0〜136）、柱（150〜480をのばす）、台座（492〜552）
+  function drawPillarArt(ob, isTop) {
+    const img = stageArt.ob_pillar;
+    const k = ob.w / 96;
+    const capW = Math.min(226 * k, ob.w * 1.75), capH = 136 * k * 0.62;
+    const baseW = 136 * k, baseH = 60 * k;
+    ctx.save();
+    if (isTop) {
+      // 上の柱は、下向きの柱を上下反転して描く
+      ctx.translate(0, ob.gapTop);
+      ctx.scale(1, -1);
+    } else {
+      ctx.translate(0, ob.gapBottom);
+    }
+    const len = isTop ? ob.gapTop : H - ob.gapBottom;
+    if (len > 0) {
+      const shaftTop = capH * 0.85;
+      // 柱が短いときは台座を描かず、金のプレートと重ならないようにする
+      const showBase = len > shaftTop + baseH * 1.6;
+      const shaftLen = Math.max(0, len - shaftTop - (showBase ? baseH - 2 : 0));
+      ctx.drawImage(img, 135, 150, 96, 330, ob.x - ob.w / 2, shaftTop, ob.w, shaftLen);
+      if (showBase) ctx.drawImage(img, 113, 492, 136, 60, ob.x - baseW / 2, len - baseH, baseW, baseH);
+      ctx.drawImage(img, 70, 0, 226, 136, ob.x - capW / 2, 0, capW, capH);
+    }
+    ctx.restore();
+  }
+
+  function renderChickActors() {
     obstacles.forEach((ob) => {
+      if (stageArt.ob_pillar) {
+        drawPillarArt(ob, true);
+        drawPillarArt(ob, false);
+        return;
+      }
       const grad = ctx.createLinearGradient(ob.x - ob.w / 2, 0, ob.x + ob.w / 2, 0);
       grad.addColorStop(0, "#f8fafc");
       grad.addColorStop(0.5, "#e2e8f0");
