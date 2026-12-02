@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/app.css?v=20261202a" />
+  <link rel="stylesheet" href="css/app.css?v=20261202b" />
   <link rel="preload" href="assets/board-bg.webp" as="image" />
   <script type="application/ld+json">
   {
@@ -315,6 +315,14 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- サイコロ欄が画面外のとき、画面の下に出すサイコロ -->
+  <div id="diceFloat" hidden aria-hidden="true" class="fixed z-[45] left-1/2 -translate-x-1/2 bottom-[calc(84px+env(safe-area-inset-bottom))] pointer-events-none">
+    <div class="flex flex-col items-center gap-1">
+      <div id="diceFloatWho" class="px-3 py-0.5 rounded-full bg-stone-900/90 text-white text-xs font-black shadow whitespace-nowrap"></div>
+      <div id="diceFloatBox" class="w-24 h-24 rounded-3xl bg-gradient-to-br from-white via-amber-50 to-amber-100 border-4 border-amber-800 shadow-[0_6px_0_#78350f,0_14px_30px_rgba(0,0,0,0.4)] flex items-center justify-center"></div>
+    </div>
+  </div>
 
   <!-- 画面の下に出るサイコロボタン（本来のボタンが見えないとき） -->
   <button type="button" id="btnRollFloat" hidden class="fixed z-40 right-3 bottom-[calc(12px+env(safe-area-inset-bottom))] px-5 py-3.5 rounded-full bg-gradient-to-b from-amber-500 to-orange-600 text-white font-black text-sm shadow-[0_4px_0_#9a3412,0_10px_24px_rgba(0,0,0,0.35)] border-2 border-white/80 active:translate-y-0.5">🎲 サイコロを振る</button>
@@ -957,6 +965,8 @@
     const focusStack = [];
     function openModal(m, focusSel) {
       if (!m.classList.contains("hidden")) return;
+      const df = document.getElementById("diceFloat");
+      if (df) df.hidden = true;
       focusStack.push(document.activeElement);
       m.classList.remove("hidden");
       document.body.style.overflow = "hidden";
@@ -1260,6 +1270,28 @@
       updateEncyclopediaBadge();
     }
 
+    // サイコロの表示（サイコロ欄が見えないときは、画面の下にも大きく出す）
+    let diceBoxVisible = true;
+    let diceFloatTimer = null;
+    function setDice(html, rolling = false, hideAfter = 0) {
+      el.diceBox.innerHTML = html;
+      el.diceBox.classList.toggle("dice-rolling", rolling);
+      const fl = $("diceFloat"), box = $("diceFloatBox");
+      if (diceBoxVisible && !rolling && fl.hidden) return;
+      if (!diceBoxVisible || !fl.hidden) {
+        box.innerHTML = html.replace('class="w-12 h-12"', 'class="w-[72px] h-[72px]"');
+        box.classList.toggle("dice-rolling", rolling);
+        $("diceFloatWho").textContent = cur() ? `${cur().name}のサイコロ` : "サイコロ";
+        fl.hidden = false;
+        el.toast.classList.remove("show");
+        clearTimeout(diceFloatTimer);
+        if (hideAfter) diceFloatTimer = setTimeout(() => { fl.hidden = true; }, hideAfter);
+      }
+    }
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver((entries) => { diceBoxVisible = entries[0].isIntersecting; }, { threshold: 0.9 }).observe(el.diceBox);
+    }
+
     // 本来のサイコロボタンが画面外のときだけ、下に浮かぶボタンを出す
     let rollBtnVisible = true;
     function updateFloatBtn() {
@@ -1286,6 +1318,8 @@
       state.targetTile = -1;
       el.gameLog.innerHTML = "";
       el.diceBox.innerHTML = renderDieFace(1);
+      el.diceBox.classList.remove("dice-rolling");
+      $("diceFloat").hidden = true;
       [0, 1].forEach(i => $(`stepBubble${i}`).classList.add("hidden"));
       MODALS.forEach(m => m.classList.add("hidden"));
       focusStack.length = 0;
@@ -1352,7 +1386,7 @@
       initAudio();
       state.phase = "moving";
       updateUI(false);
-      el.diceBox.classList.add("dice-rolling");
+      setDice(renderDieFace(1), true);
       const isDouble = p.buffs.double;
       p.buffs.double = false;
       let ticks = 0;
@@ -1360,13 +1394,12 @@
       const spin = setInterval(() => {
         if (g !== state.gameId) { clearInterval(spin); return; }
         SFX.roll();
-        el.diceBox.innerHTML = renderDieFace(Math.floor(Math.random() * 6) + 1);
+        setDice(renderDieFace(Math.floor(Math.random() * 6) + 1), true);
         if (++ticks >= 10) {
           clearInterval(spin);
-          el.diceBox.classList.remove("dice-rolling");
           const d1 = Math.floor(Math.random() * 6) + 1;
           const d2 = isDouble ? Math.floor(Math.random() * 6) + 1 : 0;
-          el.diceBox.innerHTML = isDouble ? renderDieFace(d1, d2) : renderDieFace(d1);
+          setDice(isDouble ? renderDieFace(d1, d2) : renderDieFace(d1), false, 1400);
           addLog(`${p.name}はサイコロで ${d1 + d2} を出した！`);
           movePlayerSteps(d1 + d2);
         }
@@ -1756,7 +1789,7 @@
             addLog(`${cpu.name}が「ちょうどカード」で ${n}マス 進む！`, "info");
             showToast(`${cpu.name}：「ちょうどカード」で${n}マス！`);
             state.phase = "moving";
-            el.diceBox.innerHTML = renderDieFace(n);
+            setDice(renderDieFace(n), false, 1400);
             updateUI(false);
             later(() => movePlayerSteps(n), 500);
             return;
@@ -2052,7 +2085,7 @@
         closeModal(el.exactCardModal);
         SFX.card();
         state.phase = "moving";
-        el.diceBox.innerHTML = renderDieFace(steps);
+        setDice(renderDieFace(steps), false, 1400);
         addLog(`${p.name}が「ちょうどカード」で ${steps}マス 進む！`, "info");
         track("use_card", { card: "exact" });
         updateUI(false);
