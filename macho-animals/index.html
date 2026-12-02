@@ -1368,7 +1368,25 @@
     targetCtx.restore();
   }
 
-  function drawSkinAccessory(targetCtx, charId, x, y, size, isBackView = false) {
+  // 走る・飛ぶアニメの各コマの、目と頭のてっぺんの位置（220×220のコマの中のピクセル）
+  // ex,ey: 両目のまん中　top: 頭のてっぺん　hx: 頭のまん中（横）
+  const FRAME_POS = {
+    penguin: [{ hx: 110, top: 44 }, { hx: 108, top: 32 }, { hx: 112, top: 35 }, { hx: 110, top: 36 }],
+    rabbit: [
+      { ex: 126, ey: 66, top: 36, hx: 120 }, { ex: 126, ey: 72, top: 42, hx: 120 },
+      { ex: 127, ey: 66, top: 36, hx: 121 }, { ex: 130, ey: 66, top: 36, hx: 124 }
+    ],
+    chick: [
+      { ex: 121, ey: 70, top: 45, hx: 121 }, { ex: 125, ey: 56, top: 32, hx: 125 },
+      { ex: 126, ey: 56, top: 32, hx: 126 }, { ex: 118, ey: 56, top: 34, hx: 118 }
+    ],
+    shark: [
+      { ex: 150, ey: 78, top: 51, hx: 142 }, { ex: 170, ey: 78, top: 47, hx: 160 },
+      { ex: 172, ey: 78, top: 45, hx: 162 }, { ex: 165, ey: 82, top: 50, hx: 155 }
+    ]
+  };
+
+  function drawSkinAccessory(targetCtx, charId, x, y, size, isBackView = false, frameIdx = null) {
     const skin = saveData.equippedSkin;
     if (skin === "none") return;
 
@@ -1378,8 +1396,21 @@
     const art = stageArt[`skin_${skin}`];
     if (art && skin !== "gold") {
       const P = SKIN_POS[charId] || SKIN_POS.penguin;
+      const F = frameIdx !== null && FRAME_POS[charId] ? FRAME_POS[charId][frameIdx] : null;
       let w, cx, cy;
-      if (skin === "sunglasses") {
+      if (F) {
+        // アニメのコマに合わせた位置（コマ中心からのずれを、キャラの大きさに対する割合にする）
+        const fx = (v) => ((v - 110) / 220) * size;
+        if (skin === "sunglasses") {
+          if (isBackView || F.ex === undefined) { targetCtx.restore(); return; }
+          w = size * P.glassW * 0.9; cx = fx(F.ex); cy = fx(F.ey);
+        } else if (skin === "headband") {
+          w = size * P.bandW * 0.9; cx = fx(F.hx);
+          cy = F.ey !== undefined ? fx((F.ey + F.top) / 2 - 2) : fx(F.top + 14);
+        } else {
+          w = size * P.crownW; cx = fx(F.hx); cy = fx(F.top - 15);
+        }
+      } else if (skin === "sunglasses") {
         if (isBackView) { targetCtx.restore(); return; }
         w = size * P.glassW; cx = size * P.eyeX; cy = size * P.eyeY;
       } else if (skin === "headband") {
@@ -1659,8 +1690,8 @@
         pctx.translate(80, 78 + bobY);
         pctx.rotate(tilt);
         pctx.drawImage(img, frame * fw, 0, fw, fh, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
+        drawSkinAccessory(pctx, id, 0, 0, drawSize, id === "penguin", frame);
         pctx.restore();
-        drawSkinAccessory(pctx, id, 80, 78 + bobY, drawSize, id === "penguin" && isHovered);
       });
     }
     lobbyAnimId = requestAnimationFrame(drawLobbyPreviews);
@@ -2789,8 +2820,8 @@
       ctx.translate(x, y);
       ctx.rotate(rot);
       ctx.drawImage(idleImg, -drawW / 2, -drawH / 2, drawW, drawH);
+      drawSkinAccessory(ctx, charId, 0, 0, drawW, false);
       ctx.restore();
-      drawSkinAccessory(ctx, charId, x, y, drawW, false);
       return;
     }
 
@@ -2810,8 +2841,10 @@
       ctx.shadowBlur = 24;
     }
     ctx.drawImage(img, f * fw, 0, fw, fh, -drawW / 2, -drawH / 2, drawW, drawH);
+    ctx.shadowBlur = 0;
+    // 小物も、キャラと同じ傾き・伸び縮みで、そのコマの頭の位置に描く
+    drawSkinAccessory(ctx, charId, 0, 0, drawW, charId === "penguin", f);
     ctx.restore();
-    drawSkinAccessory(ctx, charId, x, y, drawW, charId === "penguin");
   }
 
   function renderPenguin() {
