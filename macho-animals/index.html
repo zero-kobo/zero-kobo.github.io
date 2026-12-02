@@ -433,6 +433,10 @@
     touch-action: none;
   }
 
+  html.lock-scroll, html.lock-scroll body { overflow: hidden; overscroll-behavior: none; }
+  .stage-wrap, .controls-bar { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .controls-bar { touch-action: none; }
+
   .stage-wrap.portrait {
     max-width: 440px;
     aspect-ratio: 9 / 14;
@@ -948,7 +952,7 @@
       pillClass: "pill-penguin",
       portraitMode: true,
       desc: "縦画面で奥へ真っ直ぐ猛スピード腹滑り！左右カービングとジャンプで氷山・クレバスを突破。",
-      hint: "操作: ← → (A/D) で左右移動 ／ Space・↑ でジャンプ ／ スマホは左右ドラッグ＆ボタン",
+      hint: "操作: ← → (A/D) で左右移動 ／ Space・↑ でジャンプ ／ スマホは画面のどこでも左右になぞって移動、上にはらってジャンプ",
       accent: "#38bdf8",
       previewFps: 8.5,
       bgPreview: "linear-gradient(180deg, #0b1938 0%, #0369a1 55%, #7dd3fc 100%)",
@@ -1655,6 +1659,9 @@
   let hitStop = 0;
   let feverTimer = 0;
   let cutInTimer = 0;
+  let sideMarks = [];      // ペンギンのコース脇の旗（スピード感を出す）
+  let sideMarkTimer = 0;
+  let dragStartX = null, dragStartPlayerX = 0, dragStartY = 0, dragStartTime = 0, swipeJumped = false;
   let dyingTimer = 0;
   let muscleGauge = 0;
   let combo = 1;
@@ -1696,7 +1703,7 @@
     if (!player || player.x == null) return;
     if (currentCharId === "penguin") {
       player.x = Math.max(W * 0.14, Math.min(W * 0.86, player.x));
-      player.y = H * 0.78;
+      player.y = H * 0.74;
     } else if (currentCharId === "rabbit") {
       player.x = W * 0.2;
       const groundY = H * 0.82;
@@ -1743,6 +1750,8 @@
   }
 
   function resetGameState() {
+    sideMarks = [];
+    sideMarkTimer = 0;
     score = 0;
     elapsed = 0;
     worldSpeed = 1;
@@ -1769,7 +1778,7 @@
     pointerTargetX = null;
 
     if (currentCharId === "penguin") {
-      player = { x: W * 0.5, y: H * 0.78, vx: 0, vy: 0, z: 0, vz: 0, size: Math.min(W * 0.25, 104), animTime: 0, tilt: 0, squash: 1 };
+      player = { x: W * 0.5, y: H * 0.74, vx: 0, vy: 0, z: 0, vz: 0, size: Math.min(W * 0.25, 104), animTime: 0, tilt: 0, squash: 1 };
     } else if (currentCharId === "rabbit") {
       const groundY = H * 0.82;
       player = { x: W * 0.2, y: groundY, vx: 0, vy: 0, jumpsLeft: 2, size: Math.min(H * 0.23, 102), animTime: 0, squashX: 1, squashY: 1, grounded: true };
@@ -2021,7 +2030,9 @@
     if (keys.left) targetVx -= moveSpeed;
     if (keys.right) targetVx += moveSpeed;
     if (pointerTargetX !== null && pointerHeld) {
-      const diff = pointerTargetX - player.x;
+      // 指の位置ではなく「動かした量」でペンギンを動かす（指でペンギンが隠れないように）
+      const want = Math.max(W * 0.13, Math.min(W * 0.87, dragStartPlayerX + (pointerTargetX - dragStartX) * 1.35));
+      const diff = want - player.x;
       targetVx = Math.max(-moveSpeed * 1.3, Math.min(moveSpeed * 1.3, diff * 7.8));
     }
     player.vx += (targetVx - player.vx) * Math.min(1, dt * 14);
@@ -2091,6 +2102,17 @@
 
     const horizonY = H * 0.22;
     const playerDepthY = player.y;
+
+    sideMarkTimer -= dt;
+    if (sideMarkTimer <= 0) {
+      sideMarkTimer = 0.32 / Math.sqrt(worldSpeed);
+      sideMarks.push({ progress: 0, red: (sideMarks.length + Math.floor(elapsed * 3)) % 2 === 0 });
+    }
+    for (let i = sideMarks.length - 1; i >= 0; i--) {
+      const m = sideMarks[i];
+      m.progress += dt * (0.47 + worldSpeed * 0.22) * (0.45 + m.progress * 0.95);
+      if (m.progress > 1.5) sideMarks.splice(i, 1);
+    }
 
     for (let i = obstacles.length - 1; i >= 0; i--) {
       const ob = obstacles[i];
@@ -2856,6 +2878,51 @@
       });
     }
 
+    // コース脇の旗（手前に流れてくる）
+    sideMarks.forEach((m) => {
+      const p = m.progress;
+      const sc = 0.22 + p * 0.92;
+      const roadW = W * (0.34 + p * 0.72);
+      const y = horizonY + (player.y - horizonY) * p;
+      if (y > H + 40) return;
+      [-1, 1].forEach((side) => {
+        const x = W / 2 + side * (roadW / 2 + 10 * sc);
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = Math.max(1, 3 * sc);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x, y - 46 * sc);
+        ctx.stroke();
+        ctx.fillStyle = m.red ? "#ef4444" : "#2563eb";
+        ctx.beginPath();
+        ctx.moveTo(x, y - 46 * sc);
+        ctx.lineTo(x - side * 20 * sc, y - 39 * sc);
+        ctx.lineTo(x, y - 32 * sc);
+        ctx.closePath();
+        ctx.fill();
+      });
+    });
+
+    // 画面の両端に流れるスピード線
+    ctx.save();
+    ctx.strokeStyle = `rgba(255, 255, 255, ${0.35 + Math.min(0.3, (worldSpeed - 1) * 0.3)})`;
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 10; i++) {
+      const seed = i * 97.3;
+      const ph = ((elapsed * (1.6 + worldSpeed * 0.8) + seed * 0.013) % 1);
+      const side = i % 2 === 0 ? -1 : 1;
+      const ang = (0.15 + (seed % 7) * 0.06) * side;
+      const r0 = H * (0.25 + ph * 0.9);
+      const x0 = W / 2 + Math.sin(ang) * r0 * 1.4;
+      const y0 = horizonY + Math.cos(ang) * r0;
+      if (Math.abs(x0 - W / 2) < W * 0.36) continue;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(x0 + Math.sin(ang) * 40 * 1.4, y0 + Math.cos(ang) * 40);
+      ctx.stroke();
+    }
+    ctx.restore();
+
     const drawList = [
       ...obstacles.map((o) => ({ type: "ob", obj: o, p: o.progress })),
       ...items.map((it) => ({ type: "it", obj: it, p: it.progress }))
@@ -2949,14 +3016,17 @@
     ctx.fill();
 
     const jumpScale = 1 + player.z * 0.0025;
+    // 滑っている感じを出すため、体を小さく左右にゆらして上下にはずませる
+    const sway = player.z > 1 ? 0 : Math.sin(player.animTime * 1.3) * 0.07;
+    const bob = player.z > 1 ? 0 : Math.abs(Math.sin(player.animTime * 1.3)) * 3;
     drawSpriteFrame(
       "penguin",
       player.x,
-      player.y - player.z * 0.65,
+      player.y - player.z * 0.65 - bob,
       player.size * jumpScale,
       player.size * jumpScale,
       player.animTime,
-      gameState === "dying" ? player.rot : player.tilt,
+      gameState === "dying" ? player.rot : player.tilt + sway,
       1 / player.squash,
       player.squash,
       feverTimer > 0
@@ -3570,6 +3640,7 @@
   }
 
   function showOverlay(mode, earned = 0) {
+    setTimeout(syncScrollLock, 0);
     const meta = CHARS[currentCharId];
     overlay.classList.remove("hidden");
     if (mode === "start") {
@@ -3635,6 +3706,12 @@
     if (gameState === "gameover" && performance.now() < gameOverLockUntil) return;
     resetGameState();
     gameState = "playing";
+    // ゲーム画面とボタンが画面内に収まるようにスクロールしてから始める
+    const sr = stageWrap.getBoundingClientRect();
+    const cb = document.getElementById("controlsBar").getBoundingClientRect();
+    if (sr.top < 0 || cb.bottom > window.innerHeight) {
+      window.scrollBy({ top: sr.top - Math.max(8, (window.innerHeight - (cb.bottom - sr.top)) / 2), behavior: "smooth" });
+    }
     track("game_start", { character: currentCharId });
     overlay.classList.add("hidden");
     pauseBtn.textContent = "⏸ ポーズ";
@@ -3680,9 +3757,14 @@
     showOverlay("gameover", earned);
   }
 
+  function syncScrollLock() {
+    document.documentElement.classList.toggle("lock-scroll", gameState === "playing" || gameState === "dying");
+  }
+
   function startLoop() {
     stopLoop();
     const tick = (now) => {
+      syncScrollLock();
       if (gameState !== "playing" && gameState !== "dying") return;
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
@@ -3700,6 +3782,7 @@
       cancelAnimationFrame(rafId);
       rafId = null;
     }
+    setTimeout(syncScrollLock, 0);
   }
 
   // =========================
@@ -3754,6 +3837,11 @@
     pointerHeld = true;
     const rect = canvas.getBoundingClientRect();
     pointerTargetX = e.clientX - rect.left;
+    dragStartX = pointerTargetX;
+    dragStartPlayerX = player.x;
+    dragStartY = e.clientY;
+    dragStartTime = performance.now();
+    swipeJumped = false;
     if (currentCharId === "rabbit" || currentCharId === "chick" || currentCharId === "shark") {
       triggerPrimaryAction();
     }
@@ -3763,6 +3851,26 @@
     if (!pointerHeld || gameState !== "playing") return;
     const rect = canvas.getBoundingClientRect();
     pointerTargetX = e.clientX - rect.left;
+    // ペンギン：上にはらうとジャンプ
+    if (currentCharId === "penguin") {
+      const dy = e.clientY - dragStartY;
+      if (!swipeJumped && dy < -38 && performance.now() - dragStartTime < 450) {
+        swipeJumped = true;
+        triggerPrimaryAction();
+      }
+      if (dy > 0 || performance.now() - dragStartTime > 450) {
+        // 下に戻した・ゆっくり動かしたときは、次のはらいを受け付ける
+        dragStartY = e.clientY;
+        dragStartTime = performance.now();
+        swipeJumped = false;
+      }
+    }
+  });
+
+  // ゲーム中に画面がスクロールしたり引っぱられたりしないようにする
+  ["stageWrap", "controlsBar"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("touchmove", (e) => { if (gameState === "playing") e.preventDefault(); }, { passive: false });
   });
 
   const endPointer = () => { pointerHeld = false; };
