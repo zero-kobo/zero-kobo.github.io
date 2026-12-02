@@ -569,6 +569,31 @@
     transform: scale(0.96);
   }
 
+  .drag-pad {
+    flex: 2;
+    position: relative;
+    min-height: 56px;
+    border-radius: 14px;
+    border: 1px dashed rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.06);
+    color: #cbd5e1;
+    font-size: 0.8rem;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    touch-action: none;
+    overflow: hidden;
+  }
+  .drag-pad.pressed { background: rgba(56, 189, 248, 0.2); border-color: rgba(56, 189, 248, 0.7); }
+  .drag-pad .knob {
+    position: absolute; top: 50%; width: 38px; height: 38px; margin: -19px 0 0 -19px;
+    border-radius: 50%; background: rgba(56, 189, 248, 0.55); border: 2px solid #fff;
+    opacity: 0; transition: opacity 0.1s; pointer-events: none;
+  }
+  .drag-pad.pressed .knob { opacity: 1; }
+  .touch-btn.big-jump { flex: 1; max-width: none; font-size: 1.05rem; background: rgba(250, 204, 21, 0.22); border-color: rgba(250, 204, 21, 0.6); }
+  .touch-btn.big-jump.pressed { background: rgba(250, 204, 21, 0.5); }
+
   .controls-hint {
     font-size: 0.76rem;
     color: var(--text-muted);
@@ -952,7 +977,7 @@
       pillClass: "pill-penguin",
       portraitMode: true,
       desc: "縦画面で奥へ真っ直ぐ猛スピード腹滑り！左右カービングとジャンプで氷山・クレバスを突破。",
-      hint: "操作: ← → (A/D) で左右移動 ／ Space・↑ でジャンプ ／ スマホは画面のどこでも左右になぞって移動、上にはらってジャンプ",
+      hint: "操作: ← → (A/D) で左右移動 ／ Space・↑ でジャンプ ／ スマホは下のエリアか画面をなぞって左右に移動、ジャンプボタンか上にはらってジャンプ",
       accent: "#38bdf8",
       previewFps: 8.5,
       bgPreview: "linear-gradient(180deg, #0b1938 0%, #0369a1 55%, #7dd3fc 100%)",
@@ -1661,6 +1686,7 @@
   let cutInTimer = 0;
   let sideMarks = [];      // ペンギンのコース脇の旗（スピード感を出す）
   let sideMarkTimer = 0;
+  let dragGain = 1.35;
   let dragStartX = null, dragStartPlayerX = 0, dragStartY = 0, dragStartTime = 0, swipeJumped = false;
   let dyingTimer = 0;
   let muscleGauge = 0;
@@ -1932,9 +1958,39 @@
     };
 
     if (charId === "penguin") {
-      makeHoldBtn("◀ 左へ", () => { keys.left = true; }, () => { keys.left = false; });
+      // 左：なぞって左右に動かすエリア　右：ジャンプボタン
+      const pad = document.createElement("div");
+      pad.className = "drag-pad";
+      pad.innerHTML = `<span>◀ ここをなぞって左右に移動 ▶</span><span class="knob"></span>`;
+      const knob = pad.querySelector(".knob");
+      const moveKnob = (e) => {
+        const r = pad.getBoundingClientRect();
+        knob.style.left = `${Math.max(19, Math.min(r.width - 19, e.clientX - r.left))}px`;
+      };
+      pad.addEventListener("pointerdown", (e) => {
+        if (gameState !== "playing") return;
+        e.preventDefault();
+        try { pad.setPointerCapture(e.pointerId); } catch (_) {}
+        pad.classList.add("pressed");
+        moveKnob(e);
+        pointerHeld = true;
+        pointerTargetX = e.clientX;
+        dragStartX = e.clientX;
+        dragStartPlayerX = player.x;
+        // エリアの端から端で、コースの端から端まで動けるようにする
+        dragGain = Math.max(1.35, (W * 0.8) / pad.getBoundingClientRect().width);
+      });
+      pad.addEventListener("pointermove", (e) => {
+        if (!pad.classList.contains("pressed")) return;
+        moveKnob(e);
+        pointerTargetX = e.clientX;
+      });
+      const padEnd = () => { pad.classList.remove("pressed"); pointerHeld = false; dragGain = 1.35; };
+      pad.addEventListener("pointerup", padEnd);
+      pad.addEventListener("pointercancel", padEnd);
+      touchButtons.appendChild(pad);
       makeHoldBtn("⬆ ジャンプ", () => { triggerPrimaryAction(); }, null);
-      makeHoldBtn("右へ ▶", () => { keys.right = true; }, () => { keys.right = false; });
+      touchButtons.lastChild.classList.add("big-jump");
     } else if (charId === "rabbit") {
       makeHoldBtn("⬆ ジャンプ (2段OK)", () => { triggerPrimaryAction(); }, null);
       makeHoldBtn("⬇ 急降下", () => { keys.down = true; }, () => { keys.down = false; });
@@ -2031,7 +2087,7 @@
     if (keys.right) targetVx += moveSpeed;
     if (pointerTargetX !== null && pointerHeld) {
       // 指の位置ではなく「動かした量」でペンギンを動かす（指でペンギンが隠れないように）
-      const want = Math.max(W * 0.13, Math.min(W * 0.87, dragStartPlayerX + (pointerTargetX - dragStartX) * 1.35));
+      const want = Math.max(W * 0.13, Math.min(W * 0.87, dragStartPlayerX + (pointerTargetX - dragStartX) * dragGain));
       const diff = want - player.x;
       targetVx = Math.max(-moveSpeed * 1.3, Math.min(moveSpeed * 1.3, diff * 7.8));
     }
@@ -3837,6 +3893,7 @@
     pointerHeld = true;
     const rect = canvas.getBoundingClientRect();
     pointerTargetX = e.clientX - rect.left;
+    dragGain = 1.35;
     dragStartX = pointerTargetX;
     dragStartPlayerX = player.x;
     dragStartY = e.clientY;
