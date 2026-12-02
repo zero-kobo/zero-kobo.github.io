@@ -1057,6 +1057,10 @@
     bg_rabbit: "assets/bg_rabbit.webp",
     ob_pillar: "assets/ob_pillar.png",
     bg_chick: "assets/bg_chick.webp",
+    ob_mine: "assets/ob_mine.png",
+    ob_anchor: "assets/ob_anchor.png",
+    ob_reef: "assets/ob_reef.png",
+    bg_shark: "assets/bg_shark.webp",
     skin_sunglasses: "assets/skin_sunglasses.png",
     skin_headband: "assets/skin_headband.png",
     skin_crown: "assets/skin_crown.png"
@@ -3273,6 +3277,37 @@
   }
 
   function renderShark() {
+    const bgS = stageArt.bg_shark;
+    if (bgS) {
+      drawScrollingBand(bgS, 0, bgS.height, 0, H, elapsed * 30 * worldSpeed);
+      ctx.fillStyle = "rgba(12, 74, 110, 0.35)";
+      bgSecondary.forEach((f) => {
+        ctx.save();
+        ctx.translate(f.x, f.y + Math.sin(elapsed * 3 + f.x * 0.02) * 5);
+        ctx.scale(f.s, f.s);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 12, 5, 0, 0, Math.PI * 2);
+        ctx.moveTo(10, 0);
+        ctx.lineTo(18, -6);
+        ctx.lineTo(18, 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      });
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+      ctx.lineWidth = 1.5;
+      bgDecors.forEach((b) => {
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+    } else {
+      renderSharkBgFallback();
+    }
+    renderSharkActors();
+  }
+
+  function renderSharkBgFallback() {
     const sea = ctx.createLinearGradient(0, 0, 0, H);
     sea.addColorStop(0, "#0284c7");
     sea.addColorStop(0.45, "#0369a1");
@@ -3335,7 +3370,9 @@
 
     ctx.fillStyle = "#082f49";
     ctx.fillRect(0, H - 24, W, 24);
+  }
 
+  function renderSharkActors() {
     if (trails.length > 1) {
       ctx.beginPath();
       for (let i = 0; i < trails.length; i++) {
@@ -3355,7 +3392,36 @@
 
     obstacles.forEach((ob) => {
       ctx.save();
-      if (ob.kind === "mine") {
+      if (ob.kind === "mine" && stageArt.ob_mine) {
+        const my = ob.y + Math.sin(ob.phase) * 16;
+        const mw = ob.r * 2.95;
+        ctx.translate(ob.x, my);
+        ctx.rotate(Math.sin(elapsed * 0.8 + ob.phase) * 0.25);
+        ctx.drawImage(stageArt.ob_mine, -mw / 2, -mw / 2, mw, mw);
+        // ランプの点滅
+        if (Math.sin(elapsed * 10 + ob.phase) <= 0) {
+          ctx.fillStyle = "rgba(60, 0, 0, 0.55)";
+          ctx.beginPath();
+          ctx.arc(0, 0, mw * 0.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (ob.kind === "anchor" && stageArt.ob_anchor) {
+        const ay = ob.y + Math.sin(ob.phase) * 12;
+        const aw = 58, ah = aw * (stageArt.ob_anchor.height / stageArt.ob_anchor.width);
+        const top = ay - ah * 0.5;
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = 4;
+        ctx.setLineDash([7, 4]);
+        ctx.beginPath();
+        ctx.moveTo(ob.x, 0);
+        ctx.lineTo(ob.x, top + 4);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.drawImage(stageArt.ob_anchor, ob.x - aw / 2, top, aw, ah);
+      } else if (ob.kind === "reef" && stageArt.ob_reef) {
+        const rh = ob.h * 1.08, rw = ob.w * 1.4;
+        ctx.drawImage(stageArt.ob_reef, ob.x - rw / 2, H - rh + 4, rw, rh);
+      } else if (ob.kind === "mine") {
         const my = ob.y + Math.sin(ob.phase) * 16;
         ctx.translate(ob.x, my);
         ctx.strokeStyle = "#2b1810";
