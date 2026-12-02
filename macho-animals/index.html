@@ -872,7 +872,7 @@
         <summary>免責事項</summary>
         <p>このゲームは無料で提供しています。動作には十分注意していますが、すべての端末やブラウザでの動作を保証するものではありません。利用によって生じたいかなる損害についても、運営者は責任を負いかねます。予告なく内容を変更・終了することがあります。</p>
       </details>
-      <div class="foot-meta">最終更新日：2026年12月1日<br>© ちいさなツール工房</div>
+      <div class="foot-meta">最終更新日：2026年12月2日<br>© ちいさなツール工房</div>
     </footer>
   </div>
 </div>
@@ -1036,6 +1036,30 @@
       };
       img.src = SPRITE_PATHS[key];
     });
+  }
+
+  // 障害物・背景の画像（読み込みを待たずに始め、届くまでは図形で描く）
+  const STAGE_ART_PATHS = {
+    ob_ice: "assets/ob_ice.png",
+    ob_snowball: "assets/ob_snowball.png",
+    ob_crevasse: "assets/ob_crevasse.png",
+    bg_penguin: "assets/bg_penguin.webp"
+  };
+  const stageArt = {};
+  Object.keys(STAGE_ART_PATHS).forEach((key) => {
+    const img = new Image();
+    img.decoding = "async";
+    img.onload = () => { stageArt[key] = img; };
+    img.src = STAGE_ART_PATHS[key];
+  });
+
+  // 画像を、下の中央（cx, bottomY）を基準に、幅 w で描く
+  function drawArt(key, cx, bottomY, w, hScale = 1) {
+    const img = stageArt[key];
+    if (!img) return false;
+    const h = w * (img.height / img.width) * hScale;
+    ctx.drawImage(img, cx - w / 2, bottomY - h, w, h);
+    return true;
   }
 
   // =========================
@@ -2602,6 +2626,28 @@
 
   function renderPenguin() {
     const horizonY = H * 0.22;
+    const bgImg = stageArt.bg_penguin;
+    if (bgImg) {
+      // 画像の地平線（上から62.6%）を、コースの奥の端にそろえる
+      const HORIZON_RATIO = 0.626;
+      const sc = Math.max(W / bgImg.width, (horizonY + 4) / (bgImg.height * HORIZON_RATIO));
+      const dw = bgImg.width * sc, dh = bgImg.height * sc;
+      ctx.drawImage(bgImg, (W - dw) / 2, horizonY - dh * HORIZON_RATIO, dw, dh);
+      bgSecondary.forEach((st) => {
+        if (st.y * H > horizonY * 0.75) return;
+        const a = 0.15 + 0.5 * Math.abs(Math.sin(elapsed * 2.2 + st.phase));
+        ctx.fillStyle = `rgba(255,255,255,${a})`;
+        ctx.beginPath();
+        ctx.arc(st.x * W, st.y * H, st.r * 0.8, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    } else {
+      renderPenguinSkyFallback(horizonY);
+    }
+    renderPenguinCourse(horizonY);
+  }
+
+  function renderPenguinSkyFallback(horizonY) {
     const sky = ctx.createLinearGradient(0, 0, 0, horizonY + 20);
     sky.addColorStop(0, "#07122a");
     sky.addColorStop(0.55, "#153d6f");
@@ -2650,7 +2696,9 @@
     ctx.lineTo(0, horizonY + 4);
     ctx.closePath();
     ctx.fill();
+  }
 
+  function renderPenguinCourse(horizonY) {
     const iceGrad = ctx.createLinearGradient(0, horizonY, 0, H);
     iceGrad.addColorStop(0, "#dbeafe");
     iceGrad.addColorStop(0.45, "#f0f9ff");
@@ -2719,7 +2767,26 @@
         const x = obj.screenX, y = obj.screenY;
         ctx.save();
         ctx.translate(x, y);
-        if (obj.kind === "ice") {
+        if (obj.kind === "ice" && stageArt.ob_ice) {
+          ctx.fillStyle = "rgba(15, 23, 42, 0.2)";
+          ctx.beginPath();
+          ctx.ellipse(0, 8 * s, 30 * s, 9 * s, 0, 0, Math.PI * 2);
+          ctx.fill();
+          drawArt("ob_ice", 0, 12 * s, 66 * s);
+        } else if (obj.kind === "crevasse" && stageArt.ob_crevasse) {
+          drawArt("ob_crevasse", 0, 22 * s, 104 * s, 0.62);
+        } else if (obj.kind === "snowball" && stageArt.ob_snowball) {
+          ctx.fillStyle = "rgba(15, 23, 42, 0.2)";
+          ctx.beginPath();
+          ctx.ellipse(0, 14 * s, 25 * s, 8 * s, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.save();
+          ctx.translate(0, -12 * s);
+          ctx.rotate(elapsed * 4 + obj.laneX * 10);
+          const bw = 54 * s;
+          ctx.drawImage(stageArt.ob_snowball, -bw / 2, -bw / 2, bw, bw);
+          ctx.restore();
+        } else if (obj.kind === "ice") {
           ctx.fillStyle = "rgba(15, 23, 42, 0.2)";
           ctx.beginPath();
           ctx.ellipse(0, 8 * s, 29 * s, 10 * s, 0, 0, Math.PI * 2);
