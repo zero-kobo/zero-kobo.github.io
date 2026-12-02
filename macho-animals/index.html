@@ -1061,6 +1061,8 @@
     ob_anchor: "assets/ob_anchor.png",
     ob_reef: "assets/ob_reef.png",
     bg_shark: "assets/bg_shark.webp",
+    fx_aura: "assets/fx_aura.png",
+    fx_burst: "assets/fx_burst.webp",
     skin_sunglasses: "assets/skin_sunglasses.png",
     skin_headband: "assets/skin_headband.png",
     skin_crown: "assets/skin_crown.png"
@@ -1326,6 +1328,17 @@
     shark:   { eyeX: 0.1, eyeY: -0.14, glassW: 0.3, headX: 0.08, bandY: -0.23, bandW: 0.38, crownY: -0.34, crownW: 0.26 }
   };
 
+  // ゴールデン・パンプオーラ（キャラの後ろに描く）
+  function drawGoldAura(targetCtx, x, y, size) {
+    if (saveData.equippedSkin !== "gold" || !stageArt.fx_aura) return;
+    const t = performance.now() * 0.001;
+    const w = size * 1.42 * (1 + Math.sin(t * 6) * 0.04);
+    targetCtx.save();
+    targetCtx.globalAlpha = 0.85 + Math.sin(t * 9) * 0.1;
+    targetCtx.drawImage(stageArt.fx_aura, x - w / 2, y - w * 0.53, w, w);
+    targetCtx.restore();
+  }
+
   function drawSkinAccessory(targetCtx, charId, x, y, size, isBackView = false) {
     const skin = saveData.equippedSkin;
     if (skin === "none") return;
@@ -1351,7 +1364,9 @@
       return;
     }
 
-    if (skin === "gold") {
+    if (skin === "gold" && stageArt.fx_aura) {
+      // 画像のオーラは drawGoldAura でキャラの後ろに描く
+    } else if (skin === "gold") {
       // Shimmering golden aura ring
       targetCtx.strokeStyle = "rgba(250, 204, 21, 0.85)";
       targetCtx.lineWidth = 3;
@@ -1593,6 +1608,7 @@
         if (id === "penguin" && !isHovered && spriteImages.penguin_idle) {
           const idleImg = spriteImages.penguin_idle;
           const pump = 1 + Math.sin(t * 6.5) * 0.04;
+          drawGoldAura(pctx, 80, 78 + bobY * 0.6, 112);
           pctx.save();
           pctx.translate(80, 78 + bobY * 0.6);
           pctx.scale(pump, 2 - pump);
@@ -1608,10 +1624,11 @@
         const fh = img.height;
         const tilt = Math.sin(t * 5 * speedBoost + idx) * (id === "penguin" ? 0.06 : 0.04);
 
+        const drawSize = isHovered ? 132 : 122;
+        drawGoldAura(pctx, 80, 78 + bobY, drawSize * 0.9);
         pctx.save();
         pctx.translate(80, 78 + bobY);
         pctx.rotate(tilt);
-        const drawSize = isHovered ? 132 : 122;
         pctx.drawImage(img, frame * fw, 0, fw, fh, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
         pctx.restore();
         drawSkinAccessory(pctx, id, 80, 78 + bobY, drawSize, id === "penguin" && isHovered);
@@ -2593,8 +2610,19 @@
       ctx.fillRect(0, 0, W, H);
       // Speed rays from center
       ctx.translate(W / 2, H / 2);
+      const burstImg = stageArt.fx_burst;
+      if (burstImg) {
+        // 0.65秒で、パッと出て少し縮みながら回り、最後にふっと消える
+        const k = cutInTimer / 0.65;
+        const bs = Math.max(W, H) * 1.5 * (1 + k * 0.25);
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, (1 - k) * 8, k * 5 + 0.15);
+        ctx.rotate((1 - k) * 0.35);
+        ctx.drawImage(burstImg, -bs / 2, -bs / 2, bs, bs);
+        ctx.restore();
+      }
       ctx.fillStyle = "rgba(250, 204, 21, 0.24)";
-      for (let a = 0; a < 12; a++) {
+      for (let a = 0; a < (burstImg ? 0 : 12); a++) {
         ctx.save();
         ctx.rotate((a * Math.PI) / 6 + elapsed * 2);
         ctx.beginPath();
@@ -2608,13 +2636,17 @@
       const idleImg = spriteImages[`${currentCharId}_idle`];
       if (idleImg) {
         const s = Math.min(W, H) * 0.56;
+        drawGoldAura(ctx, 0, 0, s);
         ctx.drawImage(idleImg, -s / 2, -s / 2, s, s);
         drawSkinAccessory(ctx, currentCharId, 0, 0, s, false);
       }
-      ctx.font = "900 24px sans-serif";
+      let fs = Math.max(24, Math.round(Math.min(W, H) * 0.06));
+      ctx.font = `900 ${fs}px sans-serif`;
       const cutText = "無表情の極み！マッスルバースト!!";
       const tw = ctx.measureText(cutText).width;
-      if (tw > W - 24) ctx.font = `900 ${Math.floor(24 * (W - 24) / tw)}px sans-serif`;
+      if (tw > W - 24) { fs = Math.floor(fs * (W - 24) / tw); ctx.font = `900 ${fs}px sans-serif`; }
+      ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+      ctx.fillRect(-W / 2, Math.min(W, H) * 0.34 - fs * 1.15, W, fs * 1.6);
       ctx.textAlign = "center";
       ctx.lineWidth = 6;
       ctx.strokeStyle = "#2b1810";
@@ -2662,6 +2694,7 @@
     // When dying, show the deadpan front-facing portrait spinning hilariously!
     if (gameState === "dying" && spriteImages[`${charId}_idle`]) {
       const idleImg = spriteImages[`${charId}_idle`];
+      drawGoldAura(ctx, x, y, drawW);
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(rot);
@@ -2677,6 +2710,7 @@
     const fh = img.height;
     const f = ((Math.floor(frameIdx) % 4) + 4) % 4;
     if (glow) drawFeverAura(x, y, Math.max(drawW, drawH) * 0.56);
+    drawGoldAura(ctx, x, y, drawW);
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(rot);
@@ -3568,6 +3602,7 @@
       rctx.clearRect(0, 0, 90, 90);
       const idleImg = spriteImages[`${currentCharId}_idle`];
       if (idleImg) {
+        drawGoldAura(rctx, 45, 45, 72);
         rctx.drawImage(idleImg, 5, 5, 80, 80);
         drawSkinAccessory(rctx, currentCharId, 45, 45, 80, false);
       }
