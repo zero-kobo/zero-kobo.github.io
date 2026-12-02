@@ -626,6 +626,13 @@
     border: 1px solid rgba(255, 255, 255, 0.1);
   }
 
+  .skin-thumb { flex: 0 0 52px; width: 52px; height: 52px; border-radius: 12px; background: rgba(255,255,255,0.06); display: grid; place-items: center; }
+  .skin-thumb img { width: 44px; height: 44px; object-fit: contain; }
+  .skin-thumb img.is-gold { filter: sepia(1) saturate(4) hue-rotate(-12deg) brightness(1.15) drop-shadow(0 0 6px rgba(250, 204, 21, 0.9)); }
+  .skin-item .skin-info { flex: 1; min-width: 0; }
+  .brand-badge img { width: 86%; height: 86%; object-fit: contain; display: block; }
+  .pt-icon { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -0.28em; background: url("assets/items.png") 100% 0 / 400% 100% no-repeat; }
+
   .skin-item.equipped {
     border-color: #38bdf8;
     background: rgba(56, 189, 248, 0.12);
@@ -716,14 +723,14 @@
 <div class="app-shell">
   <header class="topbar">
     <div class="brand">
-      <div class="brand-badge">💪</div>
+      <div class="brand-badge"><img src="assets/logo_arm.png" alt="" width="36" height="36"></div>
       <div>
         <h1>無表情マッチョアニマルズ</h1>
         <p>4キャラ専用ミニゲーム・マッスルバースト＆スキン解放搭載</p>
       </div>
     </div>
     <div class="topbar-actions">
-      <div class="protein-pill" id="proteinPill">🥤 <span id="proteinValue">0</span> PT</div>
+      <div class="protein-pill" id="proteinPill"><span class="pt-icon" aria-hidden="true"></span> <span id="proteinValue">0</span> PT</div>
       <button id="shopBtn" class="btn btn-gold" type="button">🏋️ ショップ</button>
       <button id="bgmModalBtn" class="btn" type="button">🎵 BGM設定</button>
       <button id="backToLobbyBtn" class="btn hidden" type="button">⬅ 選択</button>
@@ -1049,7 +1056,10 @@
     ob_crow: "assets/ob_crow.png",
     bg_rabbit: "assets/bg_rabbit.webp",
     ob_pillar: "assets/ob_pillar.png",
-    bg_chick: "assets/bg_chick.webp"
+    bg_chick: "assets/bg_chick.webp",
+    skin_sunglasses: "assets/skin_sunglasses.png",
+    skin_headband: "assets/skin_headband.png",
+    skin_crown: "assets/skin_crown.png"
   };
   const stageArt = {};
   Object.keys(STAGE_ART_PATHS).forEach((key) => {
@@ -1304,12 +1314,38 @@
   // =========================
   // 5. SKIN ACCESSORY RENDERER
   // =========================
+  // キャラごとの小物の位置（キャラの大きさに対する割合。中心からのずれ）
+  const SKIN_POS = {
+    penguin: { eyeX: 0, eyeY: -0.22, glassW: 0.34, headX: 0, bandY: -0.29, bandW: 0.42, crownY: -0.42, crownW: 0.3 },
+    rabbit:  { eyeX: 0.06, eyeY: -0.14, glassW: 0.3, headX: 0.04, bandY: -0.22, bandW: 0.36, crownY: -0.34, crownW: 0.26 },
+    chick:   { eyeX: 0, eyeY: -0.17, glassW: 0.3, headX: 0, bandY: -0.25, bandW: 0.36, crownY: -0.33, crownW: 0.26 },
+    shark:   { eyeX: 0.1, eyeY: -0.14, glassW: 0.3, headX: 0.08, bandY: -0.23, bandW: 0.38, crownY: -0.34, crownW: 0.26 }
+  };
+
   function drawSkinAccessory(targetCtx, charId, x, y, size, isBackView = false) {
     const skin = saveData.equippedSkin;
     if (skin === "none") return;
 
     targetCtx.save();
     targetCtx.translate(x, y);
+
+    const art = stageArt[`skin_${skin}`];
+    if (art && skin !== "gold") {
+      const P = SKIN_POS[charId] || SKIN_POS.penguin;
+      let w, cx, cy;
+      if (skin === "sunglasses") {
+        if (isBackView) { targetCtx.restore(); return; }
+        w = size * P.glassW; cx = size * P.eyeX; cy = size * P.eyeY;
+      } else if (skin === "headband") {
+        w = size * P.bandW; cx = size * P.headX; cy = size * (isBackView ? P.bandY + 0.04 : P.bandY);
+      } else {
+        w = size * P.crownW; cx = size * P.headX; cy = size * (isBackView ? P.crownY + 0.07 : P.crownY);
+      }
+      const h = w * (art.height / art.width);
+      targetCtx.drawImage(art, cx - w / 2, cy - h / 2, w, h);
+      targetCtx.restore();
+      return;
+    }
 
     if (skin === "gold") {
       // Shimmering golden aura ring
@@ -1393,9 +1429,11 @@
         btnHtml = `<button class="btn" type="button" data-action="equip" data-skin="${sk.id}">装備する</button>`;
       } else {
         const canBuy = saveData.protein >= sk.cost;
-        btnHtml = `<button class="btn ${canBuy ? "btn-gold" : ""}" type="button" data-action="buy" data-skin="${sk.id}" ${canBuy ? "" : "disabled"}>🥤 ${sk.cost} PT</button>`;
+        btnHtml = `<button class="btn ${canBuy ? "btn-gold" : ""}" type="button" data-action="buy" data-skin="${sk.id}" ${canBuy ? "" : "disabled"}><span class="pt-icon" aria-hidden="true"></span> ${sk.cost} PT</button>`;
       }
+      const thumbSrc = { sunglasses: "assets/skin_sunglasses.png", headband: "assets/skin_headband.png", crown: "assets/skin_crown.png" }[sk.id] || "assets/logo_arm.png";
       item.innerHTML = `
+        <div class="skin-thumb"><img src="${thumbSrc}" alt="" class="${sk.id === "gold" ? "is-gold" : ""}" loading="lazy"></div>
         <div class="skin-info">
           <h4>${sk.name}</h4>
           <p>${sk.desc}</p>
