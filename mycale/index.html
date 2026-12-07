@@ -119,7 +119,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .mk img{width:100%;height:100%;object-fit:cover;display:block}
 .mk.letter{font-size:10px;font-weight:700;color:#fff}
 .marks.c3 .mk.letter{font-size:8px}
-.more{font-family:var(--num);font-size:9px;font-weight:700;color:var(--muted);text-align:center;margin-top:1px}
+.mk.more{font-family:var(--num);font-size:9px;font-weight:800;color:var(--text2);background:var(--surface3);margin:0}
 .hint{font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px;padding:0 2px}
 
 /* ===== Day panel ===== */
@@ -294,6 +294,56 @@ details.card[open] summary{margin-bottom:10px}
 .share a,.share button{height:40px;border-radius:11px;background:var(--surface2);border:1px solid var(--line2);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;color:var(--text);text-decoration:none}
 input,select,textarea{font-size:16px}
 .emoji-in .inp{font-size:18px}
+
+/* ===== v4.1 : ナスカレ風レイアウト ===== */
+html,body{height:100%;overflow:hidden}
+#app{height:100vh;height:100dvh;min-height:0;display:flex;flex-direction:column;padding-bottom:0}
+.top{position:relative;flex-shrink:0;padding:calc(8px + env(safe-area-inset-top)) 10px 0;background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.month-nav{display:flex;align-items:center;gap:4px}
+.month-nav .arrow{width:34px;height:34px;border-radius:10px}
+.month-title{display:flex;align-items:center;gap:8px;padding:0 4px;min-width:118px;justify-content:center}
+.month-num{font-size:36px;line-height:1}
+.month-meta{gap:1px;padding:0}
+.month-en{font-size:10.5px;letter-spacing:.2em}
+.month-year{font-size:11px}
+.weekdays{margin-top:8px;padding:6px 0;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
+.view{flex:1;min-height:0}
+#view-cal{display:flex;flex-direction:column}
+.grid-wrap{padding:0;flex-shrink:0}
+.grid{gap:0;border-bottom:1px solid var(--line2)}
+.cell,.cell.big{min-height:0;height:var(--rowh,72px);border-radius:0;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--surface);padding:3px 2px 2px}
+.cell:nth-child(7n){border-right:0}
+.cell:active{transform:none;background:var(--surface2)}
+.cell.out{background:var(--bg);opacity:1}
+.cell.out .num{opacity:.35}
+.cell.sel{box-shadow:inset 0 0 0 2px var(--accent);background:var(--accent-soft);border-color:var(--line)}
+.cell.today:not(.sel){background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+.cell .num{font-size:13px;padding:2px 4px}
+.day-bar{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 8px 14px;background:var(--surface2);border-bottom:1px solid var(--line2)}
+.day-date{display:flex;align-items:baseline;gap:7px;min-width:0;flex-wrap:wrap}
+.day-big{font-size:22px}
+.day-dow{font-size:14px;letter-spacing:0;font-family:var(--jp);font-weight:700}
+.day-hol{font-size:12px}
+.day-count{font-size:11.5px}
+.add-sq{width:42px;height:38px;border-radius:11px;background:var(--accent);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px -8px var(--accent-glow);flex-shrink:0}
+.add-sq svg{width:22px;height:22px;stroke:#fff;stroke-width:2.6;stroke-linecap:round;fill:none}
+.add-sq:active{transform:scale(.94)}
+.day-scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 10px calc(96px + env(safe-area-inset-bottom))}
+.ev-list{padding-bottom:0}
+.empty{padding:18px 12px}
+#view-list{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 12px calc(96px + env(safe-area-inset-bottom))}
+.site-foot{margin:0 0 12px}
+.gcard .g-status{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.g-dot{width:12px;height:12px;border-radius:50%;background:var(--muted);flex-shrink:0}
+.g-dot.on{background:#3DDC97;box-shadow:0 0 10px rgba(61,220,151,.7)}
+.btn.big{height:54px;font-size:15px;border-radius:15px}
+.g-msg{margin:12px 0 0!important;font-size:12px!important;color:var(--muted)!important}
+details.card summary,.adv summary{cursor:pointer;font-size:13px;font-weight:700;list-style:none}
+.adv{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.adv summary{font-size:12px;color:var(--muted)}
+.adv summary::-webkit-details-marker{display:none}
+details.card ol{margin-top:10px}
 </style>
 <!-- Google tag (GA4) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-40QSGNSQEL"></script>
@@ -302,65 +352,43 @@ input,select,textarea{font-size:16px}
 <body>
 <div id="app">
   <header class="top">
-    <div class="brand-row">
-      <div class="brand"><i></i>MYCALE</div>
+    <div class="hdr">
+      <div class="month-nav" id="month-row">
+        <button class="arrow" id="btn-prev" type="button" aria-label="前の月"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="month-title" id="month-title" title="今日に戻る">
+          <span class="month-num" id="m-num">12</span>
+          <span class="month-meta"><span class="month-en" id="m-en">DECEMBER</span><span class="month-year" id="m-year">2026</span></span>
+        </div>
+        <button class="arrow" id="btn-next" type="button" aria-label="次の月"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
       <div class="top-actions">
         <button class="chip-btn hidden" id="btn-gsync" type="button" title="Googleカレンダーと同期"><span class="sync-dot" id="sync-dot"></span><span id="gsync-label">同期</span></button>
         <button class="chip-btn accent" id="btn-today" type="button">今日</button>
-      </div>
-    </div>
-    <div class="month-row" id="month-row">
-      <div class="month-title" id="month-title" title="今日に戻る">
-        <div class="month-num" id="m-num">12</div>
-        <div class="month-meta"><div class="month-en" id="m-en">DECEMBER</div><div class="month-year" id="m-year">2026</div></div>
-      </div>
-      <div class="nav-arrows">
-        <button class="arrow" id="btn-prev" type="button" aria-label="前の月"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <button class="arrow" id="btn-next" type="button" aria-label="次の月"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
     </div>
     <div class="weekdays" id="weekdays"></div>
   </header>
 
   <!-- Calendar view -->
-  <section id="view-cal">
+  <section id="view-cal" class="view">
     <div class="grid-wrap" id="grid-wrap"><div class="grid" id="grid"></div></div>
-    <div class="day-panel">
-      <div class="day-head">
-        <div class="day-date">
-          <div class="day-big" id="d-big">12.07</div>
-          <div class="day-sub"><span class="day-dow" id="d-dow">MON</span><span class="day-hol" id="d-hol"></span><span class="day-count" id="d-count"></span></div>
-        </div>
-        <button class="add-btn" id="btn-add-day" type="button">＋ 追加</button>
+    <div class="day-bar">
+      <div class="day-date">
+        <span class="day-big" id="d-big">12/7</span>
+        <span class="day-dow" id="d-dow">(月)</span>
+        <span class="day-hol" id="d-hol"></span>
+        <span class="day-count" id="d-count"></span>
       </div>
-      <div class="ev-list" id="day-list"></div>
+      <button class="add-sq" id="btn-add-day" type="button" aria-label="この日に予定を追加"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
     </div>
+    <div class="day-scroll" id="day-scroll"><div class="ev-list" id="day-list"></div></div>
   </section>
 
   <!-- List view -->
-  <section id="view-list" class="list-view hidden">
+  <section id="view-list" class="view list-view hidden">
     <div class="search"><span>🔍</span><input id="q" type="search" placeholder="予定・メモ・絵文字で検索" /></div>
     <div id="list-body"></div>
   </section>
-
-
-  <footer class="site-foot">
-    <details>
-      <summary>運営者・お問い合わせ</summary>
-      <p>運営：ちいさなツール工房（<a href="https://zero-kobo.github.io/" target="_blank" rel="noopener">ほかのツール一覧</a>）<br>
-      不具合やご意見は、<a href="https://note.com/zero_kobo" target="_blank" rel="noopener">note</a>の記事のコメント欄で受け付けています。</p>
-    </details>
-    <details>
-      <summary>プライバシーポリシー</summary>
-      <p>アクセス状況の把握のため、Googleアナリティクス（GA4）を利用しています。GA4はCookieを使い、個人を特定しない形で利用データを集めます。収集を止めたい場合は、ブラウザのCookieを無効にするか、Googleが提供する「Google アナリティクス オプトアウト アドオン」を利用してください。<br>
-      予定・写真・スタンプは、お使いのブラウザの中（localStorage・IndexedDB）だけに保存され、運営者のサーバーへ送信されることはありません。Googleカレンダー同期を使った場合は、ご自身で設定したGoogleアカウントとの間でだけ、予定をやりとりします。</p>
-    </details>
-    <details>
-      <summary>免責事項</summary>
-      <p>このカレンダーは無料で提供しています。動作には十分注意していますが、すべての端末やブラウザでの動作を保証するものではありません。大切な予定は、バックアップ機能で保存しておくことをおすすめします。利用によって生じたいかなる損害についても、運営者は責任を負いかねます。予告なく内容を変更・終了することがあります。</p>
-    </details>
-    <div class="foot-meta">最終更新日：2026年12月8日<br>© ちいさなツール工房</div>
-  </footer>
 </div>
 
 <nav class="dock">
@@ -457,31 +485,25 @@ input,select,textarea{font-size:16px}
 <div class="overlay hidden" id="sy">
   <div class="sheet">
     <div class="grabber"></div>
-    <div class="sheet-head"><div class="sheet-title">連携（Google・ナスカレ・MUSE）</div><button class="x" type="button" data-close="sy">✕</button></div>
+    <div class="sheet-head"><div class="sheet-title">連携</div><button class="x" type="button" data-close="sy">✕</button></div>
 
-    <div class="flow"><span>MUSE</span><i>⇄</i><span>Googleカレンダー</span><i>⇄</i><span>マイカレ</span></div>
-    <div class="flow" style="margin-top:-6px"><span>ナスカレ</span><i>⇄</i><span>Googleカレンダー</span></div>
-
-    <div class="card">
-      <h4>🔗 Googleカレンダーと同期 <span class="badge" id="g-badge">未設定</span></h4>
-      <p>マイカレの予定をGoogleカレンダーへ送り、Google側の予定（MUSEやナスカレから入ったもの）も取り込みます。絵文字はタイトルの先頭に全部つけて送るので、取り込み直しても消えません。</p>
-      <div id="g-file-warn" class="note hidden" style="color:var(--sun);margin-bottom:10px">⚠ いまはファイルを直接開いているため、Google同期は使えません。GitHub Pagesなどのサイトに置いて開いてください。</div>
-      <div class="field" style="margin-bottom:10px">
-        <div class="lbl"><span>OAuth クライアントID</span></div>
-        <input class="inp" id="g-client" placeholder="xxxxxxxx.apps.googleusercontent.com" />
-      </div>
-      <div class="field" style="margin-bottom:10px">
-        <div class="lbl"><span>同期するカレンダーID</span><span>ふつうは primary</span></div>
-        <input class="inp" id="g-cal" placeholder="primary" />
-      </div>
-      <div class="btn-row">
-        <button class="btn sm" type="button" id="g-save">設定を保存</button>
-        <button class="btn sm primary" type="button" id="g-sync-now">今すぐ同期</button>
-      </div>
-      <div class="note" id="g-last" style="margin-top:8px"></div>
-      <details style="margin-top:10px">
-        <summary style="font-size:12.5px;font-weight:700;cursor:pointer">クライアントIDの作り方（最初の1回だけ・約10分）</summary>
-        <ol style="margin-top:8px">
+    <div class="card gcard">
+      <div class="g-status"><span class="g-dot" id="g-dot"></span><div><b id="g-state">Googleカレンダー：未接続</b><div class="note" id="g-last"></div></div></div>
+      <button class="btn primary block big" type="button" id="g-sync-now">Googleにつないで同期</button>
+      <p class="g-msg">つないでおくと、アプリを開くたびに自動で同期します。<br>MUSEやナスカレの予定も、Googleカレンダーに入っていれば自動で入ってきます。</p>
+      <div id="g-file-warn" class="note hidden" style="color:var(--sun)">⚠ ファイルを直接開いているため、Google同期は使えません。https://zero-kobo.github.io/mycale/ から開いてください。</div>
+      <details id="g-adv" class="adv">
+        <summary>詳細設定（最初の1回だけ）</summary>
+        <div class="field" style="margin:10px 0">
+          <div class="lbl"><span>OAuth クライアントID</span></div>
+          <input class="inp" id="g-client" placeholder="xxxxxxxx.apps.googleusercontent.com" />
+        </div>
+        <div class="field" style="margin-bottom:10px">
+          <div class="lbl"><span>同期するカレンダーID</span><span>ふつうは primary</span></div>
+          <input class="inp" id="g-cal" placeholder="primary" />
+        </div>
+        <button class="btn sm block" type="button" id="g-save">保存</button>
+        <ol style="margin-top:12px">
           <li>Google Cloud Console で新しいプロジェクトを作る</li>
           <li>「APIとサービス」→「ライブラリ」で <b>Google Calendar API</b> を有効にする</li>
           <li>「OAuth同意画面」を作成（対象：外部）し、「テストユーザー」に自分のGmailを追加</li>
@@ -494,44 +516,37 @@ input,select,textarea{font-size:16px}
       </details>
     </div>
 
-    <div class="card">
-      <h4>🤖 MUSEから予定を入れる</h4>
-      <p><b>おすすめ：</b>MUSEに「Googleカレンダーに入れて」と頼む → マイカレで「同期」。絵文字を2つ以上つけても全部並びます。</p>
-      <p><b>Google同期なしでも：</b>下のボタンで「MUSE用の指示文」をコピーしてMUSEに貼ると、MUSEがマイカレ追加用のリンクと文章を作ってくれます。</p>
-      <div class="btn-row" style="margin-bottom:12px">
+    <details class="card">
+      <summary>📱 ナスカレの予定も入れたいとき</summary>
+      <ol>
+        <li>iPhoneの「設定」→「カレンダー」→「アカウント」にGoogleを追加</li>
+        <li>ナスカレ：MENU →「カレンダー設定」→「外部カレンダー連携」→「ナスカレ→外部カレンダー」でGoogleを選ぶ</li>
+        <li>マイカレで「同期」</li>
+      </ol>
+      <div class="note">ナスカレ側は自動同期ではなく「期間を指定したコピー」なので、シフトを変えたら2だけやり直してください。</div>
+    </details>
+
+    <details class="card">
+      <summary>🤖 Googleを使わずにMUSEから入れる</summary>
+      <p style="margin-top:10px">「指示文をコピー」→MUSEに貼って予定を伝える→MUSEが作ったリンクを押すだけで入ります。返事の文章を下に貼ってもOK。</p>
+      <div class="btn-row" style="margin-bottom:10px">
         <button class="btn sm" type="button" id="muse-copy">MUSE用の指示文をコピー</button>
       </div>
-      <div class="field" style="margin-bottom:8px">
-        <div class="lbl"><span>MUSEの返事をそのまま貼る</span></div>
-        <textarea class="inp" id="bulk" rows="4" placeholder="12/10 14:00 歯医者 🦷&#10;12月14日 10:00〜12:00 ピアノ発表会 🎹✨&#10;明日 サッカー ⚽🍱"></textarea>
+      <textarea class="inp" id="bulk" rows="3" placeholder="12/10 14:00 歯医者 🦷&#10;明日 サッカー ⚽🍱"></textarea>
+      <div class="btn-row" style="margin-top:8px">
+        <button class="btn sm" type="button" id="paste-clip">📋 貼り付け</button>
+        <button class="btn sm primary" type="button" id="bulk-go">読み取る</button>
       </div>
-      <div class="btn-row">
-        <button class="btn sm" type="button" id="paste-clip">📋 クリップボードから</button>
-        <button class="btn sm primary" type="button" id="bulk-go">読み取って確認</button>
-      </div>
-      <div class="note" style="margin-top:8px">「2026-12-10」「12/10」「12月10日(木)」「明日」、時間は「14:00」「14時」「14:00〜15:30」などに対応。絵文字はいくつでもOK。</div>
-    </div>
+    </details>
 
-    <div class="card">
-      <h4>📱 ナスカレとつなぐ</h4>
-      <p>ナスカレは外から直接書き込む入口が公開されていないため、<b>Googleカレンダー経由</b>でつなぎます。</p>
-      <ol>
-        <li>iPhoneの「設定」→「カレンダー」→「アカウント」にGoogleを追加してカレンダーをオン</li>
-        <li>ナスカレ：MENU →「カレンダー設定」→「外部カレンダー連携」</li>
-        <li>「外部カレンダー→ナスカレ」でマイカレの予定を表示／「ナスカレ→外部カレンダー」でシフトをGoogleへ</li>
-      </ol>
-      <div class="note">ナスカレの外部連携は自動同期ではなく「期間を指定したコピー」なので、変更したら反映し直しが必要です。</div>
-    </div>
-
-    <div class="card">
-      <h4>📄 ファイルで入出力（.ics）</h4>
-      <p>iPhone標準カレンダーやGoogleカレンダーに読み込める形式です。</p>
-      <div class="btn-row">
+    <details class="card">
+      <summary>📄 ファイルで入出力（.ics）</summary>
+      <div class="btn-row" style="margin-top:10px">
         <button class="btn sm" type="button" id="ics-out">.ics を書き出す</button>
         <button class="btn sm" type="button" id="ics-in-btn">.ics を読み込む</button>
       </div>
       <input type="file" id="ics-in" accept=".ics,text/calendar" class="hidden" />
-    </div>
+    </details>
   </div>
 </div>
 
@@ -563,6 +578,23 @@ input,select,textarea{font-size:16px}
       <h4>🧹 データ</h4>
       <button class="btn sm danger" type="button" id="wipe">すべての予定を消す</button>
     </div>
+  <div class="site-foot">
+    <details>
+      <summary>運営者・お問い合わせ</summary>
+      <p>運営：ちいさなツール工房（<a href="https://zero-kobo.github.io/" target="_blank" rel="noopener">ほかのツール一覧</a>）<br>
+      不具合やご意見は、<a href="https://note.com/zero_kobo" target="_blank" rel="noopener">note</a>の記事のコメント欄で受け付けています。</p>
+    </details>
+    <details>
+      <summary>プライバシーポリシー</summary>
+      <p>アクセス状況の把握のため、Googleアナリティクス（GA4）を利用しています。GA4はCookieを使い、個人を特定しない形で利用データを集めます。収集を止めたい場合は、ブラウザのCookieを無効にするか、Googleが提供する「Google アナリティクス オプトアウト アドオン」を利用してください。<br>
+      予定・写真・スタンプは、お使いのブラウザの中（localStorage・IndexedDB）だけに保存され、運営者のサーバーへ送信されることはありません。Googleカレンダー同期を使った場合は、ご自身で設定したGoogleアカウントとの間でだけ、予定をやりとりします。</p>
+    </details>
+    <details>
+      <summary>免責事項</summary>
+      <p>このカレンダーは無料で提供しています。動作には十分注意していますが、すべての端末やブラウザでの動作を保証するものではありません。大切な予定は、バックアップ機能で保存しておくことをおすすめします。利用によって生じたいかなる損害についても、運営者は責任を負いかねます。予告なく内容を変更・終了することがあります。</p>
+    </details>
+    <div class="foot-meta">最終更新日：2026年12月8日<br>© ちいさなツール工房</div>
+  </div>
     <div class="card">
       <h4>📣 マイカレを紹介する</h4>
       <div class="share">
@@ -779,6 +811,7 @@ function renderCal(dir){
   const days=new Date(viewY,viewM+1,0).getDate();
   const total=Math.ceil((lead+days)/7)*7;
   const tStr=ymd(today);
+  fitRows(total/7);
   for(let i=0;i<total;i++){
     const d=new Date(viewY,viewM,1-lead+i); const ds=ymd(d); const inMonth=d.getMonth()===viewM;
     const dow=d.getDay(); const hol=holidayName(ds);
@@ -793,8 +826,10 @@ function renderCal(dir){
       const items=[];
       evs.forEach(ev=>{ if(ev.marks && ev.marks.length) ev.marks.forEach(m=>items.push({m,ev})); else items.push({ev}) });
       if(items.length){
-        const cap = settings.size==='b' ? 12 : 9;
-        const cols = items.length<=4 || (settings.size==='b' && items.length<=6) ? 'c2' : 'c3';
+        const room=rowH-22;
+        const r2=Math.max(1,Math.floor((room+2)/23)), r3=Math.max(1,Math.floor((room+2)/16));
+        const cols = items.length<=2*r2 ? 'c2' : 'c3';
+        const cap = cols==='c2' ? 2*r2 : 3*r3;
         const show = items.length>cap ? cap-1 : items.length;
         const w=el('div','marks '+cols);
         items.slice(0,show).forEach(it=>{
@@ -802,9 +837,9 @@ function renderCal(dir){
           if(it.m && it.m.t==='e'){ n.style.background=colorHex(it.ev.color)+'2E' }
           w.appendChild(n);
         });
+        if(items.length>show){ const m=el('span','mk more','+'+(items.length-show)); w.appendChild(m) }
         c.appendChild(w);
-        if(items.length>show) c.appendChild(el('div','more','+'+(items.length-show)));
-        if(evs.length===1 && items.length<=2) c.appendChild(el('div','hint',evs[0].title));
+        if(evs.length===1 && items.length<=2 && rowH-22-(cols==='c2'?23:16)*Math.ceil(show/(cols==='c2'?2:3))>=12) c.appendChild(el('div','hint',evs[0].title));
       }
       c.addEventListener('click',()=>{
         if(selDate===ds){ openEditor(null, ds); return }
@@ -816,6 +851,16 @@ function renderCal(dir){
     g.appendChild(c);
   }
 }
+function fitRows(rows){
+  const top=document.querySelector('.top').offsetHeight;
+  const bar=document.querySelector('.day-bar').offsetHeight||54;
+  const minList = settings.size==='b' ? 150 : 210;
+  const avail=window.innerHeight - top - bar - minList - 84;
+  const h=Math.max(54, Math.min(settings.size==='b'?96:86, Math.floor(avail/rows)));
+  $('grid').style.setProperty('--rowh',h+'px'); rowH=h;
+}
+let rowH=72;
+window.addEventListener('resize',()=>{ if(view==='cal') renderCal() });
 function shiftMonth(n){ viewM+=n; while(viewM<0){viewM+=12;viewY--} while(viewM>11){viewM-=12;viewY++}
   const last=new Date(viewY,viewM+1,0).getDate(); const sd=parseYmd(selDate); selDate=ymd(new Date(viewY,viewM,Math.min(sd.getDate(),last)));
   renderCal(n); renderDay() }
@@ -842,13 +887,15 @@ function evCard(ev, opts){
 }
 function renderDay(){
   const d=parseYmd(selDate);
-  $('d-big').textContent=pad(d.getMonth()+1)+'.'+pad(d.getDate());
-  $('d-dow').textContent=DOW_EN[d.getDay()]+' ・ '+DOW_JP[d.getDay()]+'曜日';
+  $('d-big').textContent=(d.getMonth()+1)+'/'+d.getDate();
+  $('d-dow').textContent='('+DOW_JP[d.getDay()]+')';
+  $('d-dow').style.color = d.getDay()===0||holidayName(selDate) ? 'var(--sun)' : d.getDay()===6 ? 'var(--sat)' : '';
+  $('day-scroll').scrollTop=0;
   $('d-hol').textContent=holidayName(selDate);
   const evs=eventsOn(selDate);
-  $('d-count').textContent=evs.length?('予定 '+evs.length+'件'):'予定なし';
+  $('d-count').textContent=evs.length?(evs.length+'件'):'';
   const L=$('day-list'); L.innerHTML='';
-  if(!evs.length){ L.appendChild(el('div','empty','この日の予定はまだありません。\n同じ日付をもう一度タップしても追加できます。')); L.firstChild.style.whiteSpace='pre-line'; return }
+  if(!evs.length){ L.appendChild(el('div','empty','予定はありません。\n右の＋か、同じ日付をもう一度タップで追加できます。')); L.firstChild.style.whiteSpace='pre-line'; return }
   evs.forEach(ev=>L.appendChild(evCard(ev)));
 }
 function lightbox(src){const o=el('div','lightbox'); const i=new Image(); i.src=src; o.appendChild(i); o.onclick=()=>o.remove(); document.body.appendChild(o)}
@@ -879,8 +926,7 @@ function setView(v){
   $('view-cal').classList.toggle('hidden',v!=='cal'); $('view-list').classList.toggle('hidden',v!=='list');
   $('month-row').classList.toggle('hidden',v!=='cal'); $('weekdays').classList.toggle('hidden',v!=='cal');
   $('nav-cal').classList.toggle('on',v==='cal'); $('nav-list').classList.toggle('on',v==='list');
-  if(v==='list') renderList();
-  window.scrollTo(0,0);
+  if(v==='list') renderList(); else renderCal();
 }
 
 /* ============ Editor ============ */
@@ -1189,7 +1235,11 @@ function gcalTemplateUrl(ev){
 }
 
 /* ============ Google Calendar sync ============ */
+const DEFAULT_CLIENT_ID=''; // ← 自分のクライアントIDをここに入れておくと、どの端末でも設定なしで使える
 const G={token:null, exp:0, client:null, loading:null, busy:false, after:null};
+function saveToken(){ lsSet('mycale_gtok',{t:G.token,exp:G.exp}) }
+function loadToken(){ const o=lsGet('mycale_gtok',null); if(o&&o.t&&Date.now()<o.exp){ G.token=o.t; G.exp=o.exp } }
+function tokenOk(){ return !!G.token && Date.now()<G.exp }
 const TZ=(Intl.DateTimeFormat().resolvedOptions().timeZone)||'Asia/Tokyo';
 function gEnabled(){return !!gcfg.clientId && /^https?:$/.test(location.protocol)}
 function loadGIS(){
@@ -1205,28 +1255,28 @@ function setSyncUi(state,label){
 function ensureClient(){
   if(G.client && G.client._id===gcfg.clientId) return G.client;
   G.client=google.accounts.oauth2.initTokenClient({client_id:gcfg.clientId, scope:'https://www.googleapis.com/auth/calendar.events',
-    callback:r=>{ if(r.error){ setSyncUi('', '同期'); toast('Googleのログインがキャンセルされました'); G.busy=false; return } G.token=r.access_token; G.exp=Date.now()+(r.expires_in-60)*1000; const f=G.after; G.after=null; if(f) f() },
+    callback:r=>{ if(r.error){ setSyncUi('', '同期'); toast('Googleのログインがキャンセルされました'); G.busy=false; return } G.token=r.access_token; G.exp=Date.now()+(r.expires_in-60)*1000; saveToken(); lsSet('mycale_glinked',1); renderGcfg(); const f=G.after; G.after=null; if(f) f() },
     error_callback:()=>{ setSyncUi('','同期'); G.busy=false; toast('Googleのログイン画面を開けませんでした（ポップアップを許可してください）') }});
   G.client._id=gcfg.clientId; return G.client;
 }
 /* must be called from a tap */
 function startSync(){
-  if(!gcfg.clientId){ openSheet('sy'); toast('先にクライアントIDを設定してください'); return }
+  if(!gcfg.clientId){ openSheet('sy'); $('g-adv').open=true; toast('最初の1回だけ、詳細設定でクライアントIDを入れてください'); return }
   if(!/^https?:$/.test(location.protocol)){ toast('Google同期はWebサイトとして開いたときだけ使えます'); return }
   if(G.busy) return;
   if(!(window.google&&google.accounts&&google.accounts.oauth2)){ loadGIS().then(()=>toast('準備できました。もう一度「同期」を押してください')).catch(e=>toast(e.message)); return }
   G.busy=true; setSyncUi('busy','同期中…');
-  if(G.token && Date.now()<G.exp){ runSync(); return }
+  if(tokenOk()){ runSync(); return }
   G.after=runSync;
-  ensureClient().requestAccessToken({prompt: G.token?'':''});
+  ensureClient().requestAccessToken({prompt: lsGet('mycale_glinked',0)?'':'consent'});
 }
 let autoTimer=null;
-function autoSyncSoon(){ if(!gEnabled()||!G.token||Date.now()>=G.exp) return; clearTimeout(autoTimer); autoTimer=setTimeout(()=>{ if(!G.busy){ G.busy=true; setSyncUi('busy','同期中…'); runSync(true) } },1500) }
+function autoSyncSoon(){ if(!gEnabled()||!tokenOk()) return; clearTimeout(autoTimer); autoTimer=setTimeout(()=>{ if(!G.busy){ G.busy=true; setSyncUi('busy','同期中…'); runSync(true) } },1500) }
 async function gfetch(path, opt){
   opt=opt||{};
   const base='https://www.googleapis.com/calendar/v3/calendars/'+encodeURIComponent(gcfg.calId||'primary');
   const r=await fetch(base+path,{method:opt.method||'GET',headers:{'Authorization':'Bearer '+G.token,'Content-Type':'application/json'},body:opt.body?JSON.stringify(opt.body):undefined});
-  if(r.status===401){ G.token=null; throw new Error('AUTH') }
+  if(r.status===401){ G.token=null; G.exp=0; saveToken(); renderGcfg(); throw new Error('AUTH') }
   if(opt.method==='DELETE') return r.ok||r.status===404||r.status===410;
   if(r.status===404||r.status===410) return null;
   if(!r.ok){ let t=''; try{t=(await r.json()).error.message}catch(e){} throw new Error('Google: '+r.status+' '+t) }
@@ -1294,7 +1344,7 @@ async function runSync(silent){
     saveEvents();
     gcfg.last=new Date().toLocaleString('ja-JP'); lsSet(K.gcfg,gcfg);
     refresh(); renderGcfg();
-    setSyncUi('ok','同期済み');
+    setSyncUi('ok','同期');
     if(!silent || pulled || removed) toast('同期しました（送信'+pushed+'・受信'+pulled+(removed?'・削除'+removed:'')+'）');
   }catch(e){
     setSyncUi('','同期');
@@ -1306,17 +1356,22 @@ function renderGcfg(){
   $('g-client').value=gcfg.clientId||''; $('g-cal').value=gcfg.calId||'primary';
   const file=!/^https?:$/.test(location.protocol);
   $('g-file-warn').classList.toggle('hidden',!file);
-  $('g-origin').textContent= file ? '（Webサイトとして開くとここにURLが出ます。例：https://zero-kobo.github.io）' : location.origin;
-  const on=!!gcfg.clientId;
-  $('g-badge').textContent= on?'設定済み':'未設定'; $('g-badge').className='badge'+(on?' ok':'');
+  $('g-origin').textContent= file ? 'https://zero-kobo.github.io' : location.origin;
+  const on=!!gcfg.clientId, live=tokenOk(), linked=!!lsGet('mycale_glinked',0);
+  $('g-dot').className='g-dot'+(live?' on':'');
+  $('g-state').textContent='Googleカレンダー：'+(live?'接続中':linked?'ログインが切れています':'未接続');
+  $('g-sync-now').textContent= live?'今すぐ同期':linked?'もう一度つなぐ（1タップ）':'Googleにつないで同期';
   $('g-last').textContent= gcfg.last ? '最終同期：'+gcfg.last : '';
   $('btn-gsync').classList.toggle('hidden',!on);
+  if(!G.busy) setSyncUi(live?'ok':'', live?'同期':'つなぐ');
+  if(!on) $('g-adv').open=true;
 }
 $('g-save').addEventListener('click',()=>{
-  gcfg.clientId=$('g-client').value.trim(); gcfg.calId=$('g-cal').value.trim()||'primary'; G.client=null;
+  gcfg.clientId=$('g-client').value.trim()||DEFAULT_CLIENT_ID; gcfg.calId=$('g-cal').value.trim()||'primary'; G.client=null;
   lsSet(K.gcfg,gcfg); renderGcfg();
   if(gEnabled()) loadGIS().catch(()=>{});
-  toast(gcfg.clientId?'保存しました。「今すぐ同期」でGoogleにログインします':'Google連携をオフにしました');
+  $('g-adv').open=false;
+  toast(gcfg.clientId?'保存しました。上のボタンでGoogleにつなぎます':'Google連携をオフにしました');
 });
 $('g-sync-now').addEventListener('click',startSync);
 $('btn-gsync').addEventListener('click',startSync);
@@ -1441,6 +1496,8 @@ document.addEventListener('touchmove',e=>{ if(e.touches.length>1) e.preventDefau
 (async function boot(){
   settings={...settings, ...lsGet(K.settings,{})};
   recent=lsGet(K.recent,[]); tomb=lsGet(K.tomb,[]); gcfg={...gcfg, ...lsGet(K.gcfg,{})};
+  if(!gcfg.clientId) gcfg.clientId=DEFAULT_CLIENT_ID;
+  loadToken();
   applySettings();
   await initDB();
   await loadStamps();
@@ -1450,6 +1507,11 @@ document.addEventListener('touchmove',e=>{ if(e.touches.length>1) e.preventDefau
   renderCal(); renderDay(); renderGcfg();
   if(gEnabled()) loadGIS().catch(()=>{});
   checkUrlAdd();
+  // 開いたとき・戻ってきたときに自動で同期（ログインが生きている間）
+  const autoSync=()=>{ if(gEnabled()&&tokenOk()&&!G.busy){ G.busy=true; setSyncUi('busy','同期中…'); runSync(true) } };
+  setTimeout(autoSync,600);
+  let lastAuto=Date.now();
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden && Date.now()-lastAuto>3*60*1000){ lastAuto=Date.now(); autoSync() } });
   window.addEventListener('hashchange',checkUrlAdd);
   // midnight / resume refresh
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ const n=new Date(); if(ymd(n)!==ymd(today)){ today.setTime(n.getTime()); refresh() } } });
