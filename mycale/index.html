@@ -569,6 +569,8 @@ textarea.title-ta{height:auto;min-height:46px;padding:11px 13px;line-height:1.5;
         <li>マイカレで「同期」</li>
       </ol>
       <div class="note">ナスカレ側は自動同期ではなく「期間を指定したコピー」なので、シフトを変えたら3だけやり直してください。</div>
+      <div class="note" style="margin-top:10px">まちがってメインのカレンダーにナスカレの予定を送ってしまったときは、下のボタンでまとめて消せます（「シフト」カレンダーの分は消えません）。</div>
+      <button class="btn sm block danger" type="button" id="nas-clean" style="margin-top:8px">メインに入ったナスカレの予定を消す</button>
     </details>
 
     <details class="card">
@@ -1464,6 +1466,27 @@ async function runSync(silent){
     else toast(e.message||'同期に失敗しました');
   }finally{ G.busy=false }
 }
+/* メインカレンダーに入ったナスカレの予定を消す */
+async function cleanNascaleMain(){
+  if(!tokenOk()){ toast('先に上のボタンでGoogleにつないでください'); return }
+  try{
+    const from=new Date(today.getFullYear()-1,0,1).toISOString(), to=new Date(today.getFullYear()+2,0,1).toISOString();
+    let pageToken='', found=[];
+    do{
+      const r=await gfetch('/events?singleEvents=true&maxResults=2500&q=nscale&timeMin='+encodeURIComponent(from)+'&timeMax='+encodeURIComponent(to)+(pageToken?'&pageToken='+pageToken:''),{});
+      if(!r) break; (r.items||[]).forEach(g=>{ if(g.status!=='cancelled' && /nscale/i.test(g.description||'')) found.push(g) }); pageToken=r.nextPageToken||'';
+    }while(pageToken);
+    if(!found.length){ toast('メインのカレンダーに、ナスカレの予定は見つかりませんでした'); return }
+    const ok=await ask('ナスカレの予定を消す','メインのカレンダーに、ナスカレから送られた予定が'+found.length+'件あります（例：'+found.slice(0,3).map(g=>g.summary).join('、')+'）。Googleからまとめて消しますか？ 「シフト」カレンダーの分は消えません。',[{label:found.length+'件を消す',v:1,cls:'danger'}]);
+    if(!ok) return;
+    G.busy=true; setSyncUi('busy','削除中…'); let n=0;
+    for(const g of found){ await gfetch('/events/'+encodeURIComponent(g.id),{method:'DELETE'}); n++ }
+    const ids=new Set(found.map(g=>g.id));
+    events=events.filter(e=>!(e.gid && evCal(e)===mainCal() && ids.has(e.gid)));
+    saveEvents(); refresh(); setSyncUi('ok','同期'); toast(n+'件消しました');
+  }catch(e){ setSyncUi('','同期'); toast(e.message==='AUTH'?'もう一度つないでください':e.message) }
+  finally{ G.busy=false }
+}
 /* カレンダーごとの設定UI */
 function renderCalCfg(){
   const W=$('cal-cfg'); if(!W) return; W.innerHTML='';
@@ -1519,6 +1542,7 @@ function renderGcfg(){
   if(!on) $('g-adv').open=true;
   renderCalCfg();
 }
+$('nas-clean').addEventListener('click',cleanNascaleMain);
 $('cal-load').addEventListener('click',()=>{ if(!tokenOk()){ toast('先に上のボタンでGoogleにつないでください'); return } loadCalList().then(()=>toast('一覧を読み込みました')).catch(e=>toast(e.message==='AUTH'?'もう一度つないでください':e.message)) });
 $('g-save').addEventListener('click',()=>{
   gcfg.clientId=$('g-client').value.trim()||DEFAULT_CLIENT_ID; gcfg.calId=$('g-cal').value.trim()||'primary'; G.client=null;
