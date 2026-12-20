@@ -1732,6 +1732,21 @@ document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{ if(e.touches.length>1) e.preventDefault() },{passive:false});
 
+/* ============ 新しい版の確認 ============ */
+const APP_VERSION='2026-12-20-icons2';
+async function checkUpdate(){
+  if(!/^https?:$/.test(location.protocol)) return;
+  try{
+    const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});
+    const t=await r.text(); const m=t.match(/APP_VERSION='([^']+)'/);
+    if(m && m[1]!==APP_VERSION){
+      const b=el('button','toast','新しい版があります。タップで更新 ↻'); b.type='button'; b.style.cursor='pointer';
+      b.onclick=()=>{ location.replace(location.pathname+'?v='+Date.now()) };
+      document.body.appendChild(b);
+    }
+  }catch(e){}
+}
+
 /* ============ Boot ============ */
 (async function boot(){
   settings={...settings, ...lsGet(K.settings,{})};
@@ -1749,6 +1764,8 @@ document.addEventListener('touchmove',e=>{ if(e.touches.length>1) e.preventDefau
   renderCal(); renderDay(); renderGcfg();
   if(gEnabled()) loadGIS().catch(()=>{});
   checkUrlAdd();
+  setTimeout(checkUpdate,1500);
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checkUpdate() });
   // 開いたとき・戻ってきたときに自動で同期（ログインが生きている間）
   const autoSync=()=>{ if(gEnabled()&&tokenOk()&&!G.busy){ G.busy=true; setSyncUi('busy','同期中…'); runSync(true) } };
   setTimeout(autoSync,600);
