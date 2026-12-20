@@ -354,6 +354,23 @@ details.card ol{margin-top:10px}
 .cal-sw{width:36px;height:36px;border-radius:10px;border:1px dashed var(--line2);font-size:11px;color:var(--muted);flex-shrink:0}
 .cal-sel{height:36px;font-size:16px!important;flex:1;min-width:0;padding:0 28px 0 10px;background-position:calc(100% - 16px) 15px, calc(100% - 11px) 15px}
 .cal-shift{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--text2);flex-shrink:0}
+/* v4.3 compact day list */
+.ev-list{gap:5px}
+.ev{gap:9px;padding:6px 10px 6px 8px;border-radius:12px;align-items:center;min-height:44px}
+.ev::before{top:7px;bottom:7px;width:3px}
+.ev-icons{gap:3px;padding-left:4px}
+.ev-icon,.ev-icons.multi .ev-icon{width:30px;height:30px;font-size:17px;border-radius:8px}
+.ev-body{gap:1px}
+.ev-line{display:flex;align-items:center;gap:6px;min-width:0}
+.ev-time{font-size:10.5px;white-space:nowrap}
+.ev-title{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev-memo{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:9px;padding:1px 6px}
+.ev-photo{width:36px;height:36px;border-radius:8px}
+.day-bar{padding:6px 10px 6px 14px}
+.day-big{font-size:19px}
+.add-sq{width:38px;height:34px}
+.day-scroll{padding-top:8px}
 </style>
 <!-- Google tag (GA4) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-40QSGNSQEL"></script>
@@ -880,13 +897,16 @@ function renderCal(dir){
 function fitRows(rows){
   const top=document.querySelector('.top').offsetHeight;
   const bar=document.querySelector('.day-bar').offsetHeight||54;
-  const minList = settings.size==='b' ? 150 : 210;
+  const minList = settings.size==='b' ? 170 : 250;
   const avail=window.innerHeight - top - bar - minList - 84;
-  const h=Math.max(54, Math.min(settings.size==='b'?96:86, Math.floor(avail/rows)));
+  const h=Math.max(54, Math.min(settings.size==='b'?92:76, Math.floor(avail/rows)));
   $('grid').style.setProperty('--rowh',h+'px'); rowH=h;
 }
 let rowH=72;
 window.addEventListener('resize',()=>{ if(view==='cal') renderCal() });
+const SHIFT_WORDS=/^(休|公休|有休|有給|夜勤|日勤|夜|明|明け|早|遅|早番|遅番|中番|日|半休|午前|午後|出張|研修|当直|宿直|振休|代休)$/;
+function isShiftTitle(t){ const x=splitEmojis(t||'').text.replace(/\s+/g,''); if(!x) return false; if(/^[0-9０-９:：.]+$/.test(x)) return true; if(SHIFT_WORDS.test(x)) return true; return graphemes(x).length<=1 }
+function cleanMemo(m){ return String(m||'').replace(/\[nscale\]/gi,'').trim() }
 function shiftLabel(ev){ const t=splitEmojis(ev.title||'').text.replace(/\s+/g,''); const g=graphemes(t); return g.slice(0,3).join('')||'・' }
 function shiftMonth(n){ viewM+=n; while(viewM<0){viewM+=12;viewY--} while(viewM>11){viewM-=12;viewY++}
   const last=new Date(viewY,viewM+1,0).getDate(); const sd=parseYmd(selDate); selDate=ymd(new Date(viewY,viewM,Math.min(sd.getDate(),last)));
@@ -900,14 +920,13 @@ function evCard(ev, opts){
   else ic.appendChild(letterNode(ev,'ev-icon'));
   b.appendChild(ic);
   const body=el('div','ev-body');
-  body.appendChild(el('div','ev-time', ev.time ? ev.time+(ev.end?' – '+ev.end:' 〜') : 'ALL DAY'));
+  const line=el('div','ev-line');
+  line.appendChild(el('span','ev-time', ev.time ? ev.time+(ev.end&&ev.end!==ev.time?'–'+ev.end:'') : '終日'));
+  if(ev.shift) line.appendChild(el('span','tag','シフト'));
+  if(ev.seriesId) line.appendChild(el('span','tag','くり返し'));
+  body.appendChild(line);
   body.appendChild(el('div','ev-title',ev.title));
-  if(ev.memo) body.appendChild(el('div','ev-memo',ev.memo));
-  const tags=el('div','ev-tags');
-  if(ev.shift) tags.appendChild(el('span','tag','シフト'));
-  if(ev.seriesId) tags.appendChild(el('span','tag','くり返し'));
-  if(ev.gid) tags.appendChild(el('span','tag','Google'));
-  if(tags.childNodes.length) body.appendChild(tags);
+  const memo=cleanMemo(ev.memo); if(memo) body.appendChild(el('div','ev-memo',memo.replace(/\s*\n\s*/g,' ／ ')));
   b.appendChild(body);
   if(ev.photoId){ getBlob(ev.photoId).then(src=>{ if(!src) return; const im=el('img','ev-photo'); im.src=src; im.alt=''; im.addEventListener('click',e=>{e.stopPropagation(); lightbox(src)}); b.appendChild(im) }) }
   b.addEventListener('click',()=>openEditor(ev));
@@ -1337,7 +1356,9 @@ function fromGEvent(g, calId){
   if(title && sp.text && sp.text!==title) { title=sp.text; if(sp.emojis.length) marks=mergeEmojiMarks(marks,sp.emojis) }
   if(cc.stamp && !p.mycale && !marks.some(m=>m.t==='s'&&m.v===cc.stamp)) marks=[{t:'s',v:cc.stamp},...marks].slice(0,MAX_MARKS);
   if(!p.mycale && cc.color) color=cc.color;
-  return {date,time,end,title:title||sp.text||'予定',memo:g.description||'',marks,color:color||cc.color||'sky',shift};
+  const finalTitle=title||sp.text||'予定';
+  if(shift && !p.shift && !isShiftTitle(finalTitle)) shift=false;
+  return {date,time,end,title:finalTitle,memo:cleanMemo(g.description),marks,color:color||cc.color||'sky',shift};
 }
 function mergeEmojiMarks(marks,emojis){ const st=marks.filter(m=>m.t==='s'); return [...st, ...emojis.map(v=>({t:'e',v}))].slice(0,MAX_MARKS) }
 function activeCals(){
@@ -1609,6 +1630,7 @@ document.addEventListener('touchmove',e=>{ if(e.touches.length>1) e.preventDefau
   await loadStamps();
   const fresh = !lsGet(K.events,null) && !lsGet(K.oldEvents,null);
   loadEvents();
+  if(!lsGet('mycale_fix_shift1',0)){ let ch=0; events.forEach(e=>{ if(e.gid && e.shift && !isShiftTitle(e.title)){ e.shift=false; ch++ } if(e.memo && /\[nscale\]/i.test(e.memo)){ e.memo=cleanMemo(e.memo); ch++ } }); if(ch) saveEvents(); lsSet('mycale_fix_shift1',1) }
   if(fresh) selDate=viewY+'-'+pad(viewM+1)+'-04';
   renderCal(); renderDay(); renderGcfg();
   if(gEnabled()) loadGIS().catch(()=>{});
