@@ -344,6 +344,16 @@ details.card summary,.adv summary{cursor:pointer;font-size:13px;font-weight:700;
 .adv summary{font-size:12px;color:var(--muted)}
 .adv summary::-webkit-details-marker{display:none}
 details.card ol{margin-top:10px}
+.shift{position:absolute;left:0;right:0;bottom:3px;text-align:center;font-family:var(--num);font-weight:800;font-size:20px;line-height:1;letter-spacing:-.02em;pointer-events:none}
+.shift.long{font-size:13px;bottom:5px}
+.cal-row{padding:10px 0;border-bottom:1px solid var(--line)}
+.cal-row.off .cal-opts{opacity:.4;pointer-events:none}
+.cal-top{display:flex;align-items:center;gap:8px;font-size:13px}
+.cal-top input,.cal-shift input{width:18px;height:18px;accent-color:var(--accent)}
+.cal-opts{display:flex;align-items:center;gap:8px;margin-top:8px}
+.cal-sw{width:36px;height:36px;border-radius:10px;border:1px dashed var(--line2);font-size:11px;color:var(--muted);flex-shrink:0}
+.cal-sel{height:36px;font-size:16px!important;flex:1;min-width:0;padding:0 28px 0 10px;background-position:calc(100% - 16px) 15px, calc(100% - 11px) 15px}
+.cal-shift{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--text2);flex-shrink:0}
 </style>
 <!-- Google tag (GA4) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-40QSGNSQEL"></script>
@@ -450,6 +460,7 @@ details.card ol{margin-top:10px}
       </div>
       <div class="note hidden" id="until-note" style="font-size:11px;color:var(--muted);margin-top:6px">右の日付までまとめて登録します</div>
     </div>
+    <label class="check" id="shift-wrap" style="margin:-4px 0 12px"><input type="checkbox" id="f-shift" />シフトとしてマスに大きく表示（例：タイトルを「8」「13」「休」「夜」に）</label>
     <label class="check hidden" id="series-wrap"><input type="checkbox" id="f-series" />このあとのくり返し予定にも同じ変更を反映</label>
 
     <div class="field" style="margin-top:12px">
@@ -516,14 +527,22 @@ details.card ol{margin-top:10px}
       </details>
     </div>
 
+    <div class="card hidden" id="cal-cfg-card">
+      <h4>🗂 カレンダーごとの設定</h4>
+      <p class="note" style="margin-bottom:8px">チェックしたGoogleのカレンダーを取り込みます。色とスタンプは自動でつき、「シフト」にするとマスに大きく表示されます（名前に「シフト」「ナスカレ」が入ったカレンダーは最初からシフトになります）。</p>
+      <div id="cal-cfg"></div>
+      <button class="btn sm block" type="button" id="cal-load" style="margin-top:10px">一覧を読み込む</button>
+    </div>
+
     <details class="card">
       <summary>📱 ナスカレの予定も入れたいとき</summary>
       <ol>
         <li>iPhoneの「設定」→「カレンダー」→「アカウント」にGoogleを追加</li>
-        <li>ナスカレ：MENU →「カレンダー設定」→「外部カレンダー連携」→「ナスカレ→外部カレンダー」でGoogleを選ぶ</li>
+        <li>Googleカレンダーで「シフト」という名前のカレンダーを1つ作る</li>
+        <li>ナスカレ：MENU →「カレンダー設定」→「外部カレンダー連携」→「ナスカレ→外部カレンダー」で、その「シフト」カレンダーを選ぶ</li>
         <li>マイカレで「同期」</li>
       </ol>
-      <div class="note">ナスカレ側は自動同期ではなく「期間を指定したコピー」なので、シフトを変えたら2だけやり直してください。</div>
+      <div class="note">ナスカレ側は自動同期ではなく「期間を指定したコピー」なので、シフトを変えたら3だけやり直してください。</div>
     </details>
 
     <details class="card">
@@ -824,9 +843,16 @@ function renderCal(dir){
       const evs=eventsOn(ds);
       if(evs.some(e=>e.photoId)) c.appendChild(el('span','flags','📷'));
       const items=[];
-      evs.forEach(ev=>{ if(ev.marks && ev.marks.length) ev.marks.forEach(m=>items.push({m,ev})); else items.push({ev}) });
+      const shifts=evs.filter(e=>e.shift);
+      evs.filter(e=>!e.shift).forEach(ev=>{ if(ev.marks && ev.marks.length) ev.marks.forEach(m=>items.push({m,ev})); else items.push({ev}) });
+      shifts.forEach(ev=>(ev.marks||[]).forEach(m=>{ if(m.t==='e') items.push({m,ev}) }));
+      if(shifts.length){
+        const txt=shifts.map(shiftLabel).join('/');
+        const sl=el('div','shift'+(graphemes(txt).length>=3?' long':''),txt); sl.style.color=colorHex(shifts[0].color);
+        c.appendChild(sl);
+      }
       if(items.length){
-        const room=rowH-22;
+        const room=rowH-22-(shifts.length?20:0);
         const r2=Math.max(1,Math.floor((room+2)/23)), r3=Math.max(1,Math.floor((room+2)/16));
         const cols = items.length<=2*r2 ? 'c2' : 'c3';
         const cap = cols==='c2' ? 2*r2 : 3*r3;
@@ -839,7 +865,7 @@ function renderCal(dir){
         });
         if(items.length>show){ const m=el('span','mk more','+'+(items.length-show)); w.appendChild(m) }
         c.appendChild(w);
-        if(evs.length===1 && items.length<=2 && rowH-22-(cols==='c2'?23:16)*Math.ceil(show/(cols==='c2'?2:3))>=12) c.appendChild(el('div','hint',evs[0].title));
+        if(evs.length===1 && !shifts.length && items.length<=2 && rowH-22-(cols==='c2'?23:16)*Math.ceil(show/(cols==='c2'?2:3))>=12) c.appendChild(el('div','hint',evs[0].title));
       }
       c.addEventListener('click',()=>{
         if(selDate===ds){ openEditor(null, ds); return }
@@ -861,6 +887,7 @@ function fitRows(rows){
 }
 let rowH=72;
 window.addEventListener('resize',()=>{ if(view==='cal') renderCal() });
+function shiftLabel(ev){ const t=splitEmojis(ev.title||'').text.replace(/\s+/g,''); const g=graphemes(t); return g.slice(0,3).join('')||'・' }
 function shiftMonth(n){ viewM+=n; while(viewM<0){viewM+=12;viewY--} while(viewM>11){viewM-=12;viewY++}
   const last=new Date(viewY,viewM+1,0).getDate(); const sd=parseYmd(selDate); selDate=ymd(new Date(viewY,viewM,Math.min(sd.getDate(),last)));
   renderCal(n); renderDay() }
@@ -877,6 +904,7 @@ function evCard(ev, opts){
   body.appendChild(el('div','ev-title',ev.title));
   if(ev.memo) body.appendChild(el('div','ev-memo',ev.memo));
   const tags=el('div','ev-tags');
+  if(ev.shift) tags.appendChild(el('span','tag','シフト'));
   if(ev.seriesId) tags.appendChild(el('span','tag','くり返し'));
   if(ev.gid) tags.appendChild(el('span','tag','Google'));
   if(tags.childNodes.length) body.appendChild(tags);
@@ -938,6 +966,7 @@ function openEditor(ev, dateStr){
   $('f-date').value = ev?ev.date:(dateStr||selDate);
   $('f-time').value = ev?(ev.time||''):''; $('f-end').value = ev?(ev.end||''):'';
   $('f-memo').value = ev?(ev.memo||''):'';
+  $('f-shift').checked = !!(ev&&ev.shift);
   $('f-repeat').value=''; $('f-until').value=addMonths($('f-date').value,3); $('f-until').classList.add('hidden'); $('until-note').classList.add('hidden');
   $('repeat-field').classList.toggle('hidden',!!ev);
   $('series-wrap').classList.toggle('hidden',!(ev&&ev.seriesId)); $('f-series').checked=false;
@@ -1041,7 +1070,7 @@ $('ed-form').addEventListener('submit',async e=>{
   if(!title||!date) return;
   let marks=ed.marks.slice();
   if(!marks.length){ const hit=matchStamps(title)[0]; if(hit) marks=[{t:'s',v:hit.id}] }
-  const base={title, date, time:$('f-time').value, end:$('f-time').value?$('f-end').value:'', memo:$('f-memo').value.trim(), marks, color:ed.color};
+  const base={shift:$('f-shift').checked, title, date, time:$('f-time').value, end:$('f-time').value?$('f-end').value:'', memo:$('f-memo').value.trim(), marks, color:ed.color};
   const ev0=ed.editing;
   let photoId = ev0 ? ev0.photoId : null;
   if(ed.photoChanged){ if(photoId) delBlob(photoId); photoId=null; if(ed.photo){ photoId='ph-'+Date.now(); await putBlob(photoId,ed.photo) } }
@@ -1050,7 +1079,7 @@ $('ed-form').addEventListener('submit',async e=>{
   if(ev0){
     Object.assign(ev0, base, {photoId}); touch(ev0);
     if(ev0.seriesId && $('f-series').checked){
-      events.filter(x=>x.seriesId===ev0.seriesId && x.date>ev0.date).forEach(x=>{ Object.assign(x,{title:base.title,time:base.time,end:base.end,memo:base.memo,marks:base.marks.map(m=>({...m})),color:base.color}); touch(x) });
+      events.filter(x=>x.seriesId===ev0.seriesId && x.date>ev0.date).forEach(x=>{ Object.assign(x,{shift:base.shift,title:base.title,time:base.time,end:base.end,memo:base.memo,marks:base.marks.map(m=>({...m})),color:base.color}); touch(x) });
     }
     toast('更新しました');
   } else {
@@ -1086,13 +1115,13 @@ $('ed-dup').addEventListener('click',()=>{
   const copy={...ev, id:uid(), gid:null, gUpdated:null, seriesId:null, photoId:null, marks:(ev.marks||[]).map(m=>({...m})), date:addDays(ev.date,7), updatedAt:Date.now()};
   closeSheet('ed');
   openEditor(null, copy.date);
-  $('f-title').value=copy.title; $('f-time').value=copy.time||''; $('f-end').value=copy.end||''; $('f-memo').value=copy.memo||'';
+  $('f-title').value=copy.title; $('f-shift').checked=!!copy.shift; $('f-time').value=copy.time||''; $('f-end').value=copy.end||''; $('f-memo').value=copy.memo||'';
   ed.marks=copy.marks; ed.color=copy.color; renderPicked(); renderPalette(); renderColors(); renderSuggest();
   $('ed-title').textContent='予定を複製（日付を選んで保存）';
 });
 function removeEvent(ev){
   if(ev.photoId) delBlob(ev.photoId);
-  if(ev.gid){ tomb.push(ev.gid); lsSet(K.tomb,tomb) }
+  if(ev.gid){ tomb.push({g:ev.gid,c:evCal(ev)}); lsSet(K.tomb,tomb) }
   events=events.filter(x=>x!==ev);
 }
 
@@ -1254,7 +1283,7 @@ function setSyncUi(state,label){
 }
 function ensureClient(){
   if(G.client && G.client._id===gcfg.clientId) return G.client;
-  G.client=google.accounts.oauth2.initTokenClient({client_id:gcfg.clientId, scope:'https://www.googleapis.com/auth/calendar.events',
+  G.client=google.accounts.oauth2.initTokenClient({client_id:gcfg.clientId, scope:'https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly',
     callback:r=>{ if(r.error){ setSyncUi('', '同期'); toast('Googleのログインがキャンセルされました'); G.busy=false; return } G.token=r.access_token; G.exp=Date.now()+(r.expires_in-60)*1000; saveToken(); lsSet('mycale_glinked',1); renderGcfg(); const f=G.after; G.after=null; if(f) f() },
     error_callback:()=>{ setSyncUi('','同期'); G.busy=false; toast('Googleのログイン画面を開けませんでした（ポップアップを許可してください）') }});
   G.client._id=gcfg.clientId; return G.client;
@@ -1272,75 +1301,110 @@ function startSync(){
 }
 let autoTimer=null;
 function autoSyncSoon(){ if(!gEnabled()||!tokenOk()) return; clearTimeout(autoTimer); autoTimer=setTimeout(()=>{ if(!G.busy){ G.busy=true; setSyncUi('busy','同期中…'); runSync(true) } },1500) }
-async function gfetch(path, opt){
+const GAPI='https://www.googleapis.com/calendar/v3';
+function mainCal(){ return gcfg.calId||'primary' }
+async function gfetch(path, opt, cal){
   opt=opt||{};
-  const base='https://www.googleapis.com/calendar/v3/calendars/'+encodeURIComponent(gcfg.calId||'primary');
-  const r=await fetch(base+path,{method:opt.method||'GET',headers:{'Authorization':'Bearer '+G.token,'Content-Type':'application/json'},body:opt.body?JSON.stringify(opt.body):undefined});
+  const url = path.startsWith('http') ? path : GAPI+'/calendars/'+encodeURIComponent(cal||mainCal())+path;
+  const r=await fetch(url,{method:opt.method||'GET',headers:{'Authorization':'Bearer '+G.token,'Content-Type':'application/json'},body:opt.body?JSON.stringify(opt.body):undefined});
   if(r.status===401){ G.token=null; G.exp=0; saveToken(); renderGcfg(); throw new Error('AUTH') }
   if(opt.method==='DELETE') return r.ok||r.status===404||r.status===410;
   if(r.status===404||r.status===410) return null;
+  if(r.status===403 && opt.soft) return null;
   if(!r.ok){ let t=''; try{t=(await r.json()).error.message}catch(e){} throw new Error('Google: '+r.status+' '+t) }
   return r.json();
 }
+function calCfg(id){ return (gcfg.cals||{})[id||mainCal()]||{} }
+function evCal(ev){ return ev.gcal||mainCal() }
 function toGEvent(ev){
   const o={summary:fullTitle(ev), description:ev.memo||'',
-    extendedProperties:{private:{mycale:'1', marks:JSON.stringify(ev.marks||[]).slice(0,1000), color:ev.color||'', title:ev.title}}};
+    extendedProperties:{private:{mycale:'1', marks:JSON.stringify(ev.marks||[]).slice(0,1000), color:ev.color||'', title:ev.title, shift:ev.shift?'1':''}}};
   if(ev.time){ const e=endOf(ev); o.start={dateTime:ev.date+'T'+ev.time+':00',timeZone:TZ}; o.end={dateTime:e.date+'T'+e.time+':00',timeZone:TZ} }
   else { o.start={date:ev.date}; o.end={date:addDays(ev.date,1)} }
   return o;
 }
-function fromGEvent(g){
+function fromGEvent(g, calId){
   let date,time='',end='';
   if(g.start.date){ date=g.start.date }
   else { const s=new Date(g.start.dateTime); date=ymd(s); time=pad(s.getHours())+':'+pad(s.getMinutes());
     if(g.end&&g.end.dateTime){ const e=new Date(g.end.dateTime); if(ymd(e)===date) end=pad(e.getHours())+':'+pad(e.getMinutes()) } }
   const p=(g.extendedProperties&&g.extendedProperties.private)||{};
-  let marks=null, title=null, color=null;
-  if(p.mycale){ try{marks=JSON.parse(p.marks)}catch(e){} title=p.title||null; color=p.color||null }
+  const cc=calCfg(calId);
+  let marks=null, title=null, color=null, shift=!!cc.shift;
+  if(p.mycale){ try{marks=JSON.parse(p.marks)}catch(e){} title=p.title||null; color=p.color||null; if(p.shift) shift=true }
   const sp=splitEmojis(g.summary||'');
   if(!marks){ const n=normalizeIn({date,title:g.summary||'予定'}); marks=n?n.marks:[] }
-  // if summary edited on Google (title part differs), trust Google's text
   if(title && sp.text && sp.text!==title) { title=sp.text; if(sp.emojis.length) marks=mergeEmojiMarks(marks,sp.emojis) }
-  return {date,time,end,title:title||sp.text||'予定',memo:g.description||'',marks,color:color||'sky'};
+  if(cc.stamp && !p.mycale && !marks.some(m=>m.t==='s'&&m.v===cc.stamp)) marks=[{t:'s',v:cc.stamp},...marks].slice(0,MAX_MARKS);
+  if(!p.mycale && cc.color) color=cc.color;
+  return {date,time,end,title:title||sp.text||'予定',memo:g.description||'',marks,color:color||cc.color||'sky',shift};
 }
 function mergeEmojiMarks(marks,emojis){ const st=marks.filter(m=>m.t==='s'); return [...st, ...emojis.map(v=>({t:'e',v}))].slice(0,MAX_MARKS) }
+function activeCals(){
+  const ids=[mainCal()];
+  Object.entries(gcfg.cals||{}).forEach(([id,c])=>{ if(c.on && !ids.includes(id)) ids.push(id) });
+  return ids;
+}
+async function loadCalList(){
+  const r=await gfetch(GAPI+'/users/me/calendarList?minAccessRole=reader',{soft:true});
+  if(!r){ toast('カレンダー一覧を読めませんでした。もう一度つなぎ直してください'); return }
+  gcfg.cals=gcfg.cals||{};
+  (r.items||[]).forEach(c=>{
+    const id=c.primary?mainCal():c.id;
+    const cur=gcfg.cals[id]||{};
+    const guessShift=/シフト|ナスカレ|勤務|shift/i.test(c.summary||'');
+    gcfg.cals[id]={on: cur.on!=null?cur.on:(c.primary||guessShift), name:c.summaryOverride||c.summary||id, color:cur.color||'', stamp:cur.stamp||'', shift: cur.shift!=null?cur.shift:guessShift, primary:!!c.primary};
+  });
+  lsSet(K.gcfg,gcfg); renderCalCfg();
+}
 async function runSync(silent){
   try{
     let pushed=0, pulled=0, removed=0;
+    if(!gcfg.cals || !Object.keys(gcfg.cals).length){ try{ await loadCalList() }catch(e){ if(e.message==='AUTH') throw e } }
     // 1) deletions
-    for(const gid of tomb.slice()){ await gfetch('/events/'+encodeURIComponent(gid),{method:'DELETE'}); tomb=tomb.filter(x=>x!==gid); lsSet(K.tomb,tomb) }
+    for(const t of tomb.slice()){ const gid=typeof t==='string'?t:t.g; const cal=typeof t==='string'?mainCal():t.c;
+      await gfetch('/events/'+encodeURIComponent(gid),{method:'DELETE'},cal); tomb=tomb.filter(x=>x!==t); lsSet(K.tomb,tomb) }
     // 2) push local changes
     const pushFrom=ymd(new Date(today.getFullYear(),today.getMonth()-3,1));
     for(const ev of events){
       if(ev.gid && ev.gSynced && ev.updatedAt<=ev.gSynced) continue;
       if(!ev.gid && (String(ev.id).startsWith('sample-') || ev.date<pushFrom)) continue;
       let r;
-      if(ev.gid){ r=await gfetch('/events/'+encodeURIComponent(ev.gid),{method:'PATCH',body:toGEvent(ev)}); if(r===null) ev.gid=null }
-      if(!ev.gid){ r=await gfetch('/events',{method:'POST',body:toGEvent(ev)}) }
+      if(ev.gid){ r=await gfetch('/events/'+encodeURIComponent(ev.gid),{method:'PATCH',body:toGEvent(ev),soft:true},evCal(ev)); if(r===null && !ev.gcal) ev.gid=null }
+      if(!ev.gid){ r=await gfetch('/events',{method:'POST',body:toGEvent(ev)}); if(r) ev.gcal=mainCal() }
       if(r){ ev.gid=r.id; ev.gUpdated=r.updated; ev.gSynced=Date.now(); ev.updatedAt=Math.min(ev.updatedAt,ev.gSynced); pushed++ }
+      else if(ev.gid){ ev.gSynced=Date.now(); ev.updatedAt=ev.gSynced } // 読み取り専用のカレンダー
     }
     saveEvents();
-    // 3) pull
+    // 3) pull (every active calendar)
     const from=new Date(today.getFullYear(),today.getMonth()-3,1).toISOString();
     const to=new Date(today.getFullYear()+1,today.getMonth()+1,1).toISOString();
-    let pageToken='', items=[];
-    do{
-      const r=await gfetch('/events?singleEvents=true&showDeleted=true&maxResults=2500&timeMin='+encodeURIComponent(from)+'&timeMax='+encodeURIComponent(to)+(pageToken?'&pageToken='+pageToken:''));
-      if(!r) break; items=items.concat(r.items||[]); pageToken=r.nextPageToken||'';
-    }while(pageToken);
-    const byGid={}; events.forEach(e=>{ if(e.gid) byGid[e.gid]=e });
-    for(const g of items){
-      const loc=byGid[g.id];
-      if(g.status==='cancelled'){ if(loc){ if(loc.photoId) delBlob(loc.photoId); events=events.filter(x=>x!==loc); removed++ } continue }
-      if(!g.start) continue;
-      if(loc){
-        if(loc.gUpdated===g.updated) continue;
-        Object.assign(loc, fromGEvent(g), {gUpdated:g.updated}); loc.gSynced=Date.now(); loc.updatedAt=loc.gSynced; pulled++;
-      } else {
-        const n=fromGEvent(g); const now=Date.now();
-        events.push({id:uid('g'), ...n, photoId:null, seriesId:null, gid:g.id, gUpdated:g.updated, gSynced:now, updatedAt:now}); pulled++;
+    const cals=activeCals();
+    const key=(c,g)=>c+'|'+g;
+    const byKey={}; events.forEach(e=>{ if(e.gid) byKey[key(evCal(e),e.gid)]=e });
+    for(const cal of cals){
+      let pageToken='', items=[];
+      do{
+        const r=await gfetch('/events?singleEvents=true&showDeleted=true&maxResults=2500&timeMin='+encodeURIComponent(from)+'&timeMax='+encodeURIComponent(to)+(pageToken?'&pageToken='+pageToken:''),{soft:true},cal);
+        if(!r) break; items=items.concat(r.items||[]); pageToken=r.nextPageToken||'';
+      }while(pageToken);
+      for(const g of items){
+        const loc=byKey[key(cal,g.id)];
+        if(g.status==='cancelled'){ if(loc){ if(loc.photoId) delBlob(loc.photoId); events=events.filter(x=>x!==loc); removed++ } continue }
+        if(!g.start) continue;
+        if(loc){
+          if(loc.gUpdated===g.updated && !loc._recfg) continue;
+          Object.assign(loc, fromGEvent(g,cal), {gUpdated:g.updated, gcal:cal}); delete loc._recfg; loc.gSynced=Date.now(); loc.updatedAt=loc.gSynced; pulled++;
+        } else {
+          const n=fromGEvent(g,cal); const now=Date.now();
+          events.push({id:uid('g'), ...n, photoId:null, seriesId:null, gid:g.id, gcal:cal, gUpdated:g.updated, gSynced:now, updatedAt:now}); pulled++;
+        }
       }
     }
+    // 取り込みをやめたカレンダーの予定は、マイカレから外す
+    const before=events.length;
+    events=events.filter(e=>!(e.gid && e.gcal && !cals.includes(e.gcal)));
+    removed+=before-events.length;
     saveEvents();
     gcfg.last=new Date().toLocaleString('ja-JP'); lsSet(K.gcfg,gcfg);
     refresh(); renderGcfg();
@@ -1351,6 +1415,46 @@ async function runSync(silent){
     if(e.message==='AUTH'){ toast('ログインの期限が切れました。もう一度「同期」を押してください') }
     else toast(e.message||'同期に失敗しました');
   }finally{ G.busy=false }
+}
+/* カレンダーごとの設定UI */
+function renderCalCfg(){
+  const W=$('cal-cfg'); if(!W) return; W.innerHTML='';
+  const ids=Object.keys(gcfg.cals||{});
+  $('cal-cfg-card').classList.toggle('hidden',!tokenOk() && !ids.length);
+  if(!ids.length){ W.appendChild(el('div','note','「一覧を読み込む」を押すと、Googleのカレンダーが並びます。')); return }
+  ids.sort((a,b)=>(gcfg.cals[b].primary?1:0)-(gcfg.cals[a].primary?1:0)).forEach(id=>{
+    const c=gcfg.cals[id];
+    const row=el('div','cal-row'+(c.on||c.primary?'':' off'));
+    const top=el('label','cal-top');
+    const cb=document.createElement('input'); cb.type='checkbox'; cb.checked=!!c.on||!!c.primary; cb.disabled=!!c.primary;
+    cb.onchange=()=>{ c.on=cb.checked; saveCalCfg(); renderCalCfg() };
+    top.appendChild(cb); top.appendChild(el('b',null,c.name+(c.primary?'（メイン）':'')));
+    row.appendChild(top);
+    const opts=el('div','cal-opts');
+    // color
+    const sw=el('button','cal-sw'); sw.type='button'; sw.title='色';
+    const paint=()=>{ sw.style.background=c.color?colorHex(c.color):'transparent'; sw.textContent=c.color?'':'色' }; paint();
+    sw.onclick=()=>{ const i=COLORS.findIndex(x=>x.id===c.color); c.color = i>=COLORS.length-1 ? '' : COLORS[i+1].id; paint(); saveCalCfg(true) };
+    opts.appendChild(sw);
+    // stamp
+    const sel=document.createElement('select'); sel.className='inp cal-sel';
+    sel.appendChild(new Option('スタンプなし',''));
+    stamps.forEach(st=>sel.appendChild(new Option(st.label,st.id)));
+    sel.value=c.stamp||''; sel.onchange=()=>{ c.stamp=sel.value; saveCalCfg(true) };
+    opts.appendChild(sel);
+    // shift
+    const sh=el('label','cal-shift'); const sc=document.createElement('input'); sc.type='checkbox'; sc.checked=!!c.shift;
+    sc.onchange=()=>{ c.shift=sc.checked; saveCalCfg(true) };
+    sh.appendChild(sc); sh.appendChild(document.createTextNode('シフト'));
+    opts.appendChild(sh);
+    row.appendChild(opts); W.appendChild(row);
+  });
+}
+function saveCalCfg(reapply){
+  lsSet(K.gcfg,gcfg);
+  if(reapply){ // 次の同期で、そのカレンダーの予定に設定をかけ直す
+    events.forEach(e=>{ if(e.gid) e._recfg=1 }); saveEvents();
+  }
 }
 function renderGcfg(){
   $('g-client').value=gcfg.clientId||''; $('g-cal').value=gcfg.calId||'primary';
@@ -1365,7 +1469,9 @@ function renderGcfg(){
   $('btn-gsync').classList.toggle('hidden',!on);
   if(!G.busy) setSyncUi(live?'ok':'', live?'同期':'つなぐ');
   if(!on) $('g-adv').open=true;
+  renderCalCfg();
 }
+$('cal-load').addEventListener('click',()=>{ if(!tokenOk()){ toast('先に上のボタンでGoogleにつないでください'); return } loadCalList().then(()=>toast('一覧を読み込みました')).catch(e=>toast(e.message==='AUTH'?'もう一度つないでください':e.message)) });
 $('g-save').addEventListener('click',()=>{
   gcfg.clientId=$('g-client').value.trim()||DEFAULT_CLIENT_ID; gcfg.calId=$('g-cal').value.trim()||'primary'; G.client=null;
   lsSet(K.gcfg,gcfg); renderGcfg();
