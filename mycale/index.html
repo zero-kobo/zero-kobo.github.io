@@ -578,8 +578,8 @@ textarea.title-ta{height:auto;min-height:46px;padding:11px 13px;line-height:1.5;
         <li>マイカレで「同期」</li>
       </ol>
       <div class="note">ナスカレ側は自動同期ではなく「期間を指定したコピー」なので、シフトを変えたら3だけやり直してください。</div>
-      <div class="note" style="margin-top:10px">まちがってメインのカレンダーにナスカレの予定を送ってしまったときは、下のボタンでまとめて消せます（「シフト」カレンダーの分は消えません）。</div>
-      <button class="btn sm block danger" type="button" id="nas-clean" style="margin-top:8px">メインに入ったナスカレの予定を消す</button>
+      <div class="note" style="margin-top:10px">ナスカレを送り直すと、前に送った分が残って二重になります。送り直したあとは下のボタンで片づけてください（1日1つの最新のシフトを残して、古いもの・重複・まちがってメインに入った分をGoogleから消します）。</div>
+      <button class="btn sm block danger" type="button" id="nas-clean" style="margin-top:8px">ナスカレの重複を片づける</button>
     </details>
 
     <details class="card">
@@ -853,8 +853,8 @@ function markNode(m, cls){
 }
 const WORK_RE=/仕事|出勤|勤務|会議|ミーティング|打ち合わせ|打合せ|研修|出張|撤去|納品|締切|締め切り|面接|報告|業務|残業|商談|棚卸|売場|店舗|本部|会社|MTG/i;
 function isWork(ev){ if(ev.work===true) return true; if(ev.work===false) return false; if(ev.shift) return !isOffLabel(shiftLabel(ev)); if(ev.gcal && calCfg(ev.gcal).work) return true; return WORK_RE.test(ev.title||'') }
-function letterNode(ev, cls){
-  if(settings.chars!==false){
+function letterNode(ev, cls, noChar){
+  if(settings.chars!==false && !noChar){
     const src=charFor(ev.date||'2026-01-01', !isWork(ev));
     if(src){ const n=el('span',cls+' chr'); const i=new Image(); i.src=src; i.alt=''; n.appendChild(i); n.style.background=colorHex(ev.color)+'26'; return n }
   }
@@ -895,7 +895,7 @@ function renderCal(dir){
       const evs=eventsOn(ds);
       if(evs.some(e=>e.photoId)) c.appendChild(el('span','flags','📷'));
       const items=[];
-      const shifts=evs.filter(e=>e.shift);
+      const shifts=pickShifts(evs).filter(e=>e.shift);
       evs.filter(e=>!e.shift).forEach(ev=>{ if(ev.marks && ev.marks.length) ev.marks.forEach(m=>items.push({m,ev})); else items.push({ev}) });
       shifts.forEach(ev=>(ev.marks||[]).forEach(m=>{ if(m.t==='e') items.push({m,ev}) }));
       if(!shifts.length && sMin && ds>=sMin && ds<=sMax && !sDays.has(ds)){
@@ -917,7 +917,7 @@ function renderCal(dir){
         const show = items.length>cap ? cap-1 : items.length;
         const w=el('div','marks '+cols);
         items.slice(0,show).forEach(it=>{
-          const n = it.m ? markNode(it.m,'mk') : letterNode(it.ev,'mk');
+          const n = it.m ? markNode(it.m,'mk') : letterNode(it.ev,'mk',true);
           if(it.m && it.m.t==='e'){ n.style.background=colorHex(it.ev.color)+'2E' }
           w.appendChild(n);
         });
@@ -958,6 +958,13 @@ function shiftNode(txt,off,ds,color){
   const t=el('span',null,txt); if(color) t.style.color=color; n.appendChild(t);
   return n;
 }
+function pickShifts(evs){
+  const sh=evs.filter(e=>e.shift);
+  if(sh.length<=1) return evs;
+  const best=sh.slice().sort((a,b)=>String(b.gUpdated||b.updatedAt||'').localeCompare(String(a.gUpdated||a.updatedAt||'')))[0];
+  // 同じ日のシフトは1つだけ（ナスカレを送り直したときの古いもの・重複を隠す）
+  return evs.filter(e=>!e.shift || e===best);
+}
 function shiftLabel(ev){ const t=splitEmojis(ev.title||'').text.replace(/\s+/g,''); const g=graphemes(t); return g.slice(0,3).join('')||'・' }
 function shiftMonth(n){ viewM+=n; while(viewM<0){viewM+=12;viewY--} while(viewM>11){viewM-=12;viewY++}
   const last=new Date(viewY,viewM+1,0).getDate(); const sd=parseYmd(selDate); selDate=ymd(new Date(viewY,viewM,Math.min(sd.getDate(),last)));
@@ -991,11 +998,10 @@ function renderDay(){
   $('day-scroll').scrollTop=0;
   $('d-hol').textContent=holidayName(selDate);
   const evs=eventsOn(selDate);
-  $('d-count').textContent=evs.length?(evs.length+'件'):'';
+  $('d-count').textContent=evs.length?(pickShifts(evs).length+'件'):'';
   const L=$('day-list'); L.innerHTML='';
   if(!evs.length){ L.appendChild(el('div','empty','予定はありません。\n右の＋か、同じ日付をもう一度タップで追加できます。')); L.firstChild.style.whiteSpace='pre-line'; return }
-  const seen=new Set();
-  evs.forEach(ev=>{ if(ev.shift){ const k=shiftLabel(ev); if(seen.has(k)) return; seen.add(k) } L.appendChild(evCard(ev)) });
+  pickShifts(evs).forEach(ev=>L.appendChild(evCard(ev)));
 }
 function lightbox(src){const o=el('div','lightbox'); const i=new Image(); i.src=src; o.appendChild(i); o.onclick=()=>o.remove(); document.body.appendChild(o)}
 
@@ -1008,6 +1014,7 @@ function renderList(){
   list=list.slice().sort((a,b)=>a.date.localeCompare(b.date)||cmpEv(a,b));
   if(!list.length){ body.appendChild(el('div','empty', q?'見つかりませんでした':'これからの予定はありません')); return }
   const groups={}; list.forEach(e=>{(groups[e.date]=groups[e.date]||[]).push(e)});
+  Object.keys(groups).forEach(k=>{ groups[k]=pickShifts(groups[k]) });
   Object.keys(groups).slice(0,120).forEach(ds=>{
     const d=parseYmd(ds); const g=el('div','list-group');
     const h=el('div','list-date'); h.appendChild(el('b',null,(d.getMonth()+1)+'.'+pad(d.getDate())));
@@ -1498,24 +1505,43 @@ async function runSync(silent){
     else toast(e.message||'同期に失敗しました');
   }finally{ G.busy=false }
 }
-/* メインカレンダーに入ったナスカレの予定を消す */
+/* ナスカレの重複・送り先まちがいを片づける */
 async function cleanNascaleMain(){
   if(!tokenOk()){ toast('先に上のボタンでGoogleにつないでください'); return }
   try{
     const from=new Date(today.getFullYear()-1,0,1).toISOString(), to=new Date(today.getFullYear()+2,0,1).toISOString();
-    let pageToken='', found=[];
-    do{
-      const r=await gfetch('/events?singleEvents=true&maxResults=2500&q=nscale&timeMin='+encodeURIComponent(from)+'&timeMax='+encodeURIComponent(to)+(pageToken?'&pageToken='+pageToken:''),{});
-      if(!r) break; (r.items||[]).forEach(g=>{ if(g.status!=='cancelled' && /nscale/i.test(g.description||'')) found.push(g) }); pageToken=r.nextPageToken||'';
-    }while(pageToken);
-    if(!found.length){ toast('メインのカレンダーに、ナスカレの予定は見つかりませんでした'); return }
-    const ok=await ask('ナスカレの予定を消す','メインのカレンダーに、ナスカレから送られた予定が'+found.length+'件あります（例：'+found.slice(0,3).map(g=>g.summary).join('、')+'）。Googleからまとめて消しますか？ 「シフト」カレンダーの分は消えません。',[{label:found.length+'件を消す',v:1,cls:'danger'}]);
+    const all=[];
+    for(const cal of activeCals()){
+      let pageToken='';
+      do{
+        const r=await gfetch('/events?singleEvents=true&maxResults=2500&q=nscale&timeMin='+encodeURIComponent(from)+'&timeMax='+encodeURIComponent(to)+(pageToken?'&pageToken='+pageToken:''),{soft:true},cal);
+        if(!r) break; (r.items||[]).forEach(g=>{ if(g.status!=='cancelled' && g.start && /nscale/i.test(g.description||'')) all.push({g,cal}) }); pageToken=r.nextPageToken||'';
+      }while(pageToken);
+    }
+    const dateOf=g=>g.start.date||ymd(new Date(g.start.dateTime));
+    const shiftCal=id=>!!calCfg(id).shift;
+    const groups={};
+    all.forEach(x=>{ const t=splitEmojis(x.g.summary||'').text; const isS=isShiftTitle(t);
+      const k=isS ? 'S|'+dateOf(x.g) : 'E|'+dateOf(x.g)+'|'+t+'|'+(x.g.start.dateTime||'')+'|'+(x.g.end&&x.g.end.dateTime||'');
+      (groups[k]=groups[k]||[]).push(x) });
+    const del=[];
+    Object.values(groups).forEach(arr=>{
+      if(arr.length<2 && (shiftCal(arr[0].cal) || !all.some(y=>shiftCal(y.cal)))) return;
+      // 残すもの：「シフト」カレンダーにある、いちばん新しいもの
+      arr.sort((a,b)=>(shiftCal(b.cal)-shiftCal(a.cal)) || String(b.g.created||b.g.updated).localeCompare(String(a.g.created||a.g.updated)));
+      const keep=arr[0];
+      if(!shiftCal(keep.cal) && all.some(y=>shiftCal(y.cal))){ /* シフト側に無い予定はメインのまま残す */ arr.slice(1).forEach(x=>del.push(x)); return }
+      arr.slice(1).forEach(x=>del.push(x));
+    });
+    // メインに入ったものは、シフト側に同じ日の分があれば消す
+    if(!del.length){ toast('片づけるものは見つかりませんでした'); return }
+    const ok=await ask('ナスカレの重複を片づける','重複や古いシフト、まちがってメインに入ったナスカレの予定が'+del.length+'件あります（例：'+del.slice(0,3).map(x=>dateOf(x.g).slice(5).replace('-','/')+' '+x.g.summary).join('、')+'）。Googleから消しますか？ 1日1つの最新のものは残ります。',[{label:del.length+'件を消す',v:1,cls:'danger'}]);
     if(!ok) return;
-    G.busy=true; setSyncUi('busy','削除中…'); let n=0;
-    for(const g of found){ await gfetch('/events/'+encodeURIComponent(g.id),{method:'DELETE'}); n++ }
-    const ids=new Set(found.map(g=>g.id));
-    events=events.filter(e=>!(e.gid && evCal(e)===mainCal() && ids.has(e.gid)));
-    saveEvents(); refresh(); setSyncUi('ok','同期'); toast(n+'件消しました');
+    G.busy=true; setSyncUi('busy','片づけ中…'); let n=0;
+    for(const x of del){ await gfetch('/events/'+encodeURIComponent(x.g.id),{method:'DELETE'},x.cal); n++ }
+    const keyset=new Set(del.map(x=>x.cal+'|'+x.g.id));
+    events=events.filter(e=>!(e.gid && keyset.has(evCal(e)+'|'+e.gid)));
+    saveEvents(); refresh(); setSyncUi('ok','同期'); toast(n+'件片づけました');
   }catch(e){ setSyncUi('','同期'); toast(e.message==='AUTH'?'もう一度つないでください':e.message) }
   finally{ G.busy=false }
 }
