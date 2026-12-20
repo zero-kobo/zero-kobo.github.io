@@ -917,7 +917,7 @@ function renderCal(dir){
         const show = items.length>cap ? cap-1 : items.length;
         const w=el('div','marks '+cols);
         items.slice(0,show).forEach(it=>{
-          const n = it.m ? markNode(it.m,'mk') : letterNode(it.ev,'mk',true);
+          const n = it.m ? markNode(it.m,'mk') : letterNode(it.ev,'mk');
           if(it.m && it.m.t==='e'){ n.style.background=colorHex(it.ev.color)+'2E' }
           w.appendChild(n);
         });
@@ -1733,7 +1733,7 @@ document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false})
 document.addEventListener('touchmove',e=>{ if(e.touches.length>1) e.preventDefault() },{passive:false});
 
 /* ============ 新しい版の確認 ============ */
-const APP_VERSION='2026-12-20-icons2';
+const APP_VERSION='2026-12-20-chartile';
 async function checkUpdate(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
