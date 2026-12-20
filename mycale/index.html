@@ -345,7 +345,7 @@ details.card summary,.adv summary{cursor:pointer;font-size:13px;font-weight:700;
 .adv summary::-webkit-details-marker{display:none}
 details.card ol{margin-top:10px}
 .shift{position:absolute;left:0;right:0;bottom:3px;text-align:center;font-family:var(--num);font-weight:800;font-size:20px;line-height:1;letter-spacing:-.02em;pointer-events:none}
-.shift.auto{color:var(--sun);opacity:.75}
+.shift.auto,.shift.off{color:var(--sun)}
 .shift.long{font-size:13px;bottom:5px}
 .cal-row{padding:10px 0;border-bottom:1px solid var(--line)}
 .cal-row.off .cal-opts{opacity:.4;pointer-events:none}
@@ -880,8 +880,12 @@ function renderCal(dir){
         c.appendChild(el('div','shift auto','休'));
       }
       if(shifts.length){
-        const txt=shifts.map(shiftLabel).join('/');
-        const sl=el('div','shift'+(graphemes(txt).length>=3?' long':''),txt); sl.style.color=colorHex(shifts[0].color);
+        const labels=[...new Set(shifts.map(shiftLabel))];
+        const work=labels.filter(l=>!isOffLabel(l));
+        const show=work.length?work:labels.slice(0,1);
+        const txt=show.join('/');
+        const sl=el('div','shift'+(graphemes(txt).length>=3?' long':''),txt);
+        if(work.length){ const w=shifts.find(e=>!isOffLabel(shiftLabel(e))); sl.style.color=colorHex(w.color) } else sl.classList.add('off');
         c.appendChild(sl);
       }
       if(items.length){
@@ -922,7 +926,9 @@ let rowH=72;
 window.addEventListener('resize',()=>{ if(view==='cal') renderCal() });
 const SHIFT_WORDS=/^(休|休み|公休|有休|有給|夜勤|日勤|夜|明|明け|早|遅|早番|遅番|中番|日|半休|午前|午後|出張|研修|当直|宿直|振休|代休)$/;
 function isShiftTitle(t){ const x=splitEmojis(t||'').text.replace(/\s+/g,''); if(!x) return false; if(/^[0-9０-９:：.]+$/.test(x)) return true; if(SHIFT_WORDS.test(x)) return true; return graphemes(x).length<=1 }
-function cleanMemo(m){ return String(m||'').replace(/\[nscale\]/gi,'').trim() }
+function cleanMemo(m){ return String(m||'').replace(/[\[*＊]?nscale[\]*＊]?/gi,'').trim() }
+const OFF_RE=/^(休|休み|公休|有休|有給|振休|代休|明|明け|希望休)$/;
+function isOffLabel(t){ return OFF_RE.test(t) }
 function shiftLabel(ev){ const t=splitEmojis(ev.title||'').text.replace(/\s+/g,''); const g=graphemes(t); return g.slice(0,3).join('')||'・' }
 function shiftMonth(n){ viewM+=n; while(viewM<0){viewM+=12;viewY--} while(viewM>11){viewM-=12;viewY++}
   const last=new Date(viewY,viewM+1,0).getDate(); const sd=parseYmd(selDate); selDate=ymd(new Date(viewY,viewM,Math.min(sd.getDate(),last)));
@@ -959,7 +965,8 @@ function renderDay(){
   $('d-count').textContent=evs.length?(evs.length+'件'):'';
   const L=$('day-list'); L.innerHTML='';
   if(!evs.length){ L.appendChild(el('div','empty','予定はありません。\n右の＋か、同じ日付をもう一度タップで追加できます。')); L.firstChild.style.whiteSpace='pre-line'; return }
-  evs.forEach(ev=>L.appendChild(evCard(ev)));
+  const seen=new Set();
+  evs.forEach(ev=>{ if(ev.shift){ const k=shiftLabel(ev); if(seen.has(k)) return; seen.add(k) } L.appendChild(evCard(ev)) });
 }
 function lightbox(src){const o=el('div','lightbox'); const i=new Image(); i.src=src; o.appendChild(i); o.onclick=()=>o.remove(); document.body.appendChild(o)}
 
@@ -1375,6 +1382,8 @@ function fromGEvent(g, calId){
   if(cc.stamp && !p.mycale && !marks.some(m=>m.t==='s'&&m.v===cc.stamp)) marks=[{t:'s',v:cc.stamp},...marks].slice(0,MAX_MARKS);
   if(!p.mycale && cc.color) color=cc.color;
   const finalTitle=title||sp.text||'予定';
+  const nas=/nscale/i.test(g.description||'');
+  if(nas && !p.mycale) shift=true; // ナスカレから来た予定
   if(shift && !p.shift && !isShiftTitle(finalTitle)) shift=false;
   return {date,time,end,title:finalTitle,memo:cleanMemo(g.description),marks,color:color||cc.color||'sky',shift};
 }
@@ -1648,6 +1657,7 @@ document.addEventListener('touchmove',e=>{ if(e.touches.length>1) e.preventDefau
   await loadStamps();
   const fresh = !lsGet(K.events,null) && !lsGet(K.oldEvents,null);
   loadEvents();
+  if(!lsGet('mycale_fix_shift2',0)){ let ch=0; events.forEach(e=>{ if(e.memo && /nscale/i.test(e.memo)){ if(isShiftTitle(e.title)) e.shift=true; e.memo=cleanMemo(e.memo); ch++ } }); if(ch) saveEvents(); lsSet('mycale_fix_shift2',1) }
   if(!lsGet('mycale_fix_shift1',0)){ let ch=0; events.forEach(e=>{ if(e.gid && e.shift && !isShiftTitle(e.title)){ e.shift=false; ch++ } if(e.memo && /\[nscale\]/i.test(e.memo)){ e.memo=cleanMemo(e.memo); ch++ } }); if(ch) saveEvents(); lsSet('mycale_fix_shift1',1) }
   if(fresh) selDate=viewY+'-'+pad(viewM+1)+'-04';
   renderCal(); renderDay(); renderGcfg();
