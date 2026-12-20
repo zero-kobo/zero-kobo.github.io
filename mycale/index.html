@@ -1264,7 +1264,7 @@ function gcalTemplateUrl(ev){
 }
 
 /* ============ Google Calendar sync ============ */
-const DEFAULT_CLIENT_ID=''; // ← 自分のクライアントIDをここに入れておくと、どの端末でも設定なしで使える
+const DEFAULT_CLIENT_ID='63082207491-0naeadeer5614uqjo8mnvv1m4kri15b2.apps.googleusercontent.com'; // ← 自分のクライアントIDをここに入れておくと、どの端末でも設定なしで使える
 const G={token:null, exp:0, client:null, loading:null, busy:false, after:null};
 function saveToken(){ lsSet('mycale_gtok',{t:G.token,exp:G.exp}) }
 function loadToken(){ const o=lsGet('mycale_gtok',null); if(o&&o.t&&Date.now()<o.exp){ G.token=o.t; G.exp=o.exp } }
