@@ -372,6 +372,14 @@ details.card ol{margin-top:10px}
 .day-big{font-size:19px}
 .add-sq{width:38px;height:34px}
 .day-scroll{padding-top:8px}
+/* v4.4 iPhone fixes */
+.palette{grid-auto-rows:52px}
+.pal{aspect-ratio:auto;height:52px;min-height:0}
+.inp[type=date],.inp[type=time]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;text-align:left;line-height:44px}
+.inp[type=date]::-webkit-date-and-time-value,.inp[type=time]::-webkit-date-and-time-value{text-align:left}
+.row2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+textarea.title-ta{height:auto;min-height:46px;padding:11px 13px;line-height:1.5;resize:none;overflow:hidden;white-space:pre-wrap;word-break:break-word}
+.ev-title{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35}
 </style>
 <!-- Google tag (GA4) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-40QSGNSQEL"></script>
@@ -451,7 +459,7 @@ details.card ol{margin-top:10px}
 
     <div class="field">
       <div class="lbl"><span>タイトル</span></div>
-      <input class="inp" id="f-title" required placeholder="例：音楽教室、歯医者" />
+      <textarea class="inp title-ta" id="f-title" rows="1" required placeholder="例：音楽教室、歯医者"></textarea>
       <div class="suggest" id="suggest"></div>
     </div>
 
@@ -1005,6 +1013,7 @@ function openEditor(ev, dateStr){
   renderPicked(); renderPalette(); renderColors(); renderSuggest();
   openSheet('ed');
   $('ed').querySelector('.sheet').scrollTop=0;
+  requestAnimationFrame(growTitle);
 }
 function renderPicked(){
   const p=$('picked'); p.innerHTML='';
@@ -1072,7 +1081,8 @@ $('emoji-add').addEventListener('click',()=>{
   $('emoji-text').value=''; renderPicked(); renderPalette();
 });
 $('emoji-text').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); $('emoji-add').click()}});
-$('f-title').addEventListener('input',renderSuggest);
+function growTitle(){ const t=$('f-title'); if(/\n/.test(t.value)) t.value=t.value.replace(/\n+/g,' '); t.style.height='auto'; t.style.height=(t.scrollHeight+2)+'px' }
+$('f-title').addEventListener('input',()=>{ growTitle(); renderSuggest() });
 $('f-repeat').addEventListener('change',()=>{const on=!!$('f-repeat').value; $('f-until').classList.toggle('hidden',!on); $('until-note').classList.toggle('hidden',!on)});
 $('f-date').addEventListener('change',()=>{ $('f-until').value=addMonths($('f-date').value,3) });
 $('photo-pick').addEventListener('click',()=>$('photo-file').click());
