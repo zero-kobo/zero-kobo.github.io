@@ -386,6 +386,8 @@ textarea.title-ta{height:auto;min-height:46px;padding:11px 13px;line-height:1.5;
 .shift.wc.mid span{font-size:15px;letter-spacing:-.04em;padding-bottom:3px}
 .shift.wc.long span{font-size:11px;padding-bottom:4px}
 .ev-icon img[src^="data:image/png"]{object-fit:contain}
+.mk.chr img,.ev-icon.chr img{object-fit:contain;padding:1px}
+.cal-opts{flex-wrap:wrap}
 </style>
 <!-- Google tag (GA4) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-40QSGNSQEL"></script>
@@ -492,7 +494,8 @@ textarea.title-ta{height:auto;min-height:46px;padding:11px 13px;line-height:1.5;
       </div>
       <div class="note hidden" id="until-note" style="font-size:11px;color:var(--muted);margin-top:6px">右の日付までまとめて登録します</div>
     </div>
-    <label class="check" id="shift-wrap" style="margin:-4px 0 12px"><input type="checkbox" id="f-shift" />シフトとしてマスに大きく表示（例：タイトルを「8」「13」「休」「夜」に）</label>
+    <label class="check" style="margin:-4px 0 8px"><input type="checkbox" id="f-work" />仕事の予定（イラストがないときはサメ、プライベートはうさぎ）</label>
+    <label class="check" id="shift-wrap" style="margin:0 0 12px"><input type="checkbox" id="f-shift" />シフトとしてマスに大きく表示（例：タイトルを「8」「13」「休」「夜」に）</label>
     <label class="check hidden" id="series-wrap"><input type="checkbox" id="f-series" />このあとのくり返し予定にも同じ変更を反映</label>
 
     <div class="field" style="margin-top:12px">
@@ -611,7 +614,7 @@ textarea.title-ta{height:auto;min-height:46px;padding:11px 13px;line-height:1.5;
     <div class="card">
       <div class="set-row"><span>テーマ</span><div class="seg" id="set-theme"><button data-v="dark">ダーク</button><button data-v="light">ライト</button><button data-v="auto">自動</button></div></div>
       <div class="set-row"><span>週のはじまり</span><div class="seg" id="set-week"><button data-v="0">日曜</button><button data-v="1">月曜</button></div></div>
-      <div class="set-row"><span>シフトにキャラを出す</span><div class="seg" id="set-chars"><button data-v="on">サメ・うさぎ</button><button data-v="off">文字だけ</button></div></div>
+      <div class="set-row"><span>イラストなしの予定</span><div class="seg" id="set-chars"><button data-v="on">サメ・うさぎ</button><button data-v="off">頭文字</button></div></div>
       <div class="set-row"><span>シフトがない日を「休」に</span><div class="seg" id="set-off"><button data-v="on">表示する</button><button data-v="off">しない</button></div></div>
       <div class="set-row" style="margin-bottom:0"><span>マスの高さ</span><div class="seg" id="set-size"><button data-v="n">標準</button><button data-v="b">広め</button></div></div>
     </div>
@@ -848,7 +851,15 @@ function markNode(m, cls){
   if(m.t==='s'){ const s=stampById(m.v); if(s){ const i=new Image(); i.src=s.dataUrl; i.alt=s.label; i.loading='lazy'; n.appendChild(i); return n } n.textContent='🖼️'; return n }
   n.textContent=m.v; return n;
 }
-function letterNode(ev, cls){const n=el('span',cls+' letter', graphemes(ev.title||'・')[0]); n.style.background=colorHex(ev.color); return n}
+const WORK_RE=/仕事|出勤|勤務|会議|ミーティング|打ち合わせ|打合せ|研修|出張|撤去|納品|締切|締め切り|面接|報告|業務|残業|商談|棚卸|売場|店舗|本部|会社|MTG/i;
+function isWork(ev){ if(ev.work===true) return true; if(ev.work===false) return false; if(ev.shift) return !isOffLabel(shiftLabel(ev)); if(ev.gcal && calCfg(ev.gcal).work) return true; return WORK_RE.test(ev.title||'') }
+function letterNode(ev, cls){
+  if(settings.chars!==false){
+    const src=charFor(ev.date||'2026-01-01', !isWork(ev));
+    if(src){ const n=el('span',cls+' chr'); const i=new Image(); i.src=src; i.alt=''; n.appendChild(i); n.style.background=colorHex(ev.color)+'26'; return n }
+  }
+  const n=el('span',cls+' letter', graphemes(ev.title||'・')[0]); n.style.background=colorHex(ev.color); return n
+}
 
 /* ============ Calendar ============ */
 function applySettings(){
@@ -899,7 +910,7 @@ function renderCal(dir){
         c.appendChild(shiftNode(txt,!work.length,ds,w?colorHex(w.color):null));
       }
       if(items.length){
-        const room=rowH-22-((shifts.length||(sMin&&ds>=sMin&&ds<=sMax))?(settings.chars!==false?28:20):0);
+        const room=rowH-22-((shifts.length||(sMin&&ds>=sMin&&ds<=sMax))?20:0);
         const r2=Math.max(1,Math.floor((room+2)/23)), r3=Math.max(1,Math.floor((room+2)/16));
         const cols = items.length<=2*r2 ? 'c2' : 'c3';
         const cap = cols==='c2' ? 2*r2 : 3*r3;
@@ -940,7 +951,7 @@ function cleanMemo(m){ return String(m||'').replace(/[\[*＊]?nscale[\]*＊]?/gi
 const OFF_RE=/^(休|休み|公休|有休|有給|振休|代休|明|明け|希望休)$/;
 function isOffLabel(t){ return OFF_RE.test(t) }
 function shiftNode(txt,off,ds,color){
-  const useC=settings.chars!==false;
+  const useC=false; // マスのシフト表示はキャラなし（文字だけ）
   const gl=graphemes(txt).length;
   const n=el('div','shift'+(off?' off':'')+(useC?' wc':'')+(gl>=3||(useC&&gl===2&&!/^[0-9]+$/.test(txt))?' long':(useC&&gl===2?' mid':'')));
   if(useC){ const src=charFor(ds,off); if(src){ const i=new Image(); i.src=src; i.alt=''; n.appendChild(i) } }
@@ -957,7 +968,6 @@ function evCard(ev, opts){
   const b=el('button','ev'); b.type='button'; b.style.setProperty('--c',colorHex(ev.color));
   const ic=el('div','ev-icons'+((ev.marks||[]).length>1?' multi':''));
   if(ev.marks && ev.marks.length){ ev.marks.forEach(m=>{ ic.appendChild(markNode(m,'ev-icon')) }) }
-  else if(ev.shift && settings.chars!==false){ const n=el('span','ev-icon'); const i=new Image(); i.src=charFor(ev.date,isOffLabel(shiftLabel(ev))); n.appendChild(i); ic.appendChild(n) }
   else ic.appendChild(letterNode(ev,'ev-icon'));
   b.appendChild(ic);
   const body=el('div','ev-body');
@@ -1028,6 +1038,7 @@ function openEditor(ev, dateStr){
   $('f-time').value = ev?(ev.time||''):''; $('f-end').value = ev?(ev.end||''):'';
   $('f-memo').value = ev?(ev.memo||''):'';
   $('f-shift').checked = !!(ev&&ev.shift);
+  $('f-work').checked = ev ? isWork(ev) : false;
   $('f-repeat').value=''; $('f-until').value=addMonths($('f-date').value,3); $('f-until').classList.add('hidden'); $('until-note').classList.add('hidden');
   $('repeat-field').classList.toggle('hidden',!!ev);
   $('series-wrap').classList.toggle('hidden',!(ev&&ev.seriesId)); $('f-series').checked=false;
@@ -1108,7 +1119,8 @@ $('emoji-add').addEventListener('click',()=>{
 });
 $('emoji-text').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); $('emoji-add').click()}});
 function growTitle(){ const t=$('f-title'); if(/\n/.test(t.value)) t.value=t.value.replace(/\n+/g,' '); t.style.height='auto'; t.style.height=(t.scrollHeight+2)+'px' }
-$('f-title').addEventListener('input',()=>{ growTitle(); renderSuggest() });
+$('f-title').addEventListener('input',()=>{ growTitle(); renderSuggest(); if(!ed.editing && !ed.workTouched) $('f-work').checked=WORK_RE.test($('f-title').value) });
+$('f-work').addEventListener('change',()=>{ ed.workTouched=true });
 $('f-repeat').addEventListener('change',()=>{const on=!!$('f-repeat').value; $('f-until').classList.toggle('hidden',!on); $('until-note').classList.toggle('hidden',!on)});
 $('f-date').addEventListener('change',()=>{ $('f-until').value=addMonths($('f-date').value,3) });
 $('photo-pick').addEventListener('click',()=>$('photo-file').click());
@@ -1133,7 +1145,7 @@ $('ed-form').addEventListener('submit',async e=>{
   if(!title||!date) return;
   let marks=ed.marks.slice();
   if(!marks.length){ const hit=matchStamps(title)[0]; if(hit) marks=[{t:'s',v:hit.id}] }
-  const base={shift:$('f-shift').checked, title, date, time:$('f-time').value, end:$('f-time').value?$('f-end').value:'', memo:$('f-memo').value.trim(), marks, color:ed.color};
+  const base={shift:$('f-shift').checked, work:$('f-work').checked, title, date, time:$('f-time').value, end:$('f-time').value?$('f-end').value:'', memo:$('f-memo').value.trim(), marks, color:ed.color};
   const ev0=ed.editing;
   let photoId = ev0 ? ev0.photoId : null;
   if(ed.photoChanged){ if(photoId) delBlob(photoId); photoId=null; if(ed.photo){ photoId='ph-'+Date.now(); await putBlob(photoId,ed.photo) } }
@@ -1142,7 +1154,7 @@ $('ed-form').addEventListener('submit',async e=>{
   if(ev0){
     Object.assign(ev0, base, {photoId}); touch(ev0);
     if(ev0.seriesId && $('f-series').checked){
-      events.filter(x=>x.seriesId===ev0.seriesId && x.date>ev0.date).forEach(x=>{ Object.assign(x,{shift:base.shift,title:base.title,time:base.time,end:base.end,memo:base.memo,marks:base.marks.map(m=>({...m})),color:base.color}); touch(x) });
+      events.filter(x=>x.seriesId===ev0.seriesId && x.date>ev0.date).forEach(x=>{ Object.assign(x,{shift:base.shift,work:base.work,title:base.title,time:base.time,end:base.end,memo:base.memo,marks:base.marks.map(m=>({...m})),color:base.color}); touch(x) });
     }
     toast('更新しました');
   } else {
@@ -1381,7 +1393,7 @@ function calCfg(id){ return (gcfg.cals||{})[id||mainCal()]||{} }
 function evCal(ev){ return ev.gcal||mainCal() }
 function toGEvent(ev){
   const o={summary:fullTitle(ev), description:ev.memo||'',
-    extendedProperties:{private:{mycale:'1', marks:JSON.stringify(ev.marks||[]).slice(0,1000), color:ev.color||'', title:ev.title, shift:ev.shift?'1':''}}};
+    extendedProperties:{private:{mycale:'1', marks:JSON.stringify(ev.marks||[]).slice(0,1000), color:ev.color||'', title:ev.title, shift:ev.shift?'1':'', work:ev.work===true?'1':(ev.work===false?'0':'')}}};
   if(ev.time){ const e=endOf(ev); o.start={dateTime:ev.date+'T'+ev.time+':00',timeZone:TZ}; o.end={dateTime:e.date+'T'+e.time+':00',timeZone:TZ} }
   else { o.start={date:ev.date}; o.end={date:addDays(ev.date,1)} }
   return o;
@@ -1394,7 +1406,8 @@ function fromGEvent(g, calId){
   const p=(g.extendedProperties&&g.extendedProperties.private)||{};
   const cc=calCfg(calId);
   let marks=null, title=null, color=null, shift=!!cc.shift;
-  if(p.mycale){ try{marks=JSON.parse(p.marks)}catch(e){} title=p.title||null; color=p.color||null; if(p.shift) shift=true }
+  let work;
+  if(p.mycale){ try{marks=JSON.parse(p.marks)}catch(e){} title=p.title||null; color=p.color||null; if(p.shift) shift=true; if(p.work==='1') work=true; else if(p.work==='0') work=false }
   const sp=splitEmojis(g.summary||'');
   if(!marks){ const n=normalizeIn({date,title:g.summary||'予定'}); marks=n?n.marks:[] }
   if(title && sp.text && sp.text!==title) { title=sp.text; if(sp.emojis.length) marks=mergeEmojiMarks(marks,sp.emojis) }
@@ -1404,7 +1417,9 @@ function fromGEvent(g, calId){
   const nas=/nscale/i.test(g.description||'');
   if(nas && !p.mycale) shift=true; // ナスカレから来た予定
   if(shift && !p.shift && !isShiftTitle(finalTitle)) shift=false;
-  return {date,time,end,title:finalTitle,memo:cleanMemo(g.description),marks,color:color||cc.color||'sky',shift};
+  const o={date,time,end,title:finalTitle,memo:cleanMemo(g.description),marks,color:color||cc.color||'sky',shift};
+  if(work!==undefined) o.work=work;
+  return o;
 }
 function mergeEmojiMarks(marks,emojis){ const st=marks.filter(m=>m.t==='s'); return [...st, ...emojis.map(v=>({t:'e',v}))].slice(0,MAX_MARKS) }
 function activeCals(){
@@ -1535,6 +1550,10 @@ function renderCalCfg(){
     sc.onchange=()=>{ c.shift=sc.checked; saveCalCfg(true) };
     sh.appendChild(sc); sh.appendChild(document.createTextNode('シフト'));
     opts.appendChild(sh);
+    const wk=el('label','cal-shift'); const wc=document.createElement('input'); wc.type='checkbox'; wc.checked=!!c.work;
+    wc.onchange=()=>{ c.work=wc.checked; saveCalCfg(); refresh() };
+    wk.appendChild(wc); wk.appendChild(document.createTextNode('仕事'));
+    opts.appendChild(wk);
     row.appendChild(opts); W.appendChild(row);
   });
 }
