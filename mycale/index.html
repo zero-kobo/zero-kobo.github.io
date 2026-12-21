@@ -77,6 +77,14 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .chip-btn{height:32px;padding:0 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px;color:var(--text2)}
 .chip-btn:active{transform:scale(.96)}
 .chip-btn.accent{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.chip-btn.filt.act{background:var(--text);color:var(--surface);border-color:transparent}
+.fmenu{position:fixed;z-index:60;min-width:210px;padding:6px;border-radius:16px;background:var(--surface);border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.22)}
+.fmenu button{display:flex;align-items:center;gap:10px;width:100%;height:42px;padding:0 12px;border-radius:10px;font-size:14px;font-weight:700;color:var(--text);text-align:left}
+.fmenu button:active{background:var(--surface2)}
+.fmenu button .ck{width:16px;color:var(--accent);font-weight:900}
+.fmenu button small{margin-left:auto;font-size:11px;font-weight:600;color:var(--muted)}
+.fmenu hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
+.fmenu-bg{position:fixed;inset:0;z-index:59}
 .sync-dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
 .sync-dot.ok{background:#3DDC97;box-shadow:0 0 8px rgba(61,220,151,.7)}
 .sync-dot.busy{background:#FFC145;animation:pulse 1s infinite}
@@ -308,6 +316,14 @@ html,body{height:100%;overflow:hidden}
 .month-meta{gap:1px;padding:0}
 .month-en{font-size:10.5px;letter-spacing:.2em}
 .month-year{font-size:11px}
+.hdr{gap:4px}
+.hdr .month-nav{gap:2px;min-width:0}
+.hdr .month-nav .arrow{width:30px;height:32px}
+.hdr .month-title{min-width:0;gap:5px;padding:0 2px}
+.hdr .month-en{letter-spacing:.12em}
+.top-actions{gap:4px;flex-shrink:0}
+.top-actions .chip-btn{white-space:nowrap;flex-shrink:0;padding:0 9px;gap:4px;height:30px}
+.chip-btn.filt svg{flex-shrink:0}
 .weekdays{margin-top:8px;padding:6px 0;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
 .view{flex:1;min-height:0}
 #view-cal{display:flex;flex-direction:column}
@@ -427,6 +443,7 @@ textarea.title-ta{height:auto;min-height:46px;padding:11px 13px;line-height:1.5;
         <button class="arrow" id="btn-next" type="button" aria-label="次の月"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
       <div class="top-actions">
+        <button class="chip-btn filt" id="btn-filter" type="button" aria-haspopup="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span id="filter-label">全部</span></button>
         <button class="chip-btn hidden" id="btn-gsync" type="button" title="Googleカレンダーと同期"><span class="sync-dot" id="sync-dot"></span><span id="gsync-label">同期</span></button>
         <button class="chip-btn accent" id="btn-today" type="button">今日</button>
       </div>
@@ -769,6 +786,17 @@ function lsGet(k,def){try{const r=localStorage.getItem(k); return r?JSON.parse(r
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v)); return true}catch(e){toast('保存容量がいっぱいです。写真を減らしてください'); return false}}
 function cmpEv(a,b){return (a.time||'99:99').localeCompare(b.time||'99:99')}
 function eventsOn(d){return events.filter(e=>e.date===d).sort(cmpEv)}
+/* 表示の切り替え（全部／シフト／仕事／プライベート） */
+const FILTERS=[{v:'all',label:'全部',name:'全部表示'},{v:'shift',label:'シフト',name:'シフトだけ'},{v:'work',label:'仕事',name:'仕事だけ',sub:'シフトも出ます'},{v:'private',label:'私用',name:'プライベートだけ',sub:'休みの日も出ます'}];
+function passFilter(e){
+  const f=settings.filter||'all';
+  if(f==='shift') return !!e.shift;
+  const off=e.shift && isOffLabel(shiftLabel(e));
+  if(f==='work') return !!e.shift || isWork(e);
+  if(f==='private') return off || (!e.shift && !isWork(e));
+  return true;
+}
+function eventsView(d){ const f=settings.filter||'all'; const a=eventsOn(d); return f==='all'?a:a.filter(passFilter) }
 
 const segmenter = (typeof Intl!=='undefined' && Intl.Segmenter) ? new Intl.Segmenter('ja',{granularity:'grapheme'}) : null;
 function graphemes(s){ if(segmenter) return Array.from(segmenter.segment(s),x=>x.segment); return Array.from(s) }
@@ -889,7 +917,9 @@ function letterNode(ev, cls, noChar){
 }
 
 /* ============ Calendar ============ */
+function updFilterChip(){ const f=FILTERS.find(x=>x.v===(settings.filter||'all'))||FILTERS[0]; $('filter-label').textContent=f.label; $('btn-filter').classList.toggle('act',f.v!=='all') }
 function applySettings(){
+  updFilterChip();
   const th = settings.theme==='auto' ? (matchMedia('(prefers-color-scheme: light)').matches?'light':'dark') : settings.theme;
   document.documentElement.dataset.theme=th;
   document.querySelector('meta[name=theme-color]').content = th==='light'?'#F2F0EB':'#0B0D12';
@@ -919,7 +949,7 @@ function renderCal(dir){
     if(ds===tStr) c.classList.add('today'); if(ds===selDate && inMonth) c.classList.add('sel');
     c.appendChild(el('span','num',d.getDate()));
     if(inMonth){
-      const evs=eventsOn(ds);
+      const evs=eventsView(ds);
       if(evs.some(e=>e.photoId)) c.appendChild(el('span','flags','📷'));
       const items=[];
       const shifts=pickShifts(evs).filter(e=>e.shift);
@@ -1074,10 +1104,10 @@ function renderDay(){
   $('d-dow').style.color = d.getDay()===0||holidayName(selDate) ? 'var(--sun)' : d.getDay()===6 ? 'var(--sat)' : '';
   $('day-scroll').scrollTop=0;
   $('d-hol').textContent=holidayName(selDate);
-  const evs=eventsOn(selDate);
+  const evs=eventsView(selDate);
   $('d-count').textContent=evs.length?(pickShifts(evs).length+'件'):'';
   const L=$('day-list'); L.innerHTML='';
-  if(!evs.length){ L.appendChild(el('div','empty','予定はありません。\n右の＋か、同じ日付をもう一度タップで追加できます。')); L.firstChild.style.whiteSpace='pre-line'; return }
+  if(!evs.length){ L.appendChild(el('div','empty', (settings.filter&&settings.filter!=='all') ? '「'+FILTERS.find(f=>f.v===settings.filter).name+'」の予定はありません。\n上の「'+FILTERS.find(f=>f.v===settings.filter).label+'」から全部表示に戻せます。' : '予定はありません。\n右の＋か、同じ日付をもう一度タップで追加できます。')); L.firstChild.style.whiteSpace='pre-line'; return }
   pickShifts(evs).forEach(ev=>L.appendChild(evCard(ev)));
 }
 function lightbox(src){const o=el('div','lightbox'); const i=new Image(); i.src=src; o.appendChild(i); o.onclick=()=>o.remove(); document.body.appendChild(o)}
@@ -1088,6 +1118,7 @@ function renderList(){
   const body=$('list-body'); body.innerHTML='';
   let list = q ? events.filter(e=>(e.title+' '+(e.memo||'')+' '+(e.marks||[]).map(m=>m.t==='e'?m.v:(stampById(m.v)||{}).label||'').join(' ')).toLowerCase().includes(q))
                : events.filter(e=>e.date>=ymd(today));
+  if(settings.filter && settings.filter!=='all') list=list.filter(passFilter);
   list=list.slice().sort((a,b)=>a.date.localeCompare(b.date)||cmpEv(a,b));
   if(!list.length){ body.appendChild(el('div','empty', q?'見つかりませんでした':'これからの予定はありません')); return }
   const groups={}; list.forEach(e=>{(groups[e.date]=groups[e.date]||[]).push(e)});
@@ -1784,6 +1815,49 @@ $('btn-prev').addEventListener('click',()=>shiftMonth(-1));
 $('btn-next').addEventListener('click',()=>shiftMonth(1));
 function goToday(){ viewY=today.getFullYear(); viewM=today.getMonth(); selDate=ymd(today); setView('cal'); renderCal(); renderDay() }
 $('btn-today').addEventListener('click',goToday); $('month-title').addEventListener('click',goToday);
+/* 表示切り替えメニュー */
+function closeFilterMenu(){ document.querySelectorAll('.fmenu,.fmenu-bg').forEach(x=>x.remove()) }
+function shiftText(){
+  // 表示中の月のシフトを文字にする（LINEなどに貼る用）
+  const days=new Date(viewY,viewM+1,0).getDate(); const lines=[];
+  let sMin='',sMax=''; const sDays=new Set();
+  events.forEach(e=>{ if(e.shift){ sDays.add(e.date); if(!sMin||e.date<sMin) sMin=e.date; if(!sMax||e.date>sMax) sMax=e.date } });
+  for(let i=1;i<=days;i++){
+    const ds=ymd(new Date(viewY,viewM,i));
+    const sh=pickShifts(eventsOn(ds)).filter(e=>e.shift);
+    let lab='';
+    if(sh.length) lab=[...new Set(sh.map(e=>splitEmojis(e.title||'').text.trim()||shiftLabel(e)))].join('/');
+    else if(settings.autoOff!==false && sMin && ds>=sMin && ds<=sMax && !sDays.has(ds)) lab='休';
+    if(lab) lines.push(i+'('+DOW_JP[new Date(viewY,viewM,i).getDay()]+') '+lab);
+  }
+  return lines.length ? (viewM+1)+'月のシフト\n'+lines.join('\n') : '';
+}
+async function copyShifts(){
+  const t=shiftText();
+  if(!t){ toast((viewM+1)+'月のシフトはまだありません'); return }
+  try{ await navigator.clipboard.writeText(t); toast((viewM+1)+'月のシフトをコピーしました') }
+  catch(e){ if(navigator.share){ try{ await navigator.share({text:t}) }catch(_){} } else toast('コピーできませんでした') }
+}
+$('btn-filter').addEventListener('click',()=>{
+  closeFilterMenu();
+  const bg=el('div','fmenu-bg'); bg.addEventListener('click',closeFilterMenu);
+  const m=el('div','fmenu'); m.setAttribute('role','menu');
+  FILTERS.forEach(f=>{
+    const b=el('button'); b.type='button';
+    b.appendChild(el('span','ck',(settings.filter||'all')===f.v?'✓':''));
+    b.appendChild(el('span',null,f.name)); if(f.sub) b.appendChild(el('small',null,f.sub));
+    b.addEventListener('click',()=>{ settings.filter=f.v; lsSet(K.settings,settings); closeFilterMenu(); updFilterChip(); if(view==='list') renderList(); else { renderCal(); renderDay() } });
+    m.appendChild(b);
+  });
+  m.appendChild(el('hr'));
+  const cp=el('button'); cp.type='button'; cp.appendChild(el('span','ck','⧉')); cp.appendChild(el('span',null,'今月のシフトを文字でコピー'));
+  cp.addEventListener('click',()=>{ closeFilterMenu(); copyShifts() });
+  m.appendChild(cp);
+  document.body.append(bg,m);
+  const r=$('btn-filter').getBoundingClientRect();
+  m.style.top=(r.bottom+6)+'px';
+  m.style.left=Math.max(8,Math.min(r.left, innerWidth-m.offsetWidth-8))+'px';
+});
 $('btn-add-day').addEventListener('click',()=>openEditor(null,selDate));
 $('fab').addEventListener('click',()=>openEditor(null, view==='cal'?selDate:ymd(today)));
 $('nav-cal').addEventListener('click',()=>setView('cal'));
@@ -1816,7 +1890,7 @@ document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false})
 document.addEventListener('touchmove',e=>{ if(e.touches.length>1) e.preventDefault() },{passive:false});
 
 /* ============ 新しい版の確認 ============ */
-const APP_VERSION='2026-12-21-four';
+const APP_VERSION='2026-12-21-filter';
 async function checkUpdate(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
