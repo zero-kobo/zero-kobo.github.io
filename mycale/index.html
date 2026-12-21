@@ -389,18 +389,22 @@ textarea.title-ta{height:auto;min-height:46px;padding:11px 13px;line-height:1.5;
 .ev-icon img[src^="data:image/png"]{object-fit:contain}
 .mk.chr img,.ev-icon.chr img{object-fit:contain;padding:1px}
 .cal-opts{flex-wrap:wrap}
-.txs{display:flex;flex-direction:column;gap:2px;margin-top:3px}
-.tx{position:relative;height:16px;border-radius:5px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.txs{display:grid;grid-template-columns:repeat(2,var(--tile,23px));grid-auto-rows:var(--tile,23px);gap:1px;justify-content:center;margin-top:3px}
+.tx{position:relative;width:var(--tile,23px);height:var(--tile,23px);border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .tx.two{height:29px}
-.tx-bg{position:absolute;right:-4px;top:50%;transform:translateY(-50%);width:26px;height:26px;object-fit:contain;opacity:.32;pointer-events:none}
+.tx-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.3;pointer-events:none}
 .tx.two .tx-bg{width:32px;height:32px;right:-5px}
-.tx-bg.emo{font-size:18px;line-height:26px;text-align:center;width:24px;height:26px}
-.tx-t{position:relative;font-weight:800;font-size:12px;line-height:1.05;letter-spacing:-.04em;white-space:pre;text-align:center;filter:brightness(.82)}
+.tx-bg.emo{font-size:calc(var(--tile,23px)*.8);line-height:var(--tile,23px);text-align:center}
+.tx-t{position:relative;font-weight:800;font-size:calc(var(--tile,23px)*.44);line-height:1.08;letter-spacing:-.06em;white-space:pre;text-align:center;filter:brightness(.8)}
+.tx-t.one{font-size:calc(var(--tile,23px)*.56)}
 :root[data-theme=dark] .tx-t{filter:brightness(1.25)}
 .tx-t.s3{font-size:11px;letter-spacing:-.06em}
 .tx-t.s4{font-size:10px;letter-spacing:-.1em}
 .tx.two .tx-t{font-size:12.5px;line-height:1.12}
-.tx-more{font-family:var(--num);font-size:9.5px;font-weight:800;color:var(--muted);text-align:center;line-height:1}
+.tx-more{font-family:var(--num);font-size:10px;font-weight:800;color:var(--text2);background:var(--surface3)}
+.shift,.shift.wc{top:4px;right:3px;left:auto;bottom:auto;font-size:13px;line-height:1;text-align:right}
+.shift.long{font-size:10px;top:5px}
+.cell .flags{display:none}
 </style>
 <!-- Google tag (GA4) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-40QSGNSQEL"></script>
@@ -929,22 +933,15 @@ function renderCal(dir){
         c.appendChild(shiftNode(txt,!work.length,ds,w?colorHex(w.color):null));
       }
       const nonShift=evs.filter(e=>!e.shift);
-      const shiftRoom=(shifts.length||(sMin&&ds>=sMin&&ds<=sMax))?(settings.cellMode!=='icon'?24:20):0;
+      const shiftRoom=0; // シフトは右上に小さく出すので、下の場所は使わない
       if(settings.cellMode!=='icon' && nonShift.length){
         // 文字表示：4文字までの名前を、うすいイラストの上に書く
-        let room=rowH-22-shiftRoom;
+        const rowsFit=Math.max(1,Math.floor((rowH-21+2)/(tileH+2)));
+        const cap=rowsFit*2;
+        const show=nonShift.length>cap ? cap-1 : nonShift.length;
         const box=el('div','txs');
-        const single=nonShift.length===1;
-        let shown=0;
-        for(let k=0;k<nonShift.length;k++){
-          const ev=nonShift[k]; const lab=shortLabel(ev);
-          const two=single && graphemes(lab).length>=4 && room>=29;
-          const h=two?29:16; const left=nonShift.length-k-1;
-          const need=h+(left>0?14:0); // 残りがあるなら「+N」の場所も確保
-          if(room<need && !(left===0 && room>=h)) break;
-          box.appendChild(textTile(ev,lab,two)); room-=h+2; shown++;
-        }
-        if(shown<nonShift.length){ box.appendChild(el('div','tx-more','+'+(nonShift.length-shown))) }
+        nonShift.slice(0,show).forEach(ev=>box.appendChild(textTile(ev,shortLabel(ev))));
+        if(nonShift.length>show){ box.appendChild(el('div','tx tx-more','+'+(nonShift.length-show))) }
         c.appendChild(box);
       }
       else if(items.length){
@@ -980,8 +977,10 @@ function fitRows(rows){
   const avail=window.innerHeight - top - bar - minList - 84;
   const h=Math.max(54, Math.min(settings.size==='b'?92:76, Math.floor(avail/rows)));
   $('grid').style.setProperty('--rowh',h+'px'); rowH=h;
+  const cw=($('grid').clientWidth||window.innerWidth)/7; tileH=Math.max(18,Math.floor((cw-5)/2));
+  $('grid').style.setProperty('--tile',tileH+'px');
 }
-let rowH=72;
+let rowH=72, tileH=23;
 window.addEventListener('resize',()=>{ if(view==='cal') renderCal() });
 const SHIFT_WORDS=/^(休|休み|公休|有休|有給|夜勤|日勤|夜|明|明け|早|遅|早番|遅番|中番|日|半休|午前|午後|出張|研修|当直|宿直|振休|代休)$/;
 function isShiftTitle(t){ const x=splitEmojis(t||'').text.replace(/\s+/g,''); if(!x) return false; if(/^[0-9０-９:：.]+$/.test(x)) return true; if(SHIFT_WORDS.test(x)) return true; return graphemes(x).length<=1 }
@@ -1018,15 +1017,14 @@ function tileArt(ev){
   if(settings.chars!==false){ const src=charFor(ev.date||'2026-01-01',!isWork(ev)); if(src) return {img:src} }
   return null;
 }
-function textTile(ev,lab,two){
+function textTile(ev,lab){
   const hex=colorHex(ev.color);
-  const t=el('div','tx'+(two?' two':'')); t.style.background=hex+'24'; t.style.color=hex;
+  const t=el('div','tx'); t.style.background=hex+'24'; t.style.color=hex;
   const art=tileArt(ev);
   if(art){ if(art.img){ const i=new Image(); i.src=art.img; i.alt=''; i.className='tx-bg'; t.appendChild(i) } else { t.appendChild(el('span','tx-bg emo',art.emo)) } }
   const g=graphemes(lab);
-  const txt=el('span','tx-t', two ? g.slice(0,2).join('')+'\n'+g.slice(2,4).join('') : lab);
-  if(!two && g.length===3) txt.classList.add('s3');
-  if(!two && g.length>=4) txt.classList.add('s4');
+  const txt=el('span','tx-t', g.length<=2 ? lab : g.slice(0,2).join('')+'\n'+g.slice(2,4).join(''));
+  if(g.length<=1) txt.classList.add('one');
   t.appendChild(txt);
   return t;
 }
@@ -1804,7 +1802,7 @@ document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false})
 document.addEventListener('touchmove',e=>{ if(e.touches.length>1) e.preventDefault() },{passive:false});
 
 /* ============ 新しい版の確認 ============ */
-const APP_VERSION='2026-12-21-textcell';
+const APP_VERSION='2026-12-21-square';
 async function checkUpdate(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
