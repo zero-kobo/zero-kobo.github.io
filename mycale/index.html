@@ -389,6 +389,18 @@ textarea.title-ta{height:auto;min-height:46px;padding:11px 13px;line-height:1.5;
 .ev-icon img[src^="data:image/png"]{object-fit:contain}
 .mk.chr img,.ev-icon.chr img{object-fit:contain;padding:1px}
 .cal-opts{flex-wrap:wrap}
+.txs{display:flex;flex-direction:column;gap:2px;margin-top:3px}
+.tx{position:relative;height:16px;border-radius:5px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.tx.two{height:29px}
+.tx-bg{position:absolute;right:-4px;top:50%;transform:translateY(-50%);width:26px;height:26px;object-fit:contain;opacity:.32;pointer-events:none}
+.tx.two .tx-bg{width:32px;height:32px;right:-5px}
+.tx-bg.emo{font-size:18px;line-height:26px;text-align:center;width:24px;height:26px}
+.tx-t{position:relative;font-weight:800;font-size:12px;line-height:1.05;letter-spacing:-.04em;white-space:pre;text-align:center;filter:brightness(.82)}
+:root[data-theme=dark] .tx-t{filter:brightness(1.25)}
+.tx-t.s3{font-size:11px;letter-spacing:-.06em}
+.tx-t.s4{font-size:10px;letter-spacing:-.1em}
+.tx.two .tx-t{font-size:12.5px;line-height:1.12}
+.tx-more{font-family:var(--num);font-size:9.5px;font-weight:800;color:var(--muted);text-align:center;line-height:1}
 </style>
 <!-- Google tag (GA4) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-40QSGNSQEL"></script>
@@ -470,6 +482,11 @@ textarea.title-ta{height:auto;min-height:46px;padding:11px 13px;line-height:1.5;
       <div class="lbl"><span>タイトル</span></div>
       <textarea class="inp title-ta" id="f-title" rows="1" required placeholder="例：音楽教室、歯医者"></textarea>
       <div class="suggest" id="suggest"></div>
+    </div>
+
+    <div class="field">
+      <div class="lbl"><span>マスに出す名前（4文字まで）</span><span>空なら自動</span></div>
+      <input class="inp" id="f-short" maxlength="8" placeholder="自動" />
     </div>
 
     <div class="field">
@@ -615,6 +632,7 @@ textarea.title-ta{height:auto;min-height:46px;padding:11px 13px;line-height:1.5;
     <div class="card">
       <div class="set-row"><span>テーマ</span><div class="seg" id="set-theme"><button data-v="dark">ダーク</button><button data-v="light">ライト</button><button data-v="auto">自動</button></div></div>
       <div class="set-row"><span>週のはじまり</span><div class="seg" id="set-week"><button data-v="0">日曜</button><button data-v="1">月曜</button></div></div>
+      <div class="set-row"><span>マスの表示</span><div class="seg" id="set-cell"><button data-v="text">文字</button><button data-v="icon">アイコン</button></div></div>
       <div class="set-row"><span>イラストなしの予定</span><div class="seg" id="set-chars"><button data-v="on">サメ・うさぎ</button><button data-v="off">頭文字</button></div></div>
       <div class="set-row"><span>シフトがない日を「休」に</span><div class="seg" id="set-off"><button data-v="on">表示する</button><button data-v="off">しない</button></div></div>
       <div class="set-row" style="margin-bottom:0"><span>マスの高さ</span><div class="seg" id="set-size"><button data-v="n">標準</button><button data-v="b">広め</button></div></div>
@@ -869,7 +887,7 @@ function applySettings(){
   document.querySelector('meta[name=theme-color]').content = th==='light'?'#F2F0EB':'#0B0D12';
   const wd=$('weekdays'); wd.innerHTML='';
   for(let i=0;i<7;i++){const d=(i+settings.week)%7; const c=el('div',d===0?'sun':d===6?'sat':'',DOW_EN[d]); wd.appendChild(c)}
-  [['set-theme',settings.theme],['set-week',String(settings.week)],['set-size',settings.size],['set-off',settings.autoOff===false?'off':'on'],['set-chars',settings.chars===false?'off':'on']].forEach(([id,v])=>$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)));
+  [['set-theme',settings.theme],['set-week',String(settings.week)],['set-size',settings.size],['set-off',settings.autoOff===false?'off':'on'],['set-chars',settings.chars===false?'off':'on'],['set-cell',settings.cellMode==='icon'?'icon':'text']].forEach(([id,v])=>$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)));
 }
 function renderCal(dir){
   $('m-num').textContent=viewM+1; $('m-en').textContent=MONTH_EN[viewM]; $('m-year').textContent=viewY;
@@ -910,8 +928,27 @@ function renderCal(dir){
         const w=work.length?shifts.find(e=>!isOffLabel(shiftLabel(e))):null;
         c.appendChild(shiftNode(txt,!work.length,ds,w?colorHex(w.color):null));
       }
-      if(items.length){
-        const room=rowH-22-((shifts.length||(sMin&&ds>=sMin&&ds<=sMax))?20:0);
+      const nonShift=evs.filter(e=>!e.shift);
+      const shiftRoom=(shifts.length||(sMin&&ds>=sMin&&ds<=sMax))?(settings.cellMode!=='icon'?24:20):0;
+      if(settings.cellMode!=='icon' && nonShift.length){
+        // 文字表示：4文字までの名前を、うすいイラストの上に書く
+        let room=rowH-22-shiftRoom;
+        const box=el('div','txs');
+        const single=nonShift.length===1;
+        let shown=0;
+        for(let k=0;k<nonShift.length;k++){
+          const ev=nonShift[k]; const lab=shortLabel(ev);
+          const two=single && graphemes(lab).length>=4 && room>=29;
+          const h=two?29:16; const left=nonShift.length-k-1;
+          const need=h+(left>0?14:0); // 残りがあるなら「+N」の場所も確保
+          if(room<need && !(left===0 && room>=h)) break;
+          box.appendChild(textTile(ev,lab,two)); room-=h+2; shown++;
+        }
+        if(shown<nonShift.length){ box.appendChild(el('div','tx-more','+'+(nonShift.length-shown))) }
+        c.appendChild(box);
+      }
+      else if(items.length){
+        const room=rowH-22-shiftRoom;
         const r2=Math.max(1,Math.floor((room+2)/23)), r3=Math.max(1,Math.floor((room+2)/16));
         const cols = items.length<=2*r2 ? 'c2' : 'c3';
         const cap = cols==='c2' ? 2*r2 : 3*r3;
@@ -965,6 +1002,33 @@ function pickShifts(evs){
   const best=sh.slice().sort((a,b)=>String(b.gUpdated||b.updatedAt||'').localeCompare(String(a.gUpdated||a.updatedAt||'')))[0];
   // 同じ日のシフトは1つだけ（ナスカレを送り直したときの古いもの・重複を隠す）
   return evs.filter(e=>!e.shift || e===best);
+}
+function shortLabel(ev){
+  if(ev.short) return graphemes(ev.short).slice(0,4).join('');
+  let t=splitEmojis(ev.title||'').text;
+  t=t.replace(/^[\s【\[（(]*(\d{1,2}[:：時]\d{0,2}分?|\d{1,2}\/\d{1,2})[\s〜~-]*/,'');
+  const seg=t.split(/[\s、,，：:（(／/・｜|\[【「]/).filter(Boolean)[0]||t;
+  let s2=seg.replace(/\s+/g,''); const cut=s2.replace(/[0-9０-９].*$/,''); if(graphemes(cut).length>=2) s2=cut;
+  const g=graphemes(s2);
+  return (g.length?g:graphemes(t)).slice(0,4).join('')||'予定';
+}
+function tileArt(ev){
+  const m=(ev.marks||[]).find(x=>x.t==='s'); if(m){ const st=stampById(m.v); if(st) return {img:st.dataUrl} }
+  const e=(ev.marks||[]).find(x=>x.t==='e'); if(e) return {emo:e.v};
+  if(settings.chars!==false){ const src=charFor(ev.date||'2026-01-01',!isWork(ev)); if(src) return {img:src} }
+  return null;
+}
+function textTile(ev,lab,two){
+  const hex=colorHex(ev.color);
+  const t=el('div','tx'+(two?' two':'')); t.style.background=hex+'24'; t.style.color=hex;
+  const art=tileArt(ev);
+  if(art){ if(art.img){ const i=new Image(); i.src=art.img; i.alt=''; i.className='tx-bg'; t.appendChild(i) } else { t.appendChild(el('span','tx-bg emo',art.emo)) } }
+  const g=graphemes(lab);
+  const txt=el('span','tx-t', two ? g.slice(0,2).join('')+'\n'+g.slice(2,4).join('') : lab);
+  if(!two && g.length===3) txt.classList.add('s3');
+  if(!two && g.length>=4) txt.classList.add('s4');
+  t.appendChild(txt);
+  return t;
 }
 function shiftLabel(ev){ const t=splitEmojis(ev.title||'').text.replace(/\s+/g,''); const g=graphemes(t); return g.slice(0,3).join('')||'・' }
 function shiftMonth(n){ viewM+=n; while(viewM<0){viewM+=12;viewY--} while(viewM>11){viewM-=12;viewY++}
@@ -1047,6 +1111,8 @@ function openEditor(ev, dateStr){
   $('f-memo').value = ev?(ev.memo||''):'';
   $('f-shift').checked = !!(ev&&ev.shift);
   $('f-work').checked = ev ? isWork(ev) : false;
+  $('f-short').value = ev&&ev.short ? ev.short : '';
+  updShortPh();
   $('f-repeat').value=''; $('f-until').value=addMonths($('f-date').value,3); $('f-until').classList.add('hidden'); $('until-note').classList.add('hidden');
   $('repeat-field').classList.toggle('hidden',!!ev);
   $('series-wrap').classList.toggle('hidden',!(ev&&ev.seriesId)); $('f-series').checked=false;
@@ -1129,6 +1195,8 @@ $('emoji-text').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefa
 function growTitle(){ const t=$('f-title'); if(/\n/.test(t.value)) t.value=t.value.replace(/\n+/g,' '); t.style.height='auto'; t.style.height=(t.scrollHeight+2)+'px' }
 $('f-title').addEventListener('input',()=>{ growTitle(); renderSuggest(); if(!ed.editing && !ed.workTouched) $('f-work').checked=WORK_RE.test($('f-title').value) });
 $('f-work').addEventListener('change',()=>{ ed.workTouched=true });
+function updShortPh(){ $('f-short').placeholder='自動：'+shortLabel({title:$('f-title').value||'予定'}) }
+$('f-title').addEventListener('input',updShortPh);
 $('f-repeat').addEventListener('change',()=>{const on=!!$('f-repeat').value; $('f-until').classList.toggle('hidden',!on); $('until-note').classList.toggle('hidden',!on)});
 $('f-date').addEventListener('change',()=>{ $('f-until').value=addMonths($('f-date').value,3) });
 $('photo-pick').addEventListener('click',()=>$('photo-file').click());
@@ -1153,7 +1221,8 @@ $('ed-form').addEventListener('submit',async e=>{
   if(!title||!date) return;
   let marks=ed.marks.slice();
   if(!marks.length){ const hit=matchStamps(title)[0]; if(hit) marks=[{t:'s',v:hit.id}] }
-  const base={shift:$('f-shift').checked, work:$('f-work').checked, title, date, time:$('f-time').value, end:$('f-time').value?$('f-end').value:'', memo:$('f-memo').value.trim(), marks, color:ed.color};
+  const shortV=graphemes($('f-short').value.trim()).slice(0,4).join('');
+  const base={short:shortV, shift:$('f-shift').checked, work:$('f-work').checked, title, date, time:$('f-time').value, end:$('f-time').value?$('f-end').value:'', memo:$('f-memo').value.trim(), marks, color:ed.color};
   const ev0=ed.editing;
   let photoId = ev0 ? ev0.photoId : null;
   if(ed.photoChanged){ if(photoId) delBlob(photoId); photoId=null; if(ed.photo){ photoId='ph-'+Date.now(); await putBlob(photoId,ed.photo) } }
@@ -1162,7 +1231,7 @@ $('ed-form').addEventListener('submit',async e=>{
   if(ev0){
     Object.assign(ev0, base, {photoId}); touch(ev0);
     if(ev0.seriesId && $('f-series').checked){
-      events.filter(x=>x.seriesId===ev0.seriesId && x.date>ev0.date).forEach(x=>{ Object.assign(x,{shift:base.shift,work:base.work,title:base.title,time:base.time,end:base.end,memo:base.memo,marks:base.marks.map(m=>({...m})),color:base.color}); touch(x) });
+      events.filter(x=>x.seriesId===ev0.seriesId && x.date>ev0.date).forEach(x=>{ Object.assign(x,{short:base.short,shift:base.shift,work:base.work,title:base.title,time:base.time,end:base.end,memo:base.memo,marks:base.marks.map(m=>({...m})),color:base.color}); touch(x) });
     }
     toast('更新しました');
   } else {
@@ -1198,7 +1267,7 @@ $('ed-dup').addEventListener('click',()=>{
   const copy={...ev, id:uid(), gid:null, gUpdated:null, seriesId:null, photoId:null, marks:(ev.marks||[]).map(m=>({...m})), date:addDays(ev.date,7), updatedAt:Date.now()};
   closeSheet('ed');
   openEditor(null, copy.date);
-  $('f-title').value=copy.title; $('f-shift').checked=!!copy.shift; $('f-time').value=copy.time||''; $('f-end').value=copy.end||''; $('f-memo').value=copy.memo||'';
+  $('f-title').value=copy.title; $('f-shift').checked=!!copy.shift; $('f-short').value=copy.short||''; updShortPh(); $('f-time').value=copy.time||''; $('f-end').value=copy.end||''; $('f-memo').value=copy.memo||'';
   ed.marks=copy.marks; ed.color=copy.color; renderPicked(); renderPalette(); renderColors(); renderSuggest();
   $('ed-title').textContent='予定を複製（日付を選んで保存）';
 });
@@ -1401,7 +1470,7 @@ function calCfg(id){ return (gcfg.cals||{})[id||mainCal()]||{} }
 function evCal(ev){ return ev.gcal||mainCal() }
 function toGEvent(ev){
   const o={summary:fullTitle(ev), description:ev.memo||'',
-    extendedProperties:{private:{mycale:'1', marks:JSON.stringify(ev.marks||[]).slice(0,1000), color:ev.color||'', title:ev.title, shift:ev.shift?'1':'', work:ev.work===true?'1':(ev.work===false?'0':'')}}};
+    extendedProperties:{private:{mycale:'1', marks:JSON.stringify(ev.marks||[]).slice(0,1000), color:ev.color||'', title:ev.title, shift:ev.shift?'1':'', work:ev.work===true?'1':(ev.work===false?'0':''), short:ev.short||''}}};
   if(ev.time){ const e=endOf(ev); o.start={dateTime:ev.date+'T'+ev.time+':00',timeZone:TZ}; o.end={dateTime:e.date+'T'+e.time+':00',timeZone:TZ} }
   else { o.start={date:ev.date}; o.end={date:addDays(ev.date,1)} }
   return o;
@@ -1427,6 +1496,7 @@ function fromGEvent(g, calId){
   if(shift && !p.shift && !isShiftTitle(finalTitle)) shift=false;
   const o={date,time,end,title:finalTitle,memo:cleanMemo(g.description),marks,color:color||cc.color||'sky',shift};
   if(work!==undefined) o.work=work;
+  if(p.mycale && p.short) o.short=p.short;
   return o;
 }
 function mergeEmojiMarks(marks,emojis){ const st=marks.filter(m=>m.t==='s'); return [...st, ...emojis.map(v=>({t:'e',v}))].slice(0,MAX_MARKS) }
@@ -1652,7 +1722,7 @@ $('ics-in').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) ret
 
 /* ============ Settings ============ */
 function bindSeg(id,key,conv){ $(id).addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; settings[key]=conv?conv(b.dataset.v):b.dataset.v; lsSet(K.settings,settings); applySettings(); renderCal() }) }
-bindSeg('set-theme','theme'); bindSeg('set-off','autoOff',v=>v!=='off'); bindSeg('set-chars','chars',v=>v!=='off'); bindSeg('set-week','week',Number); bindSeg('set-size','size');
+bindSeg('set-theme','theme'); bindSeg('set-off','autoOff',v=>v!=='off'); bindSeg('set-chars','chars',v=>v!=='off'); bindSeg('set-cell','cellMode'); bindSeg('set-week','week',Number); bindSeg('set-size','size');
 matchMedia('(prefers-color-scheme: light)').addEventListener && matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{ if(settings.theme==='auto') applySettings() });
 function renderStampManage(){
   const W=$('stamp-manage'); W.innerHTML='';
@@ -1734,7 +1804,7 @@ document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false})
 document.addEventListener('touchmove',e=>{ if(e.touches.length>1) e.preventDefault() },{passive:false});
 
 /* ============ 新しい版の確認 ============ */
-const APP_VERSION='2026-12-20-appicon';
+const APP_VERSION='2026-12-21-textcell';
 async function checkUpdate(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
