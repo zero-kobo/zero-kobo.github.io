@@ -52,7 +52,8 @@
           "path": "nisa-simulator/kodomo/",
           "desc": "子どもの年齢と毎月の積立額を入れると、12歳・15歳・18歳でいくらになるかを3パターンで試算します（2027年1月開始の制度に対応）。",
           "extra": [
-            "hayami/", "otoshidama/"
+            "hayami/",
+            "otoshidama/"
           ]
         },
         {
@@ -78,7 +79,8 @@
             "tashizan.html",
             "hikizan.html",
             "kuku.html",
-            "tokei.html", "fuyuyasumi.html",
+            "tokei.html",
+            "fuyuyasumi.html",
             "hiragana.html",
             "katakana.html",
             "about.html",
@@ -117,7 +119,8 @@
           "extra": [
             "shippai/",
             "shinsei/",
-            "kisekae-reject/", "uriage/",
+            "kisekae-reject/",
+            "uriage/",
             "50sets/"
           ]
         }
@@ -130,6 +133,11 @@
           "name": "マイカレ（アイコンが並ぶカレンダー）",
           "path": "mycale/",
           "desc": "予定に絵文字やかわいいイラストをいくつでも並べられる、自分専用のカレンダー。くり返し予定・祝日・写真メモつき。Googleカレンダーとも同期できます。"
+        },
+        {
+          "name": "勤務割メーカー（シフト表の自動作成）",
+          "path": "kinmuwari/",
+          "desc": "社員の希望を入れてボタンを押すと、1か月のシフト表を自動で作ります。必要人数や休日数、連勤もチェック。Excelに貼れる表やマクロで書き出せます。"
         },
         {
           "name": "抽選ツール",

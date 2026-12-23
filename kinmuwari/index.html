@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>勤務割メーカー｜シフト表を自動で作れる無料ツール（Excel貼り付け対応）</title>
+<meta name="description" content="社員の希望休を入れてボタンを押すと、1か月のシフト表（勤務割）を自動で作る無料ツール。必要人数・休日数・連勤・勤務の間隔をチェックし、Excelに貼れる表やマクロで書き出せます。登録不要、データは端末の中だけに保存。">
+<link rel="canonical" href="https://zero-kobo.github.io/kinmuwari/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="勤務割メーカー｜シフト表を自動で作れる無料ツール（Excel貼り付け対応）">
+<meta property="og:description" content="社員の希望休を入れてボタンを押すと、1か月のシフト表（勤務割）を自動で作る無料ツール。必要人数・休日数・連勤・勤務の間隔をチェックし、Excelに貼れる表やマクロで書き出せます。登録不要、データは端末の中だけに保存。">
+<meta property="og:url" content="https://zero-kobo.github.io/kinmuwari/">
+<meta property="og:image" content="https://zero-kobo.github.io/kinmuwari/ogp.png">
+<meta property="og:site_name" content="ちいさなツール工房">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="勤務割メーカー｜シフト表を自動で作れる無料ツール（Excel貼り付け対応）">
+<meta name="twitter:description" content="社員の希望休を入れてボタンを押すと、1か月のシフト表（勤務割）を自動で作る無料ツール。必要人数・休日数・連勤・勤務の間隔をチェックし、Excelに貼れる表やマクロで書き出せます。登録不要、データは端末の中だけに保存。">
+<meta name="twitter:image" content="https://zero-kobo.github.io/kinmuwari/ogp.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "勤務割メーカー", "url": "https://zero-kobo.github.io/kinmuwari/", "description": "社員の希望休を入れてボタンを押すと、1か月のシフト表（勤務割）を自動で作る無料ツール。必要人数・休日数・連勤・勤務の間隔をチェックし、Excelに貼れる表やマクロで書き出せます。登録不要、データは端末の中だけに保存。", "applicationCategory": "BusinessApplication", "operatingSystem": "Any (Web browser)", "inLanguage": "ja", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"}, "publisher": {"@type": "Organization", "name": "ちいさなツール工房", "url": "https://zero-kobo.github.io/"}}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e4f4f9);--card:light-dark(#fff,#0d3342);--line:light-dark(#a9cbd7,#2a5868);--sub:light-dark(#3d6270,#a3c6d2);--hot:light-dark(#d1105a,#ff5c99);--hotbg:#d1105a;--warn:light-dark(#ffe1ec,#5a1735)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;overflow-x:clip}
+main,.top{max-width:1240px;margin:auto;padding:0 16px}
+h1{font-size:32px;line-height:1.1;font-weight:900;margin:0}h2{font-size:22px;line-height:1.3;margin:28px 0 8px}h3{font-size:17px;margin:0 0 6px}p{margin:0 0 10px;max-width:44em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:6px 16px;border:1.5px solid var(--ink);background:transparent;border-radius:6px;font-weight:700;cursor:pointer}
+button.main{background:var(--hotbg);border-color:var(--hotbg);color:#fff}button:disabled{opacity:.45}
+input,select,textarea{min-height:44px;padding:6px 10px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);font-size:16px;width:100%}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--hotbg);flex:none}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.scroll{overflow-x:auto}.sub{color:var(--sub);font-size:14px}.card{background:var(--card);border-radius:10px;padding:16px;margin:12px 0}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><!-- Google tag (GA4) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-40QSGNSQEL"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-40QSGNSQEL");</script>
+</head><body>
+<style>
+.top{padding-top:20px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between}
+#ym{font-size:22px;font-weight:900;min-width:7.2em;text-align:center}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink);margin-top:14px}
+nav div{max-width:1240px;margin:auto;padding:0 8px;display:flex}
+nav button{flex:1;border:0;border-radius:0;padding:6px 2px;font-size:15px}nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+</style>
+<header class="top"><h1>勤務割メーカー</h1><div class="row"><button id="prev" aria-label="前の月">←</button><span id="ym"></span><button id="next" aria-label="次の月">→</button></div></header>
+<nav><div role="tablist"><button role="tab" data-t="tb">勤務表</button><button role="tab" data-t="im">取り込み</button><button role="tab" data-t="ex">書き出し</button><button role="tab" data-t="st">設定</button></div></nav>
+<main>
+<style>
+#grid{border-collapse:separate;border-spacing:0;background:var(--card);font-size:13px;line-height:1.2;min-width:100%}
+#grid th,#grid td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;text-align:center;white-space:nowrap}
+#grid thead th{padding:6px 4px;font-size:13px}
+#grid .d{position:sticky;left:0;z-index:1;background:var(--card);border-right:2px solid var(--ink)}
+#grid button{border:0;border-radius:0;width:100%;min-height:36px;padding:2px 5px;font-size:13px;font-weight:500;min-width:62px}
+#grid .d button{min-width:58px;font-weight:700}#grid .c button{color:#06222e}#grid .f button{color:#b00020;font-weight:900}
+#grid .ng button{box-shadow:inset 0 0 0 2.5px var(--hotbg)}#grid .n{min-width:34px;font-variant-numeric:tabular-nums}#grid .bad{background:var(--hotbg);color:#fff;font-weight:900}
+.sat{color:light-dark(#0b5cad,#8fc4ff)}.sun{color:var(--hot)}
+#issues{list-style:none;margin:0;padding:0}#issues li{border-top:1px solid var(--line);padding:8px 0}#issues button{border:0;padding:0;min-height:32px;font-weight:500;text-align:left}
+#sum{border-collapse:collapse;width:100%;font-size:14px}#sum th,#sum td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}#sum th:first-child,#sum td:first-child{text-align:left}#sum .bad{color:var(--hot);font-weight:900}
+</style>
+<section id="tb">
+<p id="sample" class="sub" style="margin-top:14px">架空の見本です。赤字が希望で、残りを自動で埋めています。<button id="clr0" style="min-height:32px;padding:0 10px;font-size:14px">見本を消して始める</button></p>
+<div class="row" style="margin:14px 0"><button class="main" id="go">自動で作る</button><button id="fill">空欄だけ埋める</button><button id="undo">元に戻す</button><button id="wipe">自動分を消す</button></div>
+<p id="stat" role="status" style="font-weight:700"></p>
+<div class="scroll"><table id="grid"></table></div>
+<p class="sub" style="margin-top:8px">赤字＝希望（自動作成でも動きません）。マスを押すと変更、日付を押すとその日の必要人数とメモを変更できます。</p>
+<h2>確認が必要なところ</h2><div class="card"><ul id="issues"></ul></div>
+<h2>社員ごとの集計</h2><div class="card scroll"><table id="sum"></table></div>
+</section>
+
+<section id="im" hidden>
+<p style="margin-top:20px">希望は「勤務表」のマスを押して1つずつ入れられます。まとめて入れたいときは、下の欄を使ってください。</p>
+<h2>貼り付けて取り込む</h2>
+<div class="card"><p>希望の文字、Excelからコピーした勤務表、バックアップの3種類を自動で見分けます。</p>
+<textarea id="imp" rows="9" aria-label="取り込む文字" placeholder="リーダー1: 2=法休, 9=法休, 17=休&#10;社員1: 10-12=有休, 20=早番"></textarea>
+<label class="chk"><input type="checkbox" id="impFix" checked>希望（赤字）として固定する</label>
+<label class="chk"><input type="checkbox" id="impClr">取り込む前に、この月の表を空にする</label>
+<div class="row"><button class="main" id="doImp">取り込む</button></div><p id="impMsg" role="status" style="margin-top:10px;font-weight:700;white-space:pre-wrap"></p>
+<p class="sub">Excelからは、先頭の社員の1日のマスから月末までを選んでコピーします（見出しと日付は含めません）。休みの種類を決めない希望は「休」と書きます。</p></div>
+</section>
+
+<section id="ex" hidden>
+<h2>会社の勤務割へ入れる</h2>
+<div class="card"><div class="row"><label style="flex:1 1 220px">表の向き<select id="dir"><option value="0">日付が縦・社員が横</option><option value="1">社員が縦・日付が横</option></select></label></div>
+<label class="chk"><input type="checkbox" id="red" checked>マクロで希望を赤字にする</label>
+<label class="chk"><input type="checkbox" id="onlyBlank">マクロは空いているマスにだけ書く</label></div>
+<div class="card"><h3>メールで送るなら：マクロ</h3><p>メール本文に貼って会社へ送れます。会社のExcelでAlt+F11 →「挿入」→「標準モジュール」に貼り、先頭の社員の1日のマスを選んでから実行します。</p><div class="row"><button class="main" id="cpVba">マクロをコピー</button></div><textarea id="vba" rows="8" readonly aria-label="マクロ" style="margin-top:10px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre"></textarea></div>
+<div class="card"><h3>同じパソコンで貼るなら：表</h3><p>先頭の社員の1日のマスを選んで貼り付けます。メールを通すと区切りが消えることがあるので、その場合はマクロを使ってください。</p><button id="cpTsv">表をコピー</button></div>
+<div class="card"><h3>バックアップ</h3><p>データはこの端末のブラウザにだけ保存されます。別の端末へ移すときは、コピーした文字を「取り込み」に貼ります。</p><button id="cpBak">バックアップをコピー</button></div>
+<p id="exMsg" role="status" style="font-weight:700"></p>
+</section>
+
+<style>
+.staff{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end}.staff label,.sh label{font-size:14px;display:block}
+.tog{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.tog button{padding:4px 10px;font-size:14px;border-color:var(--line);font-weight:500}.tog button[data-v="1"],.tog button[aria-pressed=true]{border-color:var(--ink)}.tog button[data-v="2"],.tog button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.sh{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end}@media(min-width:800px){.sh{grid-template-columns:repeat(8,minmax(0,1fr))}}.sh input{padding:6px}
+details{background:var(--card);border-radius:10px;margin:8px 0;padding:0 16px}summary{min-height:48px;padding:10px 0;font-weight:700;cursor:pointer}details[open]{padding-bottom:16px}
+dialog{border:0;border-radius:12px;background:var(--card);color:var(--ink);width:min(440px,94vw);max-height:88vh;padding:18px}dialog::backdrop{background:#06222ea6}
+#pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}#pick button{color:#06222e;padding:4px;border-color:#7fa3b0}
+</style>
+<section id="st" hidden>
+<h2>全体のルール</h2><div class="card staff" id="rules"></div>
+<h2>勤務時間と必要人数</h2><p class="sub">最少・最多は1日の人数です。日ごとの変更は、勤務表の日付を押して行います。自動で使わない記号は、最多を0にします。</p><div id="shifts"></div><button id="addSh">勤務時間を追加</button>
+<h2>社員</h2><p class="sub">勤務の記号を押すと「✕ 入らない → ○ 入れる → ◎ 優先」と切り替わります。</p><div class="card"><p>公休の日数を全員まとめて変更（曜日固定の人は除く）</p><div class="staff"><label>法定休日（日）<input id="allH" type="number" inputmode="numeric" min="0" max="31" value="5"></label><label>所定休日（日）<input id="allS" type="number" inputmode="numeric" min="0" max="31" value="5"></label><button id="allGo">全員に反映</button></div></div><div id="staff"></div><button id="addSt">社員を追加</button>
+<h2>休みの呼び方</h2><div class="card staff" id="offs"></div>
+<h2>初期化</h2><div class="card"><p>設定と全部の月を消して、見本の状態に戻します。元には戻せません。</p><button id="reset">初期化する</button></div>
+</section>
+</main>
+<style>#foot{max-width:1240px;margin:40px auto 0;padding:16px;border-top:2px solid var(--ink)}#foot details{margin:6px 0}#share a,#share button{display:inline-flex;align-items:center;min-height:44px;padding:6px 16px;border:1.5px solid var(--ink);border-radius:6px;font-weight:700;color:inherit;text-decoration:none}#foot a{color:inherit}</style>
+<footer id="foot">
+<h2 style="margin-top:8px">使い方</h2>
+<ol><li>「設定」で社員、勤務時間、必要人数、休日数を入れる</li><li>「勤務表」のマスを押して、希望を赤字で入れる</li><li>「自動で作る」を押し、確認が必要なところを直す</li><li>「書き出し」から、Excelに貼る表かマクロをコピーする</li></ol>
+<p class="sub">作った勤務割は、必ず内容を確認してからお使いください。</p>
+<div class="row" id="share"><a id="shX" target="_blank" rel="noopener">Xで共有</a><a id="shL" target="_blank" rel="noopener">LINEで送る</a><button id="shC">リンクをコピー</button></div>
+<p class="sub" style="margin-top:6px">共有されるのはこのページのURLだけで、入力した内容は含まれません。</p>
+<details><summary>運営者・お問い合わせ</summary><p>運営：ちいさなツール工房（<a href="https://zero-kobo.github.io/">ほかのツール一覧</a>）<br>不具合やご意見は、<a href="https://note.com/zero_kobo" target="_blank" rel="noopener">note</a>の記事のコメント欄で受け付けています。</p></details>
+<details><summary>プライバシー</summary><p>入力した社員名や勤務は、お使いのブラウザの中だけに保存され、運営者へ送信されることはありません。共用のパソコンでは、使い終わったら「設定」の「初期化する」で消してください。</p><p>アクセス解析にGoogle アナリティクス（Cookieを使用）、文字の表示にGoogle Fontsを利用しています。停止の方法などは<a href="/privacy.html">プライバシーポリシー</a>をご覧ください。このページに広告はありません。</p></details>
+<details><summary>免責事項</summary><p>自動作成とチェックは目安で、法令や就業規則への適合を保証するものではありません。マクロは元に戻せないので、実行前にファイルを保存してください。利用によって生じた損害について、運営者は責任を負いかねます。</p></details>
+<p class="sub">最終更新日：2026年12月23日<br>© ちいさなツール工房</p>
+</footer>
+<dialog id="dc"><h3 id="dcT"></h3><label class="chk"><input type="checkbox" id="dcF" checked>希望（赤字）として固定する</label><div id="pick"></div><div class="row"><button id="dcX">空欄にする</button><button id="dcC">閉じる</button></div></dialog>
+<dialog id="dd"><h3 id="ddT"></h3><label>メモ<input id="ddM" maxlength="20"></label><p class="sub" style="margin:10px 0 4px">この日だけの人数（空欄はいつもの設定）</p><div id="ddN"></div><div class="row" style="margin-top:12px"><button class="main" id="ddS">保存</button><button id="ddC">閉じる</button></div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i),W='日月火水木金土',KEY='kinmuwari-v1';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const clean=s=>String(s??'').normalize('NFKC').replace(/[\s,"':=;、。]/g,'').replace(/^[+\-@]+/,'').slice(0,12);
+const int=(v,a,b,z)=>{const n=parseInt(v,10);return isNaN(n)?z:Math.max(a,Math.min(b,n))};
+const E=(a,o)=>Object.fromEntries([...a.split(' ').map(x=>[x,2]),...(o?o.split(' ').map(x=>[x,1]):[])]);
+function base(){ // 見本（架空）
+  const t=new Date(),q=new Date(t.getFullYear(),t.getMonth()+1,1),y=q.getFullYear(),m=q.getMonth()+1;
+  const st=(id,n,lead,wd,el)=>({id,n,lead,wd,el,hou:4,sho:5,strict:false,cnt:true});
+  return {v:1,y,m,sample:y+'-'+m,rule:{rest:11,run:5,lead:1,tot:[3,3,3,3,3,3,3]},off:{hou:'法休',sho:'所休',paid:'有休',am:'前半休',pm:'後半休'},
+  shifts:[['早番','07:00','16:00','#8fd3a0',1,2],['日勤','09:00','18:00','#ffffff',0,2],['遅番','13:00','22:00','#8fd0dd',1,2]].map(([c,s,e,col,min,max])=>({c,s,e,b:60,col,min,max})),
+  staff:[st('a','リーダー1',true,[2],E('日勤 遅番','早番')),st('b','リーダー2',true,[4],E('早番 日勤','遅番')),st('c','社員1',false,[1],E('早番','日勤 遅番')),st('d','社員2',false,[3],E('遅番','早番 日勤')),st('e','社員3',false,[5],E('早番 日勤 遅番')),st('f','社員4',false,[0,6],E('早番 日勤','遅番'))],
+  cells:{},days:{}}
+}
+const SAMPLE=`リーダー1: 9=休, 20=早番
+リーダー2: 14=有休
+社員1: 6-7=休, 22=有休
+社員2: 17=休
+社員3: 11=早番, 25=休
+社員4: 3=休, 19=有休`;
+let S,hist=[],tab='tb',busy=false,first=false;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||S.v!==1){S=base();first=true}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const mk=()=>S.y+'-'+S.m,ND=()=>new Date(S.y,S.m,0).getDate(),dow=d=>new Date(S.y,S.m-1,d).getDay();
+const M=()=>S.cells[mk()]??={},cell=(s,d)=>M()[s.id]?.[d],val=c=>c?(c.r||c.c):'';
+const put=(s,d,c)=>{const o=M()[s.id]??={};if(c)o[d]=c;else delete o[d]};
+const push=()=>{hist.push(JSON.stringify([S.cells,S.days,S.sample]));if(hist.length>30)hist.shift()};
+const mins=t=>{const[a,b]=String(t).split(':');return a*60+(+b||0)};
+function info(c){
+  if(!c)return null;
+  if(c==='休')return{k:'any'};
+  for(const k in S.off)if(S.off[k]===c)return{k:k==='am'||k==='pm'?'half':k};
+  const i=S.shifts.findIndex(x=>x.c===c);
+  if(i>=0){const x=S.shifts[i],s=mins(x.s);let e=mins(x.e);if(e<=s)e+=1440;return{k:'work',i,s,e,b:x.b}}
+  return{k:'?'}
+}
+const isOff=x=>x&&(x.k==='hou'||x.k==='sho'||x.k==='any'),isW=x=>x&&(x.k==='work'||x.k==='half'||x.k==='?');
+const need=(d,x)=>S.days[mk()]?.[d]?.n?.[x.c]??[x.min,x.max],needT=d=>S.days[mk()]?.[d]?.t??S.rule.tot[dow(d)];
+function prevMonth(s){ // 前月末の勤務と連勤
+  const y=S.m===1?S.y-1:S.y,m=S.m===1?12:S.m-1,o=S.cells[y+'-'+m]?.[s.id]||{};let d=new Date(y,m,0).getDate(),run=0;
+  const last=info(val(o[d]));while(d>0&&isW(info(val(o[d])))){run++;d--}return{last,run}
+}
+const target=s=>{if(!s.strict)return s.hou+s.sho;let n=0;for(let d=1;d<=ND();d++)if(s.wd.includes(dow(d))&&info(val(cell(s,d)))?.k!=='paid')n++;return n};
+
+async function solve(onlyBlank){
+  if(busy)return;busy=true;push();$('stat').textContent='作成中です…';$('go').disabled=$('fill').disabled=true;
+  await new Promise(r=>setTimeout(r,30));
+  try{
+  const n=ND(),st=S.staff,sh=S.shifts,OFF={off:1},ns=st.length,nk=sh.length;
+  const SH=sh.map(x=>info(x.c));
+  const rows=st.map(s=>{
+    const a=[],free=[];let left=target(s);
+    for(let d=1;d<=n;d++){
+      const c=cell(s,d),x=c&&(c.f||onlyBlank)?info(val({c:c.c,r:onlyBlank?c.r:0})):null;
+      if(x){a[d]=isOff(x)?OFF:{w:isW(x)?1:0,i:x.k==='work'?x.i:-1,s:x.s,e:x.e};if(isOff(x))left--}
+      else if(s.strict&&s.wd.includes(dow(d))){a[d]=OFF;left--}
+      else{a[d]=null;free.push(d)}
+    }
+    return{s,a,free,left:s.strict?0:Math.max(0,Math.min(free.length,left)),pv:prevMonth(s),wd:new Set(s.wd)}
+  });
+  const D=[];for(let d=1;d<=n;d++)D[d]={need:sh.map(x=>need(d,x)),t:needT(d),w:dow(d)};
+  const obj=sh.map((x,i)=>({w:1,i,s:SH[i].s,e:SH[i].e}));
+  const opts=(r,d)=>{const o=obj.filter((x,i)=>r.s.el[sh[i].c]&&(!r.s.cnt||D[d].need[i][1]>0));return o.length?o:obj.filter((x,i)=>r.s.el[sh[i].c])};
+  rows.forEach(r=>{r.o=[];r.free.forEach(d=>r.o[d]=opts(r,d))});
+  const act=rows.filter(r=>r.free.length&&Object.values(r.s.el).some(v=>v));
+  act.forEach(r=>r.free=r.free.filter(d=>r.o[d].length));
+  const rest=S.rule.rest*60,mx=S.rule.run;
+  const rc=r=>{let c=0,run=r.pv.run,p=r.pv.last?.k==='work'?r.pv.last:null,wk=0,wl=0;const k=new Array(nk).fill(0);
+    for(let d=1;d<=n;d++){const x=r.a[d];
+      if(x?.w){run++;if(run>mx)c+=90;if(p&&x.s!=null&&x.s+1440-p.e<rest)c+=160;p=x.s!=null?x:null;
+        if(r.wd.has(D[d].w))c+=5;if(x.i>=0){k[x.i]++;if(r.s.el[sh[x.i].c]!==2)c+=3}}
+      else{run=0;p=null;if(x?.off)wk++}
+      wl++;if(D[d].w===6||d===n){if(wl===7&&!wk)c+=60;wk=0;wl=0}}
+    for(const v of k)c+=v*v*.25;return c};
+  const dc=d=>{let c=0,t=0,l=0;const k=new Array(nk).fill(0);
+    for(const r of rows){const x=r.a[d];if(!x?.w)continue;if(r.s.lead)l++;if(r.s.cnt&&x.i>=0){k[x.i]++;if(D[d].need[x.i][1]>0||x.i<0)t++}}
+    for(let i=0;i<nk;i++){const[a,b]=D[d].need[i];if(k[i]<a)c+=110*(a-k[i]);if(k[i]>b&&b>0)c+=50*(k[i]-b)}
+    if(t<D[d].t)c+=45*(D[d].t-t);if(l<S.rule.lead)c+=100*(S.rule.lead-l);return c+t*t*.8};
+  const rnd=a=>a[Math.random()*a.length|0];let best=Infinity,bestA=null;
+  for(let rs=0;rs<4;rs++){
+    for(const r of act){const f=[...r.free];for(let i=f.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[f[i],f[j]]=[f[j],f[i]]}
+      f.forEach((d,i)=>r.a[d]=i<r.left?OFF:rnd(r.o[d]))}
+    const RC=new Map(rows.map(r=>[r,rc(r)])),DC=[0];for(let d=1;d<=n;d++)DC[d]=dc(d);
+    let cur=[...RC.values()].reduce((a,b)=>a+b,0)+DC.reduce((a,b)=>a+b,0);const N=60000;
+    if(act.length)for(let it=0;it<N;it++){
+      if(it%6000===0)await new Promise(r=>setTimeout(r,0));
+      const T=50*Math.pow(.006,it/N),r=rnd(act);if(!r.free.length)continue;
+      const z=Math.random();let ch,d1=rnd(r.free),d2,r2;
+      if(z<.4){if(r.a[d1]===OFF)continue;ch=[[r,d1,rnd(r.o[d1])]]}
+      else if(z<.85){d2=rnd(r.free);const o1=r.a[d1]===OFF,o2=r.a[d2]===OFF;if(o1===o2)continue;
+        ch=o1?[[r,d1,rnd(r.o[d1])],[r,d2,OFF]]:[[r,d2,rnd(r.o[d2])],[r,d1,OFF]]}
+      else{r2=rnd(act);if(r2===r||!r2.o[d1]?.length||!r2.free.includes(d1))continue;const x=r.a[d1],y=r2.a[d1];
+        if(x===OFF||y===OFF||x===y||!r.o[d1].includes(y)||!r2.o[d1].includes(x))continue;ch=[[r,d1,y],[r2,d1,x]]}
+      const old=ch.map(([q,d])=>q.a[d]);ch.forEach(([q,d,x])=>q.a[d]=x);
+      const a1=rc(r),b1=dc(d1),b2=d2?dc(d2):0,a2=r2?rc(r2):0;
+      const dl=a1-RC.get(r)+b1-DC[d1]+(d2?b2-DC[d2]:0)+(r2?a2-RC.get(r2):0);
+      if(dl<=0||Math.random()<Math.exp(-dl/T)){cur+=dl;RC.set(r,a1);DC[d1]=b1;if(d2)DC[d2]=b2;if(r2)RC.set(r2,a2);
+        if(cur<best-1e-6&&it>N*.5){best=cur;bestA=rows.map(q=>q.a.slice())}}
+      else ch.forEach(([q,d],i)=>q.a[d]=old[i]);
+    }
+    if(!bestA){best=cur;bestA=rows.map(q=>q.a.slice())}
+  }
+  rows.forEach((r,ri)=>{const s=r.s,a=bestA[ri],un=[];let h=s.hou;
+    for(let d=1;d<=n;d++){const c=cell(s,d),keep=c&&(c.f||onlyBlank);
+      if(!keep)put(s,d,a[d]&&a[d]!==OFF&&a[d].i>=0?{c:sh[a[d].i].c}:null);
+      if(keep&&val(c)===S.off.hou&&!(c.c==='休'&&!onlyBlank))h--;
+      if(a[d]===OFF&&(!keep||(c.c==='休'&&(!onlyBlank||!c.r))))un.push(d)}
+    const hasH={};const wkOf=d=>Math.floor((d+new Date(S.y,S.m-1,1).getDay()-1)/7);
+    for(let d=1;d<=n;d++){const c=cell(s,d);if(c&&c.c===S.off.hou)hasH[wkOf(d)]=1}
+    const H=new Set();for(const d of un)if(h>0&&!hasH[wkOf(d)]){H.add(d);hasH[wkOf(d)]=1;h--}
+    for(const d of un)if(h>0&&!H.has(d)){H.add(d);h--}
+    for(const d of un){const code=H.has(d)?S.off.hou:S.off.sho,c=cell(s,d);if(c)c.r=code;else put(s,d,{c:code})}
+  });
+  }finally{busy=false;$('go').disabled=$('fill').disabled=false}
+  save();draw();
+}
+
+function tally(d){const k=S.shifts.map(()=>0);let t=0,l=0;for(const s of S.staff){const x=info(val(cell(s,d)));if(isW(x)&&s.lead)l++;if(s.cnt&&x?.k==='work'&&x.i>=0)k[x.i]++}
+  S.shifts.forEach((x,i)=>{if(shown(x)&&(need(d,x)[1]>0||x.max>0))t+=k[i]});return{k,t,l}}
+const shown=x=>x.max>0||Object.values(S.days[mk()]||{}).some(o=>o.n?.[x.c]?.[1]>0);
+function check(){
+  const n=ND(),I=[],ng=new Set(),rows=[],empt=[];let any=false;const lim=40*n/7;
+  S.staff.forEach(s=>{
+    const p=prevMonth(s);let run=p.run,mxr=0,prev=p.last,wk=0,wl=0,hrs=0;const q={hou:0,sho:0,any:0,paid:0,w:0,half:0,k:S.shifts.map(()=>0)};
+    const bad=(d,t)=>{ng.add(s.id+'-'+d);I.push({d,s:s.id,t})};let blank=[];
+    for(let d=1;d<=n;d++){const c=val(cell(s,d)),x=info(c);if(x)any=true;
+      if(!x)blank.push(d);else if(x.k==='?')bad(d,`${s.n} ${d}日：「${c}」は設定にない記号です`);
+      else if(x.k in q)q[x.k]++;
+      if(isW(x)){run++;q.w++;mxr=Math.max(mxr,run);if(run===S.rule.run+1)bad(d,`${s.n} ${d}日：${S.rule.run+1}連勤以上になっています`);
+        if(x.k==='work'){hrs+=(x.e-x.s-x.b)/60;if(x.i>=0)q.k[x.i]++;if(prev?.k==='work'&&x.s+1440-prev.e<S.rule.rest*60)bad(d,`${s.n} ${d}日：前日の勤務から${(x.s+1440-prev.e)/60}時間しか空いていません`)}else if(x.k==='half')hrs+=4}
+      else run=0;
+      prev=x;if(!isW(x)&&x)wk++;wl++;if(dow(d)===6||d===n){if(wl===7&&!wk&&!blank.some(b=>b>d-7))I.push({d,s:s.id,t:`${s.n} ${d-6}〜${d}日：この週に休みがありません`});wk=wl=0}}
+    if(blank.length&&blank.length<n)I.push({d:blank[0],s:s.id,t:`${s.n}：空欄が${blank.length}日あります（${blank.slice(0,8).join('・')}${blank.length>8?'…':''}日）`});
+    const T=target(s),o=q.hou+q.sho+q.any;
+    if(!blank.length){
+      if(o!==T)I.push({s:s.id,t:`${s.n}：公休が${o}日です（設定は${T}日）`});
+      else if(!s.strict&&!q.any&&q.hou!==s.hou)I.push({s:s.id,t:`${s.n}：公休は合計${o}日で合っていますが、${S.off.hou}${q.hou}・${S.off.sho}${q.sho}です（設定は${s.hou}・${s.sho}）`});
+      if(hrs>lim+.01)I.push({s:s.id,t:`${s.n}：勤務が${hrs.toFixed(1)}時間です（${n}日の月の目安 ${lim.toFixed(1)}時間を超過）`})}
+    rows.push({s,q,mxr,hrs,o,T,blank:blank.length});
+  });
+  const dayBad={};
+  if(any)for(let d=1;d<=n;d++){const t=tally(d);S.shifts.forEach((x,i)=>{const[a,b]=need(d,x);if(t.k[i]<a||(b>0&&t.k[i]>b)){(dayBad[d]??={})[i]=1;I.push({d,t:`${d}日（${W[dow(d)]}）：${x.c}が${t.k[i]}人です（${t.k[i]<a?'最少'+a:'最多'+b}人）`})}});
+    if(t.t<needT(d)){(dayBad[d]??={}).t=1;I.push({d,t:`${d}日（${W[dow(d)]}）：合計${t.t}人です（最少${needT(d)}人）`})}
+    if(t.l<S.rule.lead)I.push({d,t:`${d}日（${W[dow(d)]}）：責任者が${t.l}人です`})}
+  I.sort((a,b)=>(a.d||99)-(b.d||99));return{I,ng,rows,dayBad,any}
+}
+const color=c=>{const x=info(c);if(!x)return'transparent';if(x.k==='work')return x.i>=0?S.shifts[x.i].col:'#fff';return x.k==='paid'?'#ffd84a':x.k==='half'?'#ffefb0':'#d3dde1'};
+function draw(){
+  $('ym').textContent=S.y+'年'+S.m+'月';$('sample').hidden=!(S.sample&&S.sample===mk());$('undo').disabled=!hist.length;
+  const R=check(),cols=S.shifts.map((x,i)=>i).filter(i=>shown(S.shifts[i]));
+  $('stat').textContent=!R.any?'希望を入れて「自動で作る」を押してください。希望なしでも作れます。':R.I.length?`確認が必要なところが${R.I.length}件あります（下に一覧）`:'人数・休日数・連勤・勤務の間隔、すべて設定どおりです';
+  let h='<thead><tr><th class="d">日付</th>'+S.staff.map(s=>`<th>${esc(s.n)}<br><span class="sub" style="font-size:13px;font-weight:400">${s.wd.map(w=>W[w]).join('')||'－'}</span></th>`).join('')+cols.map(i=>`<th class="n">${esc(S.shifts[i].c)}</th>`).join('')+'<th class="n">計</th></tr></thead><tbody>';
+  for(let d=1;d<=ND();d++){const w=dow(d),t=tally(d),o=S.days[mk()]?.[d];
+    h+=`<tr><th class="d"><button data-day="${d}" class="${w===0?'sun':w===6?'sat':''}">${d}（${W[w]}）${o?'<br><span style="font-size:13px;font-weight:500">'+esc((o.memo||'人数変更').slice(0,5))+'</span>':''}</button></th>`;
+    S.staff.forEach((s,i)=>{const c=cell(s,d),v=val(c);h+=`<td class="${v?'c':''}${c?.f?' f':''}${R.ng.has(s.id+'-'+d)?' ng':''}"><button data-s="${i}" data-d="${d}" style="background:${esc(color(v))}" aria-label="${esc(s.n)} ${d}日 ${esc(v||'空欄')}">${esc(v)}</button></td>`});
+    h+=cols.map(i=>`<td class="n ${R.dayBad[d]?.[i]?'bad':''}">${t.k[i]}</td>`).join('')+`<td class="n ${R.dayBad[d]?.t?'bad':''}"><b>${t.t}</b></td></tr>`}
+  $('grid').innerHTML=h+'</tbody>';
+  $('issues').innerHTML=R.I.length?R.I.map(x=>`<li>${x.d?`<button data-go="${x.s?S.staff.findIndex(s=>s.id===x.s)+'-':'day-'}${x.d}">${esc(x.t)}</button>`:esc(x.t)}</li>`).join(''):`<li>${R.any?'ありません。':'まだ勤務が入っていません。'}</li>`;
+  $('sum').innerHTML='<thead><tr><th>社員</th><th>'+[S.off.hou,S.off.sho].map(esc).join('</th><th>')+'</th><th>公休計</th><th>'+esc(S.off.paid)+'</th><th>勤務日</th>'+cols.map(i=>`<th>${esc(S.shifts[i].c)}</th>`).join('')+'<th>最長連勤</th><th>時間</th></tr></thead><tbody>'+R.rows.map(({s,q,mxr,hrs,o,T,blank})=>`<tr><td>${esc(s.n)}</td><td>${q.hou}</td><td>${q.sho}</td><td class="${!blank&&o!==T?'bad':''}">${o}/${T}</td><td>${q.paid}</td><td>${q.w}</td>${cols.map(i=>`<td>${q.k[i]}</td>`).join('')}<td class="${mxr>S.rule.run?'bad':''}">${mxr}</td><td>${hrs.toFixed(1)}</td></tr>`).join('')+'</tbody>';
+  if(tab==='ex')drawEx();
+}
+
+/* 設定画面 */
+const inp=(l,p,v,x='')=>`<label>${l}<input data-p="${p}" value="${esc(v)}" ${x}></label>`,num='type="number" inputmode="numeric" min="0"';
+function drawSet(){
+  $('rules').innerHTML=inp('連勤の上限（日）','rule.run',S.rule.run,num)+inp('勤務の間隔（時間以上）','rule.rest',S.rule.rest,num)+inp('責任者の最少（人／日）','rule.lead',S.rule.lead,num)+[1,2,3,4,5,6,0].map(w=>inp(W[w]+'曜の合計最少（人）','rule.tot.'+w,S.rule.tot[w],num)).join('');
+  $('shifts').innerHTML=S.shifts.map((x,i)=>`<div class="card sh">${inp('記号',`shifts.${i}.c`,x.c)}${inp('開始',`shifts.${i}.s`,x.s,'type="time"')}${inp('終了',`shifts.${i}.e`,x.e,'type="time"')}${inp('休憩(分)',`shifts.${i}.b`,x.b,num)}${inp('最少',`shifts.${i}.min`,x.min,num)}${inp('最多',`shifts.${i}.max`,x.max,num)}${inp('色',`shifts.${i}.col`,x.col,'type="color"')}<button data-delsh="${i}" style="padding:4px">削除</button></div>`).join('');
+  const op=new Set([...document.querySelectorAll('#staff details[open]')].map(e=>e.dataset.id));
+  $('staff').innerHTML=S.staff.map((s,i)=>`<details data-id="${esc(s.id)}" ${op.has(s.id)?'open':''}><summary>${esc(s.n)}<span class="sub" style="font-weight:400">　公休${s.strict?'は曜日固定':s.hou+s.sho+'日'}・${s.wd.map(w=>W[w]).join('')||'曜日なし'}</span></summary>
+  <div class="staff">${inp('名前',`staff.${i}.n`,s.n)}${inp(esc(S.off.hou)+'（日）',`staff.${i}.hou`,s.hou,num)}${inp(esc(S.off.sho)+'（日）',`staff.${i}.sho`,s.sho,num)}</div>
+  <p style="margin:12px 0 0">休みにしたい曜日</p><div class="tog">${[1,2,3,4,5,6,0].map(w=>`<button data-wd="${i}-${w}" aria-pressed="${s.wd.includes(w)}">${W[w]}</button>`).join('')}</div>
+  <p style="margin:0">入る勤務</p><div class="tog">${S.shifts.map((x,k)=>`<button data-el="${i}-${k}" data-v="${s.el[x.c]||0}">${'✕○◎'[s.el[x.c]||0]} ${esc(x.c)}</button>`).join('')}</div>
+  <label class="chk"><input type="checkbox" data-c="staff.${i}.strict" ${s.strict?'checked':''}>選んだ曜日は必ず休み（日数は曜日から計算）</label>
+  <label class="chk"><input type="checkbox" data-c="staff.${i}.lead" ${s.lead?'checked':''}>責任者として数える</label>
+  <label class="chk"><input type="checkbox" data-c="staff.${i}.cnt" ${s.cnt?'checked':''}>日ごとの人数に入れる</label>
+  <div class="row"><button data-mv="${i}--1" ${i?'':'disabled'}>前へ</button><button data-mv="${i}-1" ${i<S.staff.length-1?'':'disabled'}>後ろへ</button><button data-delst="${i}">削除</button></div></details>`).join('');
+  $('offs').innerHTML=[['hou','法定休日'],['sho','所定休日'],['paid','有給休暇'],['am','午前の半休'],['pm','午後の半休']].map(([k,l])=>inp(l,'off.'+k,S.off[k])).join('');
+}
+const path=p=>{const a=p.split('.'),k=a.pop();return[a.reduce((o,x)=>o[x],S),k]};
+function rename(a,b){for(const m of Object.values(S.cells))for(const o of Object.values(m))for(const c of Object.values(o)){if(c.c===a)c.c=b;if(c.r===a)c.r=b}}
+$('st').addEventListener('change',e=>{
+  const t=e.target;if(t.dataset.c){const[o,k]=path(t.dataset.c);o[k]=t.checked}
+  else if(t.dataset.p){const[o,k]=path(t.dataset.p),old=o[k];
+    if(t.type==='number')o[k]=int(t.value,0,999,old);
+    else if(k==='c'||t.dataset.p.startsWith('off.')){const v=clean(t.value),used=[...S.shifts.map(x=>x.c),...Object.values(S.off),'休'];
+      if(v&&v!==old&&!used.includes(v)){o[k]=v;rename(old,v);if(k==='c'){S.staff.forEach(s=>{if(old in s.el){s.el[v]=s.el[old];delete s.el[old]}});for(const m of Object.values(S.days))for(const d of Object.values(m))if(d.n?.[old]){d.n[v]=d.n[old];delete d.n[old]}}hist=[]}}
+    else if(k==='n'){const v=t.value.replace(/[\s:：,\t]/g,'').slice(0,12);if(v&&!S.staff.some(s=>s.n===v))o[k]=v}
+    else if(t.value)o[k]=t.value;
+    if(k==='min'&&o.max<o.min)o.max=o.min;if(k==='max'&&o.min>o.max)o.min=o.max}
+  save();drawSet();draw()});
+let arm=null;const sure=b=>{if(arm===b){arm=null;return true}arm=b;const o=b.textContent;b.textContent='もう一度押すと実行';setTimeout(()=>{if(arm===b)arm=null;b.textContent=o},3000);return false};
+$('st').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+  if(D.wd){const[i,w]=D.wd.split('-').map(Number),a=S.staff[i].wd;a.includes(w)?a.splice(a.indexOf(w),1):a.push(w)}
+  else if(D.el){const[i,k]=D.el.split('-').map(Number),c=S.shifts[k].c,l=S.staff[i].el;l[c]=((l[c]||0)+1)%3}
+  else if(D.mv){const i=parseInt(D.mv),j=i+(D.mv.endsWith('--1')?-1:1);[S.staff[i],S.staff[j]]=[S.staff[j],S.staff[i]]}
+  else if(D.delst){if(!sure(b))return;S.staff.splice(D.delst,1)}
+  else if(D.delsh){if(!sure(b))return;S.shifts.splice(D.delsh,1)}
+  else if(b.id==='allGo'){for(const s of S.staff)if(!s.strict){s.hou=int($('allH').value,0,31,s.hou);s.sho=int($('allS').value,0,31,s.sho)}}
+  else if(b.id==='addSt'){let k=S.staff.length+1;while(S.staff.some(s=>s.n==='社員'+k))k++;S.staff.push({id:'x'+Date.now().toString(36),n:'社員'+k,lead:false,wd:[],el:Object.fromEntries(S.shifts.filter(x=>x.max).map(x=>[x.c,1])),hou:5,sho:5,strict:false,cnt:true})}
+  else if(b.id==='addSh'){let k=1;while(S.shifts.some(x=>x.c==='勤務'+k))k++;S.shifts.push({c:'勤務'+k,s:'10:00',e:'19:00',b:60,col:'#ffd9c2',min:0,max:1})}
+  else if(b.id==='reset'){if(!sure(b))return;S=base();hist=[];loadSample();show('tb');solve();return}
+  else return;save();drawSet();draw()});
+
+/* 勤務表の操作 */
+let cur=null;
+$('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)return;
+  if(b.dataset.day){const d=cur=+b.dataset.day,o=S.days[mk()]?.[d]||{};$('ddT').textContent=`${S.m}月${d}日（${W[dow(d)]}）`;$('ddM').value=o.memo||'';
+    $('ddN').innerHTML=S.shifts.map((x,i)=>`<div class="row" style="margin:6px 0;flex-wrap:nowrap"><span style="flex:1">${esc(x.c)}</span><input id="na${i}" ${num} aria-label="${esc(x.c)} 最少" placeholder="${x.min}" value="${o.n?.[x.c]?.[0]??''}" style="width:72px">〜<input id="nb${i}" ${num} aria-label="${esc(x.c)} 最多" placeholder="${x.max}" value="${o.n?.[x.c]?.[1]??''}" style="width:72px"></div>`).join('')+`<div class="row" style="margin:6px 0;flex-wrap:nowrap"><span style="flex:1">合計の最少</span><input id="nt" ${num} aria-label="合計の最少" placeholder="${S.rule.tot[dow(d)]}" value="${o.t??''}" style="width:72px"></div>`;$('dd').showModal();return}
+  const s=S.staff[b.dataset.s],d=+b.dataset.d,c=cell(s,d);cur=[s,d];$('dcT').textContent=`${s.n}　${S.m}月${d}日（${W[dow(d)]}）`;$('dcF').checked=c?!!c.f:true;
+  $('pick').innerHTML=[...S.shifts.map(x=>x.c),S.off.hou,S.off.sho,'休',S.off.paid,S.off.am,S.off.pm].map(v=>`<button data-v="${esc(v)}" style="background:${esc(color(v))}${v===val(c)?';outline:3px solid #d1105a':''}">${esc(v)}</button>`).join('');$('dc').showModal()});
+$('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;push();put(cur[0],cur[1],{c:b.dataset.v,...($('dcF').checked?{f:1}:{})});$('dc').close();save();draw()};
+$('dcX').onclick=()=>{push();put(cur[0],cur[1],null);$('dc').close();save();draw()};
+$('dcC').onclick=()=>{const c=cell(...cur);if(c&&!!c.f!==$('dcF').checked){push();if($('dcF').checked)c.f=1;else delete c.f;save();draw()}$('dc').close()};
+$('ddC').onclick=()=>$('dd').close();
+$('ddS').onclick=()=>{push();const o={},n={};S.shifts.forEach((x,i)=>{const a=$('na'+i).value,b=$('nb'+i).value;if(a!==''||b!==''){const p=int(a,0,99,Math.min(x.min,b===''?99:int(b,0,99,0)));n[x.c]=[p,Math.max(p,int(b,0,99,x.max))]}});
+  if(Object.keys(n).length)o.n=n;if($('ddM').value.trim())o.memo=$('ddM').value.trim();if($('nt').value!=='')o.t=int($('nt').value,0,99,0);
+  const m=S.days[mk()]??={};if(Object.keys(o).length)m[cur]=o;else delete m[cur];$('dd').close();save();draw()};
+$('issues').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;const[a,d]=b.dataset.go.split('-'),t=$('grid').querySelector(a==='day'?`[data-day="${d}"]`:`[data-s="${a}"][data-d="${d}"]`);t?.scrollIntoView({block:'center',inline:'center'});t?.focus({preventScroll:true})};
+$('go').onclick=()=>solve(false);$('fill').onclick=()=>solve(true);
+$('undo').onclick=()=>{if(!hist.length||busy)return;[S.cells,S.days,S.sample]=JSON.parse(hist.pop());save();draw()};
+$('wipe').onclick=()=>{if(busy)return;push();for(const o of Object.values(M()))for(const d in o){if(!o[d].f)delete o[d];else delete o[d].r}save();draw()};
+$('clr0').onclick=()=>{if(busy)return;push();S.cells[mk()]={};S.days[mk()]={};S.sample=false;save();draw()};
+const mv=k=>{if(busy)return;let m=S.m+k;if(m<1){m=12;S.y--}if(m>12){m=1;S.y++}S.m=m;save();draw()};$('prev').onclick=()=>mv(-1);$('next').onclick=()=>mv(1);
+
+/* 取り込み */
+function wishes(text,fix){ // 「名前: 日=記号, 日-日=記号」
+  let ok=0;const er=[];
+  for(const raw of text.normalize('NFKC').split(/\r?\n/)){const l=raw.trim().replace(/^[-*・]\s*/,'');if(!l||l.startsWith('```'))continue;
+    const m=/^(.+?)\s*:\s*(.*)$/.exec(l);if(!m){er.push('読めない行：'+l.slice(0,30));continue}
+    const nm=m[1].replace(/[\s*]/g,''),s=S.staff.find(s=>s.n.normalize('NFKC')===nm);if(!s){er.push('社員が見つかりません：'+nm);continue}
+    for(const t of m[2].split(/[,、;]/)){const q=t.trim();if(!q||q==='なし')continue;
+      const r=/^(\d+)日?(?:\s*[-~〜]\s*(\d+)日?)?\s*=\s*(.+)$/.exec(q),c=r&&clean(r[3]);
+      if(!r||!info(c)||info(c).k==='?'){er.push(`${nm}：「${q.slice(0,20)}」`);continue}
+      const a=+r[1],b=+(r[2]||a);if(a<1||b>ND()||a>b){er.push(`${nm}：「${q}」は日付が違います`);continue}
+      for(let d=a;d<=b;d++){put(s,d,{c,...(fix?{f:1}:{})});ok++}}}
+  return{ok,er}}
+function table(text,fix){let ok=0;const er=[],L=text.replace(/\r/g,'').replace(/\n+$/,'').split('\n').map(l=>l.split('\t'));
+  const tr=L.length<=S.staff.length&&L[0].length>=28,g=(i,d)=>clean(tr?L[i]?.[d-1]:L[d-1]?.[i]);
+  if(L.length!==(tr?S.staff.length:ND()))er.push(`行数が${L.length}行です（予定は${tr?S.staff.length:ND()}行）。ずれがないか確認してください`);
+  S.staff.forEach((s,i)=>{for(let d=1;d<=ND();d++){const c=g(i,d);if(!c)continue;if(info(c).k==='?')er.push(`${s.n} ${d}日：「${c}」は設定にない記号です`);put(s,d,{c,...(fix?{f:1}:{})});ok++}});return{ok,er}}
+$('doImp').onclick=()=>{const t=$('imp').value;if(!t.trim()||busy)return;
+  if(t.trim()[0]==='{'){try{const o=JSON.parse(t);if(o.v!==1||!Array.isArray(o.staff)||!Array.isArray(o.shifts)||!o.off||!o.rule||!o.cells)throw 0;S=o;S.days??={};hist=[];save();drawSet();draw();$('impMsg').textContent='バックアップを読み込みました'}catch(e){$('impMsg').textContent='バックアップとして読めませんでした。途中で切れていないか確認してください'}return}
+  push();if($('impClr').checked)S.cells[mk()]={};const fx=$('impFix').checked,r=t.includes('\t')?table(t,fx):wishes(t,fx);if(r.ok)S.sample=false;save();draw();
+  $('impMsg').textContent=`${S.y}年${S.m}月に${r.ok}マス取り込みました${r.er.length?`\n確認してください（${r.er.length}件）\n`+r.er.slice(0,12).join('\n'):''}`};
+/* 書き出し */
+const mat=()=>{const n=ND(),a=[];for(let d=1;d<=n;d++)a.push(S.staff.map(s=>({v:val(cell(s,d)),f:!!cell(s,d)?.f})));return $('dir').value==='1'?S.staff.map((s,i)=>a.map(r=>r[i])):a};
+const vba=()=>{const a=mat(),red=$('red').checked,ob=$('onlyBlank').checked;return `Sub KinmuwariPaste()
+' ${S.y}年${S.m}月の勤務割。先頭の社員の1日のマスを選んでから実行
+Dim a(1 To ${a.length}) As String, f(1 To ${a.length}) As String
+Dim v As Variant, i As Long, j As Long, n As Long, t As Range, c As Range
+${a.map((r,i)=>`a(${i+1}) = "${r.map(x=>x.v).join(',')}"${red?`: f(${i+1}) = "${r.map(x=>x.f?1:0).join('')}"`:''}`).join('\n')}
+Set t = ActiveCell
+If MsgBox("シート「" & ActiveSheet.Name & "」の " & t.Address(False, False) & " から ${a.length}行 x ${a[0]?.length||0}列に書き込みます。" & vbCrLf & "元に戻せないので、先に保存してください。続けますか？", vbYesNo + vbQuestion) <> vbYes Then Exit Sub
+For i = 1 To ${a.length}
+v = Split(a(i), ",")
+For j = 0 To UBound(v)
+Set c = t.Offset(i - 1, j)
+If v(j) <> "" Then
+${ob?'If CStr(c.Formula) = "" Then\n':''}c.Value = v(j): n = n + 1
+${red?'If Mid(f(i), j + 1, 1) = "1" Then c.Font.Color = RGB(192, 0, 0) Else c.Font.Color = RGB(0, 0, 0)\n':''}${ob?'End If\n':''}End If
+Next j
+Next i
+MsgBox n & "マスに書き込みました。"
+End Sub`};
+function drawEx(){$('vba').value=vba();const b=S.staff.length&&check();$('exMsg').textContent=b&&b.I.length?`確認が必要なところが${b.I.length}件残っています（勤務表の下に一覧）`:''}
+async function copy(b,t){const o=b.dataset.o??=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='コピーしました'}catch(e){const x=$('vba');if(b.id==='cpVba'){x.focus();x.select();b.textContent='選択しました。コピーしてください'}else{const d=document.createElement('textarea');d.value=t;d.rows=6;d.readOnly=true;b.after(d);d.focus();d.select();b.textContent='下の文字をコピーしてください'}}setTimeout(()=>b.textContent=o,2500)}
+const URL_='https://zero-kobo.github.io/kinmuwari/';$('shX').href='https://twitter.com/intent/tweet?text='+encodeURIComponent('シフト表を自動で作れる無料ツール「勤務割メーカー」')+'&url='+encodeURIComponent(URL_);$('shL').href='https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(URL_);$('shC').onclick=e=>copy(e.currentTarget,URL_);$('cpVba').onclick=e=>copy(e.currentTarget,vba());$('cpTsv').onclick=e=>copy(e.currentTarget,mat().map(r=>r.map(x=>x.v).join('\t')).join('\r\n'));$('cpBak').onclick=e=>copy(e.currentTarget,JSON.stringify(S));
+for(const i of['dir','red','onlyBlank'])$(i).onchange=drawEx;
+
+function show(t){tab=t;for(const b of document.querySelectorAll('nav [data-t]')){b.setAttribute('aria-selected',b.dataset.t===t);$(b.dataset.t).hidden=b.dataset.t!==t}if(t==='st')drawSet();if(t==='ex')drawEx()}
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('[data-t]');if(b){show(b.dataset.t);scrollTo(0,Math.min(scrollY,document.querySelector('nav').offsetTop))}};
+function loadSample(){wishes(SAMPLE,true)}
+show('tb');if(first){loadSample();draw();solve()}else draw();
+}
+</script></body></html>
