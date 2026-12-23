@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="マイカレ" />
 <meta name="theme-color" content="#0B0D12" />
 <title>マイカレ｜絵文字・イラストがいくつでも並ぶ無料カレンダー</title>
@@ -184,7 +184,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 /* ===== Sheets ===== */
 .overlay{position:fixed;inset:0;z-index:50;background:rgba(5,6,10,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;animation:fade .18s ease}
 @keyframes fade{from{opacity:0}}
-.sheet{width:100%;max-width:480px;max-height:94vh;overflow-y:auto;background:var(--sheet);border-radius:26px 26px 0 0;border:1px solid var(--line2);border-bottom:0;padding:8px 16px calc(24px + env(safe-area-inset-bottom));animation:up .26s cubic-bezier(.2,.9,.3,1.1);overscroll-behavior:contain}
+.sheet{width:100%;max-width:480px;max-height:min(94vh,calc(100vh - env(safe-area-inset-top) - var(--top-gap) - 8px));overflow-y:auto;background:var(--sheet);border-radius:26px 26px 0 0;border:1px solid var(--line2);border-bottom:0;padding:8px 16px calc(24px + env(safe-area-inset-bottom));animation:up .26s cubic-bezier(.2,.9,.3,1.1);overscroll-behavior:contain}
 @keyframes up{from{transform:translateY(40px);opacity:.4}}
 .grabber{width:40px;height:4px;border-radius:4px;background:var(--line2);margin:4px auto 10px}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;position:sticky;top:-8px;background:var(--sheet);padding:6px 0;z-index:2}
@@ -278,7 +278,7 @@ details.card[open] summary{margin-bottom:10px}
 .dialog h3{margin:0 0 6px;font-size:16px}
 .dialog p{margin:0 0 16px;font-size:13px;color:var(--text2);line-height:1.7}
 .dialog .btn{width:100%;margin-top:8px}
-.toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%);z-index:90;padding:11px 18px;border-radius:14px;background:var(--text);color:var(--bg);font-size:13px;font-weight:700;box-shadow:0 14px 30px -12px rgba(0,0,0,.6);animation:drop .25s ease;max-width:90vw;text-align:center}
+.toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top) + var(--top-gap));transform:translateX(-50%);z-index:90;padding:11px 18px;border-radius:14px;background:var(--text);color:var(--bg);font-size:13px;font-weight:700;box-shadow:0 14px 30px -12px rgba(0,0,0,.6);animation:drop .25s ease;max-width:90vw;text-align:center}
 @keyframes drop{from{transform:translate(-50%,-12px);opacity:0}}
 .lightbox{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:20px}
 .lightbox img{max-width:100%;max-height:86vh;border-radius:14px}
@@ -307,7 +307,9 @@ input,select,textarea{font-size:16px}
 /* ===== v4.1 : ナスカレ風レイアウト ===== */
 html,body{height:100%;overflow:hidden}
 #app{height:100vh;height:100dvh;min-height:0;display:flex;flex-direction:column;padding-bottom:0}
-.top{position:relative;flex-shrink:0;padding:calc(8px + env(safe-area-inset-top)) 10px 0;background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
+/* iOS 26以降はホーム画面アプリの上端にOSがぼかしを重ねるため、その分だけ中身を下げる（上の余白がない環境では0） */
+:root{--top-gap:min(env(safe-area-inset-top),24px)}
+.top{position:sticky;top:0;flex-shrink:0;padding:calc(8px + env(safe-area-inset-top) + var(--top-gap)) 10px 0;background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
 .hdr{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .month-nav{display:flex;align-items:center;gap:4px}
 .month-nav .arrow{width:34px;height:34px;border-radius:10px}
