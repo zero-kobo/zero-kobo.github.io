@@ -67,12 +67,12 @@
         {
           "name": "こどもドリルらんど",
           "path": "kids-drill/",
-          "desc": "たしざん・ひきざん・九九・とけい・ひらがな・カタカナの無料ドリル。プリントの印刷もできます。",
+          "desc": "たしざん・ひきざん・九九・とけい・ひらがな・カタカナの無料ドリル。冬休み用に、1日1枚のプリントをまとめて作れます。",
           "extra": [
             "tashizan.html",
             "hikizan.html",
             "kuku.html",
-            "tokei.html",
+            "tokei.html", "fuyuyasumi.html",
             "hiragana.html",
             "katakana.html",
             "about.html",
@@ -111,7 +111,7 @@
           "extra": [
             "shippai/",
             "shinsei/",
-            "kisekae-reject/",
+            "kisekae-reject/", "uriage/",
             "50sets/"
           ]
         }
