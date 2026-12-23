@@ -8,6 +8,7 @@
   };
   function nameOf(url) {
     var m = /a8mat=([0-9A-Z]+(?:\+|%2B)[0-9A-Z]+)/i.exec(url);
+    if (/601S2/i.test(url)) return 'yayoi_shiro'; // やよいの白色申告
     if (m) return A8[m[1].replace(/%2B/i, '+')] || 'a8_other';
     if (/hb\.afl\.rakuten\.co\.jp|a\.r10\.to/.test(url)) return 'rakuten';
     return '';
