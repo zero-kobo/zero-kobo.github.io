@@ -387,6 +387,13 @@ details.card ol{margin-top:10px}
 .ev-memo{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tag{font-size:9px;padding:1px 6px}
 .ev-photo{width:36px;height:36px;border-radius:8px}
+.ev-kind{position:relative;flex-shrink:0;align-self:center;min-width:46px;height:30px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;border:1px solid transparent}
+.ev-kind::after{content:'';position:absolute;inset:-8px -8px}
+.ev-kind.work{background:color-mix(in srgb,var(--sat) 16%,transparent);color:color-mix(in srgb,var(--sat) 75%,var(--text))}
+.ev-kind.priv{background:var(--surface);border-color:var(--line2);color:var(--text2)}
+.ev-kind:active{transform:scale(.94)}
+.kind-seg button{height:42px;font-size:14px}
+.kind-seg button.on{background:var(--accent);color:#fff}
 .day-bar{padding:6px 10px 6px 14px}
 .day-big{font-size:19px}
 .add-sq{width:38px;height:34px}
@@ -540,7 +547,10 @@ textarea.title-ta{height:auto;min-height:46px;padding:11px 13px;line-height:1.5;
       </div>
       <div class="note hidden" id="until-note" style="font-size:11px;color:var(--muted);margin-top:6px">右の日付までまとめて登録します</div>
     </div>
-    <label class="check" style="margin:-4px 0 8px"><input type="checkbox" id="f-work" />仕事の予定（イラストがないときはサメ、プライベートはうさぎ）</label>
+    <div class="field" id="work-field">
+      <input type="checkbox" id="f-work" class="hidden" />
+      <div class="seg kind-seg" id="work-seg" role="group" aria-label="仕事か私用か"><button type="button" data-v="1">💼 仕事</button><button type="button" data-v="0">🏠 私用</button></div>
+    </div>
     <label class="check" id="shift-wrap" style="margin:0 0 12px"><input type="checkbox" id="f-shift" />シフトとしてマスに大きく表示（例：タイトルを「8」「13」「休」「夜」に）</label>
     <label class="check hidden" id="series-wrap"><input type="checkbox" id="f-series" />このあとのくり返し予定にも同じ変更を反映</label>
 
@@ -910,7 +920,32 @@ function markNode(m, cls){
   n.textContent=m.v; return n;
 }
 const WORK_RE=/仕事|出勤|勤務|会議|ミーティング|打ち合わせ|打合せ|研修|出張|撤去|納品|締切|締め切り|面接|報告|業務|残業|商談|棚卸|売場|店舗|本部|会社|MTG/i;
-function isWork(ev){ if(ev.work===true) return true; if(ev.work===false) return false; if(ev.shift) return !isOffLabel(shiftLabel(ev)); if(ev.gcal && calCfg(ev.gcal).work) return true; return WORK_RE.test(ev.title||'') }
+function isWork(ev){ if(ev.work===true) return true; if(ev.work===false) return false; if(ev.shift) return !isOffLabel(shiftLabel(ev)); const w=learnedWork(ev.title); if(w!==undefined) return w; if(ev.gcal && calCfg(ev.gcal).work) return true; return WORK_RE.test(ev.title||'') }
+/* 仕事／私用をボタンで選んだ予定名を覚えておく（settings に入るのでバックアップにも含まれる） */
+function workKey(t){ const s=String(t||''); return (splitEmojis(s).text||s).normalize('NFKC').replace(/\s+/g,'').toLowerCase() }
+function learnedWork(t){ const m=settings.workNames; const k=workKey(t); return m && k && Object.prototype.hasOwnProperty.call(m,k) ? m[k] : undefined }
+function guessWork(t){ const w=learnedWork(t); return w!==undefined ? w : WORK_RE.test(t||'') }
+function learnWork(title,v){
+  const k=workKey(title); if(!k) return;
+  settings.workNames={...(settings.workNames||{}),[k]:v}; lsSet(K.settings,settings);
+  // 個別に固定してある予定だけ書きかえる（それ以外は名前の記憶で決まるので、Googleへ送り直さない）
+  events.forEach(x=>{ if(!x.shift && typeof x.work==='boolean' && x.work!==v && workKey(x.title)===k){ x.work=v; touch(x) } });
+}
+/* 戻り値：'all'＝同じ名前すべて ／ 'one'＝この予定だけ ／ null＝取り消し */
+async function askSameName(ev,v){
+  const k=workKey(ev.title); const n=events.filter(x=>x!==ev && !x.shift && workKey(x.title)===k && isWork(x)!==v).length;
+  if(!n) return 'all';
+  const name=v?'仕事':'私用';
+  return ask('「'+name+'」に変える','「'+ev.title+'」はほかに'+n+'件あります。同じ名前の予定も全部「'+name+'」にしますか？',[{label:'全部変える（次からも同じ）',v:'all',cls:'primary'},{label:'この予定だけ',v:'one'}]);
+}
+async function toggleWork(ev){
+  const v=!isWork(ev); const how=await askSameName(ev,v); if(!how) return;
+  if(how==='all') learnWork(ev.title,v); else { ev.work=v; touch(ev) }
+  saveEvents();
+  const a=$('day-scroll').scrollTop, b=$('view-list').scrollTop;
+  refresh(); $('day-scroll').scrollTop=a; $('view-list').scrollTop=b;
+  toast((v?'💼 仕事':'🏠 私用')+'にしました'); autoSyncSoon();
+}
 function letterNode(ev, cls, noChar){
   if(settings.chars!==false && !noChar){
     const src=charFor(ev.date||'2026-01-01', !isWork(ev));
@@ -1082,7 +1117,7 @@ function shiftMonth(n){ viewM+=n; while(viewM<0){viewM+=12;viewY--} while(viewM>
 
 function evCard(ev, opts){
   opts=opts||{};
-  const b=el('button','ev'); b.type='button'; b.style.setProperty('--c',colorHex(ev.color));
+  const b=el('div','ev'); b.setAttribute('role','button'); b.tabIndex=0; b.style.setProperty('--c',colorHex(ev.color));
   const ic=el('div','ev-icons'+((ev.marks||[]).length>1?' multi':''));
   if(ev.marks && ev.marks.length){ ev.marks.forEach(m=>{ ic.appendChild(markNode(m,'ev-icon')) }) }
   else ic.appendChild(letterNode(ev,'ev-icon'));
@@ -1096,8 +1131,14 @@ function evCard(ev, opts){
   body.appendChild(el('div','ev-title',ev.title));
   const memo=cleanMemo(ev.memo); if(memo) body.appendChild(el('div','ev-memo',memo.replace(/\s*\n\s*/g,' ／ ')));
   b.appendChild(body);
-  if(ev.photoId){ getBlob(ev.photoId).then(src=>{ if(!src) return; const im=el('img','ev-photo'); im.src=src; im.alt=''; im.addEventListener('click',e=>{e.stopPropagation(); lightbox(src)}); b.appendChild(im) }) }
+  if(ev.photoId){ getBlob(ev.photoId).then(src=>{ if(!src) return; const im=el('img','ev-photo'); im.src=src; im.alt=''; im.addEventListener('click',e=>{e.stopPropagation(); lightbox(src)}); b.insertBefore(im,b.querySelector('.ev-kind')) }) }
+  if(!ev.shift){
+    const w=isWork(ev); const t=el('button','ev-kind '+(w?'work':'priv'),w?'仕事':'私用'); t.type='button';
+    t.setAttribute('aria-label',(w?'仕事':'私用')+'の予定。押すと'+(w?'私用':'仕事')+'に変わります');
+    t.addEventListener('click',e=>{e.stopPropagation(); toggleWork(ev)}); b.appendChild(t);
+  }
   b.addEventListener('click',()=>openEditor(ev));
+  b.addEventListener('keydown',e=>{ if(e.target===b && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); openEditor(ev) } });
   return b;
 }
 function renderDay(){
@@ -1156,7 +1197,7 @@ function openEditor(ev, dateStr){
   $('f-time').value = ev?(ev.time||''):''; $('f-end').value = ev?(ev.end||''):'';
   $('f-memo').value = ev?(ev.memo||''):'';
   $('f-shift').checked = !!(ev&&ev.shift);
-  $('f-work').checked = ev ? isWork(ev) : false;
+  setWorkSeg(ev ? isWork(ev) : false);
   $('f-short').value = ev&&ev.short ? ev.short : '';
   updShortPh();
   $('f-repeat').value=''; $('f-until').value=addMonths($('f-date').value,3); $('f-until').classList.add('hidden'); $('until-note').classList.add('hidden');
@@ -1239,8 +1280,10 @@ $('emoji-add').addEventListener('click',()=>{
 });
 $('emoji-text').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); $('emoji-add').click()}});
 function growTitle(){ const t=$('f-title'); if(/\n/.test(t.value)) t.value=t.value.replace(/\n+/g,' '); t.style.height='auto'; t.style.height=(t.scrollHeight+2)+'px' }
-$('f-title').addEventListener('input',()=>{ growTitle(); renderSuggest(); if(!ed.editing && !ed.workTouched) $('f-work').checked=WORK_RE.test($('f-title').value) });
-$('f-work').addEventListener('change',()=>{ ed.workTouched=true });
+$('f-title').addEventListener('input',()=>{ growTitle(); renderSuggest(); if(!ed.editing && !ed.workTouched) setWorkSeg(guessWork($('f-title').value)) });
+function setWorkSeg(v){ $('f-work').checked=!!v; $('work-seg').querySelectorAll('button').forEach(b=>{ const on=(b.dataset.v==='1')===!!v; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on) }); $('work-field').classList.toggle('hidden',$('f-shift').checked) }
+$('work-seg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; ed.workTouched=true; setWorkSeg(b.dataset.v==='1') });
+$('f-shift').addEventListener('change',()=>setWorkSeg($('f-work').checked));
 function updShortPh(){ $('f-short').placeholder='自動：'+shortLabel({title:$('f-title').value||'予定'}) }
 $('f-title').addEventListener('input',updShortPh);
 $('f-repeat').addEventListener('change',()=>{const on=!!$('f-repeat').value; $('f-until').classList.toggle('hidden',!on); $('until-note').classList.toggle('hidden',!on)});
@@ -1268,8 +1311,9 @@ $('ed-form').addEventListener('submit',async e=>{
   let marks=ed.marks.slice();
   if(!marks.length){ const hit=matchStamps(title)[0]; if(hit) marks=[{t:'s',v:hit.id}] }
   const shortV=graphemes($('f-short').value.trim()).slice(0,4).join('');
-  const base={short:shortV, shift:$('f-shift').checked, work:$('f-work').checked, title, date, time:$('f-time').value, end:$('f-time').value?$('f-end').value:'', memo:$('f-memo').value.trim(), marks, color:ed.color};
-  const ev0=ed.editing;
+  const base={short:shortV, shift:$('f-shift').checked, work:$('f-shift').checked?undefined:$('f-work').checked, title, date, time:$('f-time').value, end:$('f-time').value?$('f-end').value:'', memo:$('f-memo').value.trim(), marks, color:ed.color};
+  const ev0=ed.editing; const askKind=!!ed.workTouched && !base.shift && !(ev0 && isWork(ev0)===base.work && workKey(ev0.title)===workKey(title));
+  let saved=ev0;
   let photoId = ev0 ? ev0.photoId : null;
   if(ed.photoChanged){ if(photoId) delBlob(photoId); photoId=null; if(ed.photo){ photoId='ph-'+Date.now(); await putBlob(photoId,ed.photo) } }
   else if(!ev0 && ed.photo){ photoId='ph-'+Date.now(); await putBlob(photoId,ed.photo) }
@@ -1292,12 +1336,14 @@ $('ed-form').addEventListener('submit',async e=>{
     }
     const sid = dates.length>1 ? uid('sr') : null;
     dates.forEach((d,i)=>events.push({id:uid(),...base, date:d, marks:base.marks.map(m=>({...m})), photoId: i===0?photoId:null, seriesId:sid, updatedAt:Date.now()}));
+    saved=events[events.length-1];
     toast(dates.length>1 ? dates.length+'件まとめて追加しました' : '追加しました');
   }
   pushRecent(marks);
   saveEvents();
   selDate=date; const d=parseYmd(date); viewY=d.getFullYear(); viewM=d.getMonth();
   closeSheet('ed'); refresh(); autoSyncSoon();
+  if(askKind && await askSameName(saved,base.work)==='all'){ learnWork(title,base.work); saveEvents(); refresh(); autoSyncSoon() }
 });
 $('ed-del').addEventListener('click',async()=>{
   const ev=ed.editing; if(!ev) return;
@@ -1313,7 +1359,7 @@ $('ed-dup').addEventListener('click',()=>{
   const copy={...ev, id:uid(), gid:null, gUpdated:null, seriesId:null, photoId:null, marks:(ev.marks||[]).map(m=>({...m})), date:addDays(ev.date,7), updatedAt:Date.now()};
   closeSheet('ed');
   openEditor(null, copy.date);
-  $('f-title').value=copy.title; $('f-shift').checked=!!copy.shift; $('f-short').value=copy.short||''; updShortPh(); $('f-time').value=copy.time||''; $('f-end').value=copy.end||''; $('f-memo').value=copy.memo||'';
+  $('f-title').value=copy.title; $('f-shift').checked=!!copy.shift; setWorkSeg(isWork(ev)); $('f-short').value=copy.short||''; updShortPh(); $('f-time').value=copy.time||''; $('f-end').value=copy.end||''; $('f-memo').value=copy.memo||'';
   ed.marks=copy.marks; ed.color=copy.color; renderPicked(); renderPalette(); renderColors(); renderSuggest();
   $('ed-title').textContent='予定を複製（日付を選んで保存）';
 });
