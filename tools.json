@@ -46,7 +46,7 @@
           "path": "nisa-simulator/kodomo/",
           "desc": "子どもの年齢と毎月の積立額を入れると、12歳・15歳・18歳でいくらになるかを3パターンで試算します（2027年1月開始の制度に対応）。",
           "extra": [
-            "hayami/"
+            "hayami/", "otoshidama/"
           ]
         },
         {
