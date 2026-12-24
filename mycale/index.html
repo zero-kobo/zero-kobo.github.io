@@ -423,6 +423,12 @@ textarea.title-ta{height:auto;min-height:46px;padding:11px 13px;line-height:1.5;
 .txs.solo{display:flex;padding:0 1px}
 .txs.solo .tx{width:100%;height:var(--soloh,38px);border-radius:8px}
 .txs.solo .tx-t,.txs.solo .tx-t.one{font-size:var(--solof,16px);line-height:1.06;letter-spacing:-.02em}
+.txs.quad{grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 2px;padding:0 1px;margin-top:2px;justify-content:stretch}
+.txs.quad .tx{width:auto}
+.txs.quad .tx-t{font-size:calc(var(--tile,21px)*.45);line-height:1.04}
+.txs.quad .tx-t.w2{font-size:min(calc(var(--tile,21px)*.6),12px)}
+.marks.quad{grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 2px;padding:0 1px;margin-top:2px;justify-content:stretch}
+.marks.quad .mk{width:auto;height:var(--tile,21px);font-size:calc(var(--tile,21px)*.78)}
 .txs.duo{gap:2px}
 .txs.duo .tx{flex:1;min-width:0;width:auto}
 .txs.duo .tx-t,.txs.duo .tx-t.one{font-size:var(--duof,11px);letter-spacing:-.05em}
@@ -1017,10 +1023,9 @@ function renderCal(dir){
       const shiftRoom=0; // シフトは右上に小さく出すので、下の場所は使わない
       if(settings.cellMode!=='icon' && nonShift.length){
         // 文字表示：4文字までの名前を、うすいイラストの上に書く
-        const rowsFit=Math.max(1,Math.floor((rowH-23)/(tileH+1)));
-        const cap=rowsFit*2;
+        const cap=4; // 4件までは全部見せる。5件以上は3件＋「+残り」
         const show=nonShift.length>cap ? cap-1 : nonShift.length;
-        const box=el('div','txs'+(nonShift.length===1?' solo':nonShift.length===2?' solo duo':'')); // 1〜2件の日はマスいっぱいに
+        const box=el('div','txs'+(nonShift.length===1?' solo':nonShift.length===2?' solo duo':' quad')); // 1〜2件の日はマスいっぱいに
         nonShift.slice(0,show).forEach(ev=>box.appendChild(textTile(ev,shortLabel(ev))));
         if(nonShift.length>show){ box.appendChild(el('div','tx tx-more','+'+(nonShift.length-show))) }
         c.appendChild(box);
@@ -1030,9 +1035,9 @@ function renderCal(dir){
         const r2=Math.max(1,Math.floor((room+2)/23)), r3=Math.max(1,Math.floor((room+2)/16));
         const cols = items.length<=2*r2 ? 'c2' : 'c3';
         const cap = cols==='c2' ? 2*r2 : 3*r3;
-        const show = items.length>cap ? cap-1 : items.length;
-        const solo=items.length<=2;
-        const w=el('div','marks '+(solo?'solo n'+items.length:cols));
+        const show = items.length>4 && items.length>cap ? cap-1 : items.length;
+        const solo=items.length<=2, quad=!solo && items.length<=4;
+        const w=el('div','marks '+(solo?'solo n'+items.length:quad?'quad':cols));
         items.slice(0,show).forEach(it=>{
           const n = it.m ? markNode(it.m,'mk') : letterNode(it.ev,'mk');
           n.style.background=''; n.classList.add(kindCls(it.ev));
@@ -1054,13 +1059,13 @@ function renderCal(dir){
 function fitRows(rows){
   const top=document.querySelector('.top').offsetHeight;
   const bar=document.querySelector('.day-bar').offsetHeight||54;
-  const minList = settings.size==='b' ? 170 : (rows>5 ? 190 : 250); // 6週ある月は、下の欄をゆずってマスを確保
+  const minList = settings.size==='b' ? 130 : (rows>5 ? 150 : 170); // マスの文字を大きくするため、下の欄は予定2〜3件ぶん
   const avail=window.innerHeight - top - bar - minList - 84;
-  const h=Math.max(54, Math.min(settings.size==='b'?92:76, Math.floor(avail/rows)));
+  const h=Math.max(window.innerHeight<700?54:60, Math.min(settings.size==='b'?92:76, Math.floor(avail/rows)));
   $('grid').style.setProperty('--rowh',h+'px'); rowH=h;
   const cw=($('grid').clientWidth||window.innerWidth)/7;
   // 横2つ×縦2段＝4件が入る大きさにする
-  tileH=Math.max(18,Math.min(Math.floor((cw-5)/2), Math.floor((h-26)/2)));
+  tileH=Math.max(14,Math.min(Math.floor((cw-5)/2), Math.floor((h-26)/2)));
   $('grid').style.setProperty('--tile',tileH+'px');
   // 予定が1件だけの日の大きさ（文字は2文字×2行が入る大きさ）
   const sh=h-28, sw=Math.floor(cw-7);
@@ -1110,7 +1115,7 @@ function textTile(ev,lab){
   const t=el('div','tx '+kindCls(ev)); // 背景は 仕事＝青／私用＝ピンク
   const g=graphemes(lab);
   const txt=el('span','tx-t', g.length<=2 ? lab : g.slice(0,2).join('')+'\n'+g.slice(2,4).join(''));
-  if(g.length<=1) txt.classList.add('one');
+  if(g.length<=1) txt.classList.add('one'); else if(g.length===2) txt.classList.add('w2');
   t.appendChild(txt);
   return t;
 }
