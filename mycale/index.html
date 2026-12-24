@@ -423,6 +423,8 @@ textarea.title-ta{height:auto;min-height:46px;padding:11px 13px;line-height:1.5;
 .txs.solo{display:flex;padding:0 1px}
 .txs.solo .tx{width:100%;height:var(--soloh,38px);border-radius:8px}
 .txs.solo .tx-t,.txs.solo .tx-t.one{font-size:var(--solof,16px);line-height:1.06;letter-spacing:-.02em}
+.marks.sm{grid-template-columns:repeat(2,var(--tile,21px));gap:1px;margin-top:3px}
+.marks.sm .mk{width:var(--tile,21px);height:var(--tile,21px);font-size:calc(var(--tile,21px)*.72)}
 .txs.quad{grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 2px;padding:0 1px;margin-top:2px;justify-content:stretch}
 .txs.quad .tx{width:auto}
 .txs.quad .tx-t{font-size:calc(var(--tile,21px)*.45);line-height:1.04}
@@ -686,6 +688,7 @@ textarea.title-ta{height:auto;min-height:46px;padding:11px 13px;line-height:1.5;
       <div class="set-row"><span>テーマ</span><div class="seg" id="set-theme"><button data-v="dark">ダーク</button><button data-v="light">ライト</button><button data-v="auto">自動</button></div></div>
       <div class="set-row"><span>週のはじまり</span><div class="seg" id="set-week"><button data-v="0">日曜</button><button data-v="1">月曜</button></div></div>
       <div class="set-row"><span>マスの表示</span><div class="seg" id="set-cell"><button data-v="text">文字</button><button data-v="icon">絵文字</button></div></div>
+      <div class="set-row"><span>文字の大きさ</span><div class="seg" id="set-big"><button data-v="off">標準</button><button data-v="on">でか文字</button></div></div>
       <div class="set-row"><span>イラストなしの予定</span><div class="seg" id="set-chars"><button data-v="on">サメ・うさぎ</button><button data-v="off">頭文字</button></div></div>
       <div class="set-row"><span>シフトがない日を「休」に</span><div class="seg" id="set-off"><button data-v="on">表示する</button><button data-v="off">しない</button></div></div>
       <div class="set-row" style="margin-bottom:0"><span>マスの高さ</span><div class="seg" id="set-size"><button data-v="n">標準</button><button data-v="b">広め</button></div></div>
@@ -978,7 +981,7 @@ function applySettings(){
   document.querySelector('meta[name=theme-color]').content = th==='light'?'#F2F0EB':'#0B0D12';
   const wd=$('weekdays'); wd.innerHTML='';
   for(let i=0;i<7;i++){const d=(i+settings.week)%7; const c=el('div',d===0?'sun':d===6?'sat':'',DOW_EN[d]); wd.appendChild(c)}
-  [['set-theme',settings.theme],['set-week',String(settings.week)],['set-size',settings.size],['set-off',settings.autoOff===false?'off':'on'],['set-chars',settings.chars===false?'off':'on'],['set-cell',settings.cellMode==='icon'?'icon':'text']].forEach(([id,v])=>$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)));
+  [['set-theme',settings.theme],['set-week',String(settings.week)],['set-size',settings.size],['set-off',settings.autoOff===false?'off':'on'],['set-chars',settings.chars===false?'off':'on'],['set-big',settings.bigText?'on':'off'],['set-cell',settings.cellMode==='icon'?'icon':'text']].forEach(([id,v])=>$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)));
 }
 function renderCal(dir){
   $('m-num').textContent=viewM+1; $('m-en').textContent=MONTH_EN[viewM]; $('m-year').textContent=viewY;
@@ -1025,7 +1028,7 @@ function renderCal(dir){
         // 文字表示：4文字までの名前を、うすいイラストの上に書く
         const cap=4; // 4件までは全部見せる。5件以上は3件＋「+残り」
         const show=nonShift.length>cap ? cap-1 : nonShift.length;
-        const box=el('div','txs'+(nonShift.length===1?' solo':nonShift.length===2?' solo duo':' quad')); // 1〜2件の日はマスいっぱいに
+        const box=el('div','txs'+(!settings.bigText?'':nonShift.length===1?' solo':nonShift.length===2?' solo duo':' quad')); // でか文字：1〜2件の日はマスいっぱいに
         nonShift.slice(0,show).forEach(ev=>box.appendChild(textTile(ev,shortLabel(ev))));
         if(nonShift.length>show){ box.appendChild(el('div','tx tx-more','+'+(nonShift.length-show))) }
         c.appendChild(box);
@@ -1036,8 +1039,8 @@ function renderCal(dir){
         const cols = items.length<=2*r2 ? 'c2' : 'c3';
         const cap = cols==='c2' ? 2*r2 : 3*r3;
         const show = items.length>4 && items.length>cap ? cap-1 : items.length;
-        const solo=items.length<=2, quad=!solo && items.length<=4;
-        const w=el('div','marks '+(solo?'solo n'+items.length:quad?'quad':cols));
+        const solo=!!settings.bigText && items.length<=2, quad=!solo && items.length<=4;
+        const w=el('div','marks '+(solo?'solo n'+items.length:quad?(settings.bigText?'quad':'c2 sm'):cols));
         items.slice(0,show).forEach(it=>{
           const n = it.m ? markNode(it.m,'mk') : letterNode(it.ev,'mk');
           n.style.background=''; n.classList.add(kindCls(it.ev));
@@ -1059,7 +1062,8 @@ function renderCal(dir){
 function fitRows(rows){
   const top=document.querySelector('.top').offsetHeight;
   const bar=document.querySelector('.day-bar').offsetHeight||54;
-  const minList = settings.size==='b' ? 130 : (rows>5 ? 150 : 170); // マスの文字を大きくするため、下の欄は予定2〜3件ぶん
+  const bigT=!!settings.bigText; // でか文字モード（ふだんは小さい四角）
+  const minList = bigT ? (settings.size==='b' ? 130 : (rows>5 ? 150 : 170)) : (settings.size==='b' ? 170 : (rows>5 ? 190 : 215));
   const avail=window.innerHeight - top - bar - minList - 84;
   const h=Math.max(window.innerHeight<700?54:60, Math.min(settings.size==='b'?92:76, Math.floor(avail/rows)));
   $('grid').style.setProperty('--rowh',h+'px'); rowH=h;
@@ -1823,7 +1827,7 @@ $('ics-in').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) ret
 
 /* ============ Settings ============ */
 function bindSeg(id,key,conv){ $(id).addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; settings[key]=conv?conv(b.dataset.v):b.dataset.v; lsSet(K.settings,settings); applySettings(); renderCal() }) }
-bindSeg('set-theme','theme'); bindSeg('set-off','autoOff',v=>v!=='off'); bindSeg('set-chars','chars',v=>v!=='off'); bindSeg('set-cell','cellMode'); bindSeg('set-week','week',Number); bindSeg('set-size','size');
+bindSeg('set-theme','theme'); bindSeg('set-off','autoOff',v=>v!=='off'); bindSeg('set-chars','chars',v=>v!=='off'); bindSeg('set-cell','cellMode'); bindSeg('set-big','bigText',v=>v==='on'); bindSeg('set-week','week',Number); bindSeg('set-size','size');
 matchMedia('(prefers-color-scheme: light)').addEventListener && matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{ if(settings.theme==='auto') applySettings() });
 function renderStampManage(){
   const W=$('stamp-manage'); W.innerHTML='';
