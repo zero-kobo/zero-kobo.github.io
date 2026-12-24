@@ -416,8 +416,8 @@ textarea.title-ta{height:auto;min-height:46px;padding:11px 13px;line-height:1.5;
 .cal-opts{flex-wrap:wrap}
 .txs{display:grid;grid-template-columns:repeat(2,var(--tile,23px));grid-auto-rows:var(--tile,23px);gap:1px;justify-content:center;margin-top:3px}
 .tx{position:relative;width:var(--tile,23px);height:var(--tile,23px);border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center}
-:root{--work-bg:#1D3F6E;--work-tx:#BBD9FF;--priv-bg:#6B2A49;--priv-tx:#FFC9DD}
-:root[data-theme="light"]{--work-bg:#D2E5FF;--work-tx:#174F9C;--priv-bg:#FFD6E4;--priv-tx:#A81D58}
+:root{--work-bg:#1D3F6E;--work-tx:#F4F6FA;--priv-bg:#6B2A49;--priv-tx:#F4F6FA}
+:root[data-theme="light"]{--work-bg:#D2E5FF;--work-tx:#15171D;--priv-bg:#FFD6E4;--priv-tx:#15171D}
 .k-work{background:var(--work-bg);color:var(--work-tx)}
 .k-priv{background:var(--priv-bg);color:var(--priv-tx)}
 .txs.solo{display:flex;padding:0 1px}
@@ -425,6 +425,10 @@ textarea.title-ta{height:auto;min-height:46px;padding:11px 13px;line-height:1.5;
 .txs.solo .tx-t,.txs.solo .tx-t.one{font-size:var(--solof,16px);line-height:1.06;letter-spacing:-.02em}
 .marks.sm{grid-template-columns:repeat(2,var(--tile,21px));gap:1px;margin-top:3px}
 .marks.sm .mk{width:var(--tile,21px);height:var(--tile,21px);font-size:calc(var(--tile,21px)*.72)}
+.txs.bars{display:flex;flex-direction:column;gap:1px;padding:0 1px;margin-top:2px}
+.txs.bars .tx{width:100%;height:var(--bh,15px);border-radius:4px}
+.txs.bars .tx-t,.txs.bars .tx-t.one{font-size:var(--bf,11px);line-height:1;letter-spacing:-.02em;font-weight:700}
+.txs.bars .tx-more{font-size:min(var(--bf,10px),10px);line-height:1}
 .txs.quad{grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 2px;padding:0 1px;margin-top:2px;justify-content:stretch}
 .txs.quad .tx{width:auto}
 .txs.quad .tx-t{font-size:calc(var(--tile,21px)*.45);line-height:1.04}
@@ -1028,8 +1032,12 @@ function renderCal(dir){
         // 文字表示：4文字までの名前を、うすいイラストの上に書く
         const cap=4; // 4件までは全部見せる。5件以上は3件＋「+残り」
         const show=nonShift.length>cap ? cap-1 : nonShift.length;
-        const box=el('div','txs'+(!settings.bigText?'':nonShift.length===1?' solo':nonShift.length===2?' solo duo':' quad')); // でか文字：1〜2件の日はマスいっぱいに
-        nonShift.slice(0,show).forEach(ev=>box.appendChild(textTile(ev,shortLabel(ev))));
+        const box=el('div','txs'+(!settings.bigText?' bars':nonShift.length===1?' solo':nonShift.length===2?' solo duo':' quad')); // でか文字：1〜2件の日はマスいっぱいに
+        if(!settings.bigText){ // 横書きの帯：件数に合わせて太さと文字の大きさを決める
+          const n=Math.min(nonShift.length,cap), bh=Math.min(15,Math.floor((rowH-26-(n-1))/n));
+          box.style.setProperty('--bh',bh+'px'); box.style.setProperty('--bf',Math.min(bh-1,11.5)+'px');
+        }
+        nonShift.slice(0,show).forEach(ev=>box.appendChild(textTile(ev,shortLabel(ev),!settings.bigText)));
         if(nonShift.length>show){ box.appendChild(el('div','tx tx-more','+'+(nonShift.length-show))) }
         c.appendChild(box);
       }
@@ -1063,7 +1071,7 @@ function fitRows(rows){
   const top=document.querySelector('.top').offsetHeight;
   const bar=document.querySelector('.day-bar').offsetHeight||54;
   const bigT=!!settings.bigText; // でか文字モード（ふだんは小さい四角）
-  const minList = bigT ? (settings.size==='b' ? 130 : (rows>5 ? 150 : 170)) : (settings.size==='b' ? 170 : (rows>5 ? 190 : 215));
+  const minList = bigT ? (settings.size==='b' ? 130 : (rows>5 ? 150 : 170)) : (settings.size==='b' ? 170 : (rows>5 ? 170 : 215));
   const avail=window.innerHeight - top - bar - minList - 84;
   const h=Math.max(window.innerHeight<700?54:60, Math.min(settings.size==='b'?92:76, Math.floor(avail/rows)));
   $('grid').style.setProperty('--rowh',h+'px'); rowH=h;
@@ -1115,10 +1123,10 @@ function shortLabel(ev){
   return (g.length?g:graphemes(t)).slice(0,4).join('')||'予定';
 }
 function kindCls(ev){ return isWork(ev)?'k-work':'k-priv' }
-function textTile(ev,lab){
+function textTile(ev,lab,oneLine){
   const t=el('div','tx '+kindCls(ev)); // 背景は 仕事＝青／私用＝ピンク
   const g=graphemes(lab);
-  const txt=el('span','tx-t', g.length<=2 ? lab : g.slice(0,2).join('')+'\n'+g.slice(2,4).join(''));
+  const txt=el('span','tx-t', (oneLine||g.length<=2) ? lab : g.slice(0,2).join('')+'\n'+g.slice(2,4).join(''));
   if(g.length<=1) txt.classList.add('one'); else if(g.length===2) txt.classList.add('w2');
   t.appendChild(txt);
   return t;
