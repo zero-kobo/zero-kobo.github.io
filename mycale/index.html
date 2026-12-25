@@ -541,7 +541,7 @@ textarea.title-ta{height:auto;min-height:46px;padding:11px 13px;line-height:1.5;
     </div>
 
     <div class="field">
-      <div class="lbl"><span>マスに出す名前（4文字まで）</span><span>空なら自動</span></div>
+      <div class="lbl"><span>マスに出す名前（5文字まで）</span><span>空なら自動</span></div>
       <input class="inp" id="f-short" maxlength="8" placeholder="自動" />
     </div>
 
@@ -1029,15 +1029,15 @@ function renderCal(dir){
       const nonShift=evs.filter(e=>!e.shift);
       const shiftRoom=0; // シフトは右上に小さく出すので、下の場所は使わない
       if(settings.cellMode!=='icon' && nonShift.length){
-        // 文字表示：4文字までの名前を、うすいイラストの上に書く
+        // 文字表示：5文字まで（でか文字は4文字まで）の名前を書く
         const cap=4; // 4件までは全部見せる。5件以上は3件＋「+残り」
         const show=nonShift.length>cap ? cap-1 : nonShift.length;
         const box=el('div','txs'+(!settings.bigText?' bars':nonShift.length===1?' solo':nonShift.length===2?' solo duo':' quad')); // でか文字：1〜2件の日はマスいっぱいに
         if(!settings.bigText){ // 横書きの帯：件数に合わせて太さと文字の大きさを決める
-          const n=Math.min(nonShift.length,cap), bh=Math.min(15,Math.floor((rowH-26-(n-1))/n));
-          box.style.setProperty('--bh',bh+'px'); box.style.setProperty('--bf',Math.min(bh-1,11.5)+'px');
+          const n=Math.min(nonShift.length,cap), bf=Math.floor(($('grid').clientWidth/7-9)/BAR_N*2)/2, bh=Math.min(Math.ceil(bf)+4,Math.floor((rowH-26-(n-1))/n));
+          box.style.setProperty('--bh',bh+'px'); box.style.setProperty('--bf',Math.min(bh-1,bf)+'px');
         }
-        nonShift.slice(0,show).forEach(ev=>box.appendChild(textTile(ev,shortLabel(ev),!settings.bigText)));
+        nonShift.slice(0,show).forEach(ev=>box.appendChild(textTile(ev,shortLabel(ev,settings.bigText?4:BAR_N),!settings.bigText)));
         if(nonShift.length>show){ box.appendChild(el('div','tx tx-more','+'+(nonShift.length-show))) }
         c.appendChild(box);
       }
@@ -1113,14 +1113,15 @@ function pickShifts(evs){
   // 同じ日のシフトは1つだけ（ナスカレを送り直したときの古いもの・重複を隠す）
   return evs.filter(e=>!e.shift || e===best);
 }
-function shortLabel(ev){
-  if(ev.short) return graphemes(ev.short).slice(0,4).join('');
+const BAR_N=5; // 横書きの帯に出す文字数
+function shortLabel(ev,n=4){
+  if(ev.short) return graphemes(ev.short).slice(0,n).join('');
   let t=splitEmojis(ev.title||'').text;
   t=t.replace(/^[\s【\[（(]*(\d{1,2}[:：時]\d{0,2}分?|\d{1,2}\/\d{1,2})[\s〜~-]*/,'');
   const seg=t.split(/[\s、,，：:（(／/・｜|\[【「]/).filter(Boolean)[0]||t;
   let s2=seg.replace(/\s+/g,''); const cut=s2.replace(/[0-9０-９].*$/,''); if(graphemes(cut).length>=2) s2=cut;
   const g=graphemes(s2);
-  return (g.length?g:graphemes(t)).slice(0,4).join('')||'予定';
+  return (g.length?g:graphemes(t)).slice(0,n).join('')||'予定';
 }
 function kindCls(ev){ return isWork(ev)?'k-work':'k-priv' }
 function textTile(ev,lab,oneLine){
@@ -1305,7 +1306,7 @@ $('f-title').addEventListener('input',()=>{ growTitle(); renderSuggest(); if(!ed
 function setWorkSeg(v){ $('f-work').checked=!!v; $('work-seg').querySelectorAll('button').forEach(b=>{ const on=(b.dataset.v==='1')===!!v; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on) }); $('work-field').classList.toggle('hidden',$('f-shift').checked) }
 $('work-seg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; ed.workTouched=true; setWorkSeg(b.dataset.v==='1') });
 $('f-shift').addEventListener('change',()=>setWorkSeg($('f-work').checked));
-function updShortPh(){ $('f-short').placeholder='自動：'+shortLabel({title:$('f-title').value||'予定'}) }
+function updShortPh(){ $('f-short').placeholder='自動：'+shortLabel({title:$('f-title').value||'予定'},settings.bigText?4:BAR_N) }
 $('f-title').addEventListener('input',updShortPh);
 $('f-repeat').addEventListener('change',()=>{const on=!!$('f-repeat').value; $('f-until').classList.toggle('hidden',!on); $('until-note').classList.toggle('hidden',!on)});
 $('f-date').addEventListener('change',()=>{ $('f-until').value=addMonths($('f-date').value,3) });
@@ -1331,7 +1332,7 @@ $('ed-form').addEventListener('submit',async e=>{
   if(!title||!date) return;
   let marks=ed.marks.slice();
   if(!marks.length){ const hit=matchStamps(title)[0]; if(hit) marks=[{t:'s',v:hit.id}] }
-  const shortV=graphemes($('f-short').value.trim()).slice(0,4).join('');
+  const shortV=graphemes($('f-short').value.trim()).slice(0,BAR_N).join('');
   const base={short:shortV, shift:$('f-shift').checked, work:$('f-shift').checked?undefined:$('f-work').checked, title, date, time:$('f-time').value, end:$('f-time').value?$('f-end').value:'', memo:$('f-memo').value.trim(), marks, color:ed.color};
   const ev0=ed.editing; const askKind=!!ed.workTouched && !base.shift && !(ev0 && isWork(ev0)===base.work && workKey(ev0.title)===workKey(title));
   let saved=ev0;
